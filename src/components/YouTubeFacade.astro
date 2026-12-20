@@ -1,0 +1,76 @@
+---
+interface Props {
+  videoId?: string;
+  titel?: string;
+  poster?: string;
+  eyebrow?: string;
+  heading?: string;
+  hinweis?: string;
+  buttonLabel?: string;
+  class?: string;
+}
+
+const {
+  videoId = "DEINE_VIDEO_ID",
+  titel = "Salon-Einblick Hair Design DD",
+  poster = "/img/HG_2.jpg",
+  eyebrow = "Salon-Einblick",
+  heading = "Video über YouTube laden",
+  hinweis = "Beim Laden des Videos wird eine Verbindung zu YouTube (youtube-nocookie.com) hergestellt. Dabei können Daten (z. B. IP-Adresse) an Google übertragen werden.",
+  buttonLabel = "Video jetzt laden & abspielen",
+  class: extraClass = "",
+} = Astro.props;
+---
+
+<div
+  class:list={["media-box", "video-facade", extraClass]}
+  data-video-id={videoId}
+  data-video-title={titel}
+  data-poster={poster}
+>
+  <div class="video-facade__inner">
+    <span class="video-facade__play-badge" aria-hidden="true">
+      <span class="video-facade__play-triangle"></span>
+    </span>
+    <p class="video-facade__eyebrow">{eyebrow}</p>
+    <h3>{heading}</h3>
+    <p>{hinweis}</p>
+    <button type="button" class="btn btn-primary video-facade__btn">
+      {buttonLabel}
+    </button>
+  </div>
+</div>
+
+<script>
+  const facades = [...document.querySelectorAll(".video-facade")];
+
+  for (const facade of facades) {
+    if (!(facade instanceof HTMLElement)) continue;
+
+    const poster = facade.dataset.poster?.trim();
+    if (poster) {
+      facade.style.setProperty("--video-poster", `url("${poster}")`);
+      facade.classList.add("has-poster");
+    }
+
+    const triggerBtn = facade.querySelector(".video-facade__btn");
+    if (!(triggerBtn instanceof HTMLElement)) continue;
+
+    triggerBtn.addEventListener("click", () => {
+      const id = facade.dataset.videoId?.trim();
+      if (!id || id === "DEINE_VIDEO_ID") return;
+
+      const title = facade.dataset.videoTitle || "Video";
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`;
+      iframe.title = title;
+      iframe.allow =
+        "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.className = "video-facade__iframe";
+
+      facade.replaceChildren(iframe);
+      facade.classList.add("is-loaded");
+    });
+  }
+</script>

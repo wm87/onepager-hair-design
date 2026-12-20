@@ -1,0 +1,128 @@
+{
+  "salon": {
+    "name": "Hair Design DD",
+    "standort": "Dresden",
+    "preisHinweis": "Alle Preise sind inkl. Beratung, Pflege, Stylingprodukte und gesetzlicher MwSt. (19 %), gültig ab 01.01.2026."
+  },
+  "leistungenBereich": {
+    "eyebrow": "Portfolio",
+    "titel": "Leistungen",
+    "trennerSrc": "/img/trenner_beige.svg",
+    "intro": "Mehr als nur Haare schneiden. Bei uns sollen Sie sich rundherum wohlfühlen. Besuchen Sie uns! Wir freuen uns auf Sie. Fragen zu unserem Angebot? Kontaktieren Sie uns.",
+    "listeTitel": "In unserem Salon bleibt kein Kundenwunsch unerfüllt",
+    "video": {
+      "videoId": "DEINE_VIDEO_ID",
+      "titel": "Salon-Einblick Hair Design DD",
+      "poster": "/img/HG_2.jpg",
+      "eyebrow": "Salon-Einblick",
+      "heading": "Video über YouTube laden",
+      "hinweis": "Beim Laden des Videos wird eine Verbindung zu YouTube (youtube-nocookie.com) hergestellt. Dabei können Daten (z. B. IP-Adresse) an Google übertragen werden.",
+      "buttonLabel": "Video jetzt laden & abspielen"
+    }
+  },
+  "portfolioLeistungen": [
+    { "id": "beratung", "titel": "Persönliche Beratung", "kategorie": "allgemein" },
+    { "id": "damen-schnitt", "titel": "Waschen, Schneiden, Legen und Föhnen", "kategorie": "damen" },
+    { "id": "farbe-toenung", "titel": "Tönen und Färben", "kategorie": "farbe" },
+    { "id": "balayage", "titel": "Balayage", "kategorie": "farbe" },
+    { "id": "event-braut", "titel": "Brautfrisuren / Eventfrisuren", "kategorie": "styling" },
+    { "id": "herren-schnitt", "titel": "Herrenhaarschnitte", "kategorie": "herren" },
+    { "id": "bart-trimmen", "titel": "Bart trimmen", "kategorie": "herren" },
+    { "id": "pflege-tipps", "titel": "Optimale Pflege und Stylingtipps", "kategorie": "pflege" },
+    { "id": "heimprodukte", "titel": "Produkte für zu Hause", "kategorie": "pflege" }
+  ],
+  "preise": {
+    "eyebrow": "Transparent & fair",
+    "titel": "Preise",
+    "trennerSrc": "/img/trenner_braun.svg",
+    "hinweis": "Alle Preise sind inkl. Beratung, Pflege, Stylingprodukte und gesetzlicher MwSt. (19 %), gültig ab 01.01.2026.",
+    "damen": {
+      "ueberschrift": "Damen",
+      "ersteSpalteLabel": "Leistung",
+      "laengenSpalten": [
+        { "key": "kurz", "label": "kurz", "hinweis": "bis 5 cm" },
+        { "key": "mittellang", "label": "mittellang", "hinweis": "bis 20 cm" },
+        { "key": "lang", "label": "lang", "hinweis": "ab 20 cm" },
+        { "key": "xlang", "label": "x-lang", "hinweis": "über 20 cm" }
+      ],
+      "positionen": [
+        {
+          "leistung": "Waschen / Schneiden / Föhnen",
+          "preise": {
+            "kurz": 35.9,
+            "mittellang": 39.9,
+            "lang": 45.9,
+            "xlang": 55.9
+          }
+        },
+        {
+          "leistung": "Waschen / Föhnen / Lockwelle",
+          "preise": {
+            "kurz": 18.9,
+            "mittellang": 21.9,
+            "lang": 25.9,
+            "xlang": 29.9
+          }
+        },
+        {
+          "leistung": "Dauerwelle",
+          "preise": {
+            "kurz": 35.0,
+            "mittellang": 39.0,
+            "lang": 48.0,
+            "xlang": 57.0
+          }
+        },
+        {
+          "leistung": "Haarkur",
+          "preise": {
+            "kurz": 6.0,
+            "mittellang": 10.0,
+            "lang": 15.0,
+            "xlang": 20.0
+          }
+        },
+        {
+          "leistung": "Farbe / Tönung",
+          "hinweisText": "ab 33,90 € (40 g Farbe, je 5 g = 2,00 €) bis 3 cm Ansatz"
+        },
+        {
+          "leistung": "Strähnchen",
+          "hinweisText": "Haube: ab 36,00 €, Folie: ab 1,90 € / Stück"
+        },
+        {
+          "leistung": "Balayage / Airtouch",
+          "hinweisText": "ab 150,00 €"
+        },
+        {
+          "leistung": "Colorglossing / Tönung",
+          "hinweisText": "ab 12,00 €"
+        },
+        {
+          "leistung": "Augenbrauen",
+          "hinweisText": "2,50 € / 4,90 €"
+        },
+        {
+          "leistung": "Wimpern färben",
+          "hinweisText": "5,90 €"
+        },
+        {
+          "leistung": "Hochsteckfrisuren",
+          "hinweisText": "ab 75,00 €"
+        }
+      ]
+    },
+    "herren": {
+      "ueberschrift": "Herren",
+      "positionen": [
+        { "leistung": "Waschen / Schneiden / Föhnen / Stylen", "preis": 35.9 },
+        { "leistung": "Verwöhnprogramm inkl. Kopfmassage", "preis": 28.0 },
+        { "leistung": "Trockenhaarschnitt / Maschinenschnitt", "preis": 11.5 },
+        { "leistung": "Konturenrasur / Bart", "preis": 17.0 },
+        { "leistung": "Vollbart", "preis": 10.0 },
+        { "leistung": "Oberlippenbart", "preis": 3.5 },
+        { "leistung": "Kombi-Paket (Haare & Bart)", "preis": 40.0 }
+      ]
+    }
+  }
+}

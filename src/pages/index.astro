@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Team from "../components/Team.astro";
+import Leistungen from "../components/Leistungen.astro";
+import Preisliste from "../components/Preisliste.astro";
+import Galerie from "../components/Galerie.astro";
+import Kontakt from "../components/Kontakt.astro";
+import rawLeistungen from "../data/leistungen.json";
+import rawSalon from "../data/salon.json";
+import { leistungenDataSchema, salonPageDataSchema } from "../data/schema";
+
+const parsedLeistungen = leistungenDataSchema.safeParse(rawLeistungen);
+if (!parsedLeistungen.success) {
+  throw new Error(
+    `Ungültige Daten in src/data/leistungen.json:\n${parsedLeistungen.error.message}`
+  );
+}
+
+const parsedSalon = salonPageDataSchema.safeParse(rawSalon);
+if (!parsedSalon.success) {
+  throw new Error(
+    `Ungültige Daten in src/data/salon.json:\n${parsedSalon.error.message}`
+  );
+}
+
+const { portfolioLeistungen, leistungenBereich, preise, salon } = parsedLeistungen.data;
+const { team, galerie, kontakt } = parsedSalon.data;
+---
+
+<BaseLayout
+  telefonAnzeige={kontakt?.telefon?.anzeige}
+  telefonHref={kontakt?.telefon?.href}
+>
+  <!-- Hero / Teaser -->
+  <section class="teaser hero" aria-label="Willkommen bei Hair Design DD">
+    <div class="wrapper hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Friseursalon in Dresden</p>
+        <h1>Individuelles Haarstyling mit Charakter</h1>
+        <p class="hero-lead">
+          Präzise Schnitte, moderne Colorationen, Balayage und entspannte Pflege – abgestimmt auf Ihre
+          Persönlichkeit und Ihren Alltag.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={kontakt?.telefon?.href ?? "tel:+49351123456"}>
+            Termin anrufen: {kontakt?.telefon?.anzeige ?? "0351 / 123 456"}
+          </a>
+          <a class="btn btn-ghost" href="#preiseAnker">Preise ansehen</a>
+        </div>
+        <ul class="hero-trust" aria-label="Salon-Schwerpunkte">
+          <li><i class="fa-solid fa-scissors" aria-hidden="true"></i> Meisterhandwerk &amp; Balayage</li>
+          <li><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Individuelle Typberatung</li>
+          <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Direkt in Dresden</li>
+        </ul>
+      </div>
+
+      <aside class="teaser_div hero-card" aria-label="Salon-Highlights">
+        <div class="hero-card__head">
+          <span class="hero-card__kicker">Atelier · Dresden</span>
+          <div class="teaser_logo">
+            <span class="hero-card__brand">Hair Design DD</span>
+          </div>
+          <span class="hero-card__rule" aria-hidden="true"></span>
+        </div>
+
+        <p class="hero-card-label">
+          Persönliche Beratung &amp; direkte Terminvereinbarung
+        </p>
+
+        <p class="hero-card-phone">
+          <a href={kontakt?.telefon?.href ?? "tel:+49351123456"}>
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+            <span>{kontakt?.telefon?.anzeige ?? "0351 / 123 456"}</span>
+          </a>
+        </p>
+
+        <div class="hero-card-hours" aria-label="Öffnungszeiten">
+          <div class="hero-card-hours__row">
+            <span>Mo–Fr</span>
+            <span>09:00 – 18:00 Uhr</span>
+          </div>
+          <div class="hero-card-hours__row">
+            <span>Samstag</span>
+            <span>09:00 – 13:00 Uhr</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <Team team={team} />
+  <Leistungen leistungen={portfolioLeistungen} bereich={leistungenBereich} />
+  <Preisliste preise={preise} fallbackHinweis={salon?.preisHinweis} />
+  <Galerie galerie={galerie} />
+  <Kontakt kontakt={kontakt} />
+</BaseLayout>

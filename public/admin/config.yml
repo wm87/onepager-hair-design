@@ -1,0 +1,77 @@
+backend:
+  name: github
+  repo: dein-github-nutzer/hair-design-dd
+  branch: main
+
+media_folder: "public/img"
+public_folder: "/img"
+
+locale: de
+
+collections:
+  - name: "salon_daten"
+    label: "Salon, Leistungen & Preise"
+    files:
+      - name: "leistungen_preise"
+        label: "Leistungen & Preisliste"
+        file: "src/data/leistungen.json"
+        format: "json"
+        fields:
+          - label: "Salon"
+            name: "salon"
+            widget: "object"
+            required: false
+            fields:
+              - { label: "Name", name: "name", widget: "string", required: false }
+              - { label: "Standort", name: "standort", widget: "string", required: false }
+              - { label: "Preishinweis", name: "preisHinweis", widget: "text", required: false }
+
+          - label: "Portfolio-Leistungen"
+            name: "portfolioLeistungen"
+            widget: "list"
+            fields:
+              - { label: "ID", name: "id", widget: "string", required: false }
+              - { label: "Titel", name: "titel", widget: "string" }
+              - { label: "Kategorie", name: "kategorie", widget: "string", required: false }
+
+          - label: "Preise"
+            name: "preise"
+            widget: "object"
+            required: false
+            fields:
+              - { label: "Dachzeile (Eyebrow)", name: "eyebrow", widget: "string", required: false }
+              - { label: "Überschrift", name: "titel", widget: "string", required: false }
+              - { label: "Preishinweis", name: "hinweis", widget: "text", required: false }
+              - label: "Damen"
+                name: "damen"
+                widget: "object"
+                required: false
+                fields:
+                  - { label: "Tabellen-Überschrift", name: "ueberschrift", widget: "string", required: false }
+                  - label: "Positionen"
+                    name: "positionen"
+                    widget: "list"
+                    fields:
+                      - { label: "Leistung", name: "leistung", widget: "string" }
+                      - { label: "Hinweistext (statt Längenpreisen)", name: "hinweisText", widget: "string", required: false }
+                      - label: "Preise nach Haarlänge"
+                        name: "preise"
+                        widget: "object"
+                        required: false
+                        fields:
+                          - { label: "Kurz (€)", name: "kurz", widget: "number", value_type: "float", required: false }
+                          - { label: "Mittellang (€)", name: "mittellang", widget: "number", value_type: "float", required: false }
+                          - { label: "Lang (€)", name: "lang", widget: "number", value_type: "float", required: false }
+                          - { label: "X-Lang (€)", name: "xlang", widget: "number", value_type: "float", required: false }
+              - label: "Herren"
+                name: "herren"
+                widget: "object"
+                required: false
+                fields:
+                  - { label: "Tabellen-Überschrift", name: "ueberschrift", widget: "string", required: false }
+                  - label: "Positionen"
+                    name: "positionen"
+                    widget: "list"
+                    fields:
+                      - { label: "Leistung", name: "leistung", widget: "string" }
+                      - { label: "Preis (€)", name: "preis", widget: "number", value_type: "float" }

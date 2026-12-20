@@ -1,0 +1,154 @@
+{
+  "team": {
+    "eyebrow": "Persönlich & erfahren",
+    "titel": "Unser Team",
+    "trennerSrc": "/img/trenner_braun.svg",
+    "intro": "Auf die Bedürfnisse unserer Kunden, die Qualität, Leistung und den Kundenservice legen wir sehr viel Wert. Bei uns können Sie sich zurücklehnen und es sich gut gehen lassen. Ihre Individualität steht für unser Team im Mittelpunkt!",
+    "mitglieder": [
+      {
+        "id": "sandy",
+        "name": "Haarstylistin Sandy",
+        "rolle": "Coloration ist ihre Leidenschaft.",
+        "bildSrc": "/img/Sandy.png",
+        "bildAlt": "Haarstylistin Sandy"
+      },
+      {
+        "id": "lisa",
+        "name": "Saloninhaberin Lisa",
+        "rolle": "Blick für Ästhetik.",
+        "bildSrc": "/img/Lu.png",
+        "bildAlt": "Saloninhaberin Lisa"
+      },
+      {
+        "id": "lu",
+        "name": "Friseurmeisterin Lu",
+        "rolle": "Kreativität spornt uns an.",
+        "bildSrc": "/img/Lisa.png",
+        "bildAlt": "Friseurmeisterin Lu"
+      }
+    ]
+  },
+  "galerie": {
+    "eyebrow": "Einblicke",
+    "titel": "Galerie",
+    "trennerSrc": "/img/trenner_beige.svg",
+    "lightboxLabel": "Bildergalerie Lightbox",
+    "bilder": [
+      {
+        "id": "gal-01",
+        "src": "/img/galerie/b-01-min.png",
+        "alt": "Styling-Ergebnis bei Kundin 1",
+        "beschriftung": "Kundin 1"
+      },
+      {
+        "id": "gal-02",
+        "src": "/img/galerie/b-02-min.png",
+        "alt": "Styling-Ergebnis bei Kundin 2",
+        "beschriftung": "Kundin 2"
+      },
+      {
+        "id": "gal-03",
+        "src": "/img/galerie/b-03-min-1.png",
+        "alt": "Haarschnitt und Styling bei Kunde 3",
+        "beschriftung": "Kunde 3"
+      },
+      {
+        "id": "gal-04",
+        "src": "/img/galerie/b-04-min.png",
+        "alt": "Haarschnitt und Styling bei Kunde 4",
+        "beschriftung": "Kunde 4"
+      },
+      {
+        "id": "gal-05",
+        "src": "/img/galerie/b-05-min.png",
+        "alt": "Haarschnitt und Styling bei Kunde 5",
+        "beschriftung": "Kunde 5"
+      },
+      {
+        "id": "gal-06",
+        "src": "/img/galerie/b-06-min.png",
+        "alt": "Styling-Ergebnis bei Kundin 6",
+        "beschriftung": "Kundin 6"
+      }
+    ]
+  },
+  "kontakt": {
+    "eyebrow": "Besuchen Sie uns",
+    "titel": "Kontakt",
+    "trennerSrc": "/img/trenner_beige.svg",
+    "adresse": {
+      "label": "Adresse",
+      "strasse": "Musterstraße 1",
+      "plz": "01067",
+      "ort": "Dresden"
+    },
+    "telefon": {
+      "label": "Telefon",
+      "anzeige": "0351 / 123 456",
+      "href": "tel:+49351123456"
+    },
+    "oeffnungszeiten": {
+      "label": "Öffnungszeiten",
+      "eintraege": [
+        {
+          "tage": "Mo–Fr",
+          "zeiten": "9–18 Uhr"
+        },
+        {
+          "tage": "Sa",
+          "zeiten": "9–13 Uhr"
+        }
+      ]
+    },
+    "formular": {
+      "einleitung": "Schreiben Sie uns",
+      "action": "#",
+      "method": "post",
+      "nameLabel": "Name",
+      "namePlaceholder": "Ihr Name",
+      "emailLabel": "E-Mail",
+      "emailPlaceholder": "ihre@email.de",
+      "betreffLabel": "Betreff",
+      "betreffPlaceholder": "z. B. Beratung Balayage oder Terminanfrage",
+      "nachrichtLabel": "Nachricht",
+      "nachrichtPlaceholder": "Wie dürfen wir Ihnen weiterhelfen?",
+      "submitLabel": "Nachricht senden"
+    },
+    "karte": {
+      "src": "https://maps.google.com/maps?width=720&height=600&hl=de&q=Dresden+(Hair%20Design%20DD)&t=&z=14&ie=UTF8&iwloc=B&output=embed",
+      "titel": "Standort von Hair Design DD in Dresden",
+      "eyebrow": "Anfahrt · Dresden",
+      "heading": "Google Maps aktivieren",
+      "hinweis": "Beim Laden der Karte wird eine Verbindung zu Servern von Google hergestellt. Dabei können Ihre IP-Adresse und technische Daten übertragen werden.",
+      "buttonLabel": "Karte jetzt laden"
+    }
+  },
+  "rechtliches": {
+    "impressum": {
+      "eyebrow": "Rechtliches",
+      "titel": "Impressum",
+      "trennerSrc": "/img/trenner_braun.svg",
+      "anbieter": "Hair Design DD – Salon für Haarstyling",
+      "inhaber": "Lisa Musterfrau",
+      "strasse": "Musterstraße 1",
+      "plz": "01067",
+      "ort": "Dresden",
+      "telefonAnzeige": "0351 / 123 456",
+      "telefonHref": "tel:+49351123456",
+      "email": "kontakt@hair-design-dd.de",
+      "berufsbezeichnung": "Friseurmeisterin / Friseursalon (verliehen in der Bundesrepublik Deutschland)",
+      "kammer": "Handwerkskammer Dresden",
+      "hinweis": "Platzhalterangaben – bitte vor Veröffentlichung mit den vollständigen, rechtlich erforderlichen Angaben des Salons prüfen."
+    },
+    "datenschutz": {
+      "eyebrow": "Rechtliches",
+      "titel": "Datenschutzerklärung",
+      "trennerSrc": "/img/trenner_braun.svg",
+      "verantwortlicher": "Hair Design DD – Lisa Musterfrau, Musterstraße 1, 01067 Dresden",
+      "kontaktEmail": "kontakt@hair-design-dd.de",
+      "hostingHinweis": "Beim Aufruf dieser Website werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser) durch den Webserver verarbeitet.",
+      "kontaktformularHinweis": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
+      "externeDiensteHinweis": "Externe Inhalte wie Schriftarten, Karten (Google Maps) oder eingebettete Videos (YouTube) werden erst geladen oder verbunden, wenn Sie diese aktivieren bzw. abrufen."
+    }
+  }
+}

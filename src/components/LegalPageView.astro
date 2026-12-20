@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow: string;
+  titel: string;
+  trennerSrc: string;
+}
+
+const { eyebrow, titel, trennerSrc } = Astro.props;
+---
+
+<section class="section-light legal-page">
+  <div class="wrapper">
+    <div class="section-header flex_content">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{titel}</h1>
+      <img class="trenner_img" src={trennerSrc} alt="" aria-hidden="true" />
+    </div>
+
+    <div class="legal-content">
+      <slot />
+      <p><a class="btn btn-primary" href="/">Zurück zur Startseite</a></p>
+    </div>
+  </div>
+</section>

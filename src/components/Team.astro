@@ -1,0 +1,50 @@
+---
+import type { TeamBereich } from "../data/schema";
+
+interface Props {
+  team?: TeamBereich;
+}
+
+const { team } = Astro.props;
+
+const eyebrow = team?.eyebrow ?? "Persönlich & erfahren";
+const titel = team?.titel ?? "Unser Team";
+const trennerSrc = team?.trennerSrc ?? "/img/trenner_braun.svg";
+const intro =
+  team?.intro ??
+  "Auf die Bedürfnisse unserer Kunden, die Qualität, Leistung und den Kundenservice legen wir sehr viel Wert. Bei uns können Sie sich zurücklehnen und es sich gut gehen lassen. Ihre Individualität steht für unser Team im Mittelpunkt!";
+const mitglieder = team?.mitglieder ?? [];
+---
+
+<section id="teamAnker" class="team section-light">
+  <div class="wrapper">
+    <div class="section-header flex_content">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2>{titel}</h2>
+      <img class="trenner_img" src={trennerSrc} alt="" aria-hidden="true" />
+    </div>
+
+    <div class="flex_content">
+      <div class="col-1 section-intro">
+        <p>{intro}</p>
+      </div>
+    </div>
+
+    <div class="flex_content_team team-grid">
+      {mitglieder.map((person) => (
+        <article class="col-3 team-card">
+          <div class="team_small_member">
+            <img src={person.bildSrc} alt={person.bildAlt} />
+          </div>
+          <div class="team-card-body">
+            <h3>{person.name}</h3>
+            <span class="team_job_descr">{person.rolle}</span>
+          </div>
+        </article>
+      ))}
+
+      <div class="rect_left" aria-hidden="true"></div>
+      <div class="rect_right" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
