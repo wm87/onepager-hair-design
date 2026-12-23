@@ -141,3 +141,11 @@ Nicht automatisch prüfbar sind die rechtliche Vollständigkeit von Impressum un
 - **TypeScript 6:** `astro check` unterstützt TypeScript 7 noch nicht.
 - **`overrides` in `package.json`:** hebt `css-select` unter `svgo` an und schließt damit eine Sicherheitslücke in `domutils`. Kann entfallen, sobald `svgo` nachzieht.
 - **`public/admin/config.yml`:** Ausgangspunkt für Decap CMS. Ein Admin-Frontend und eine Anmeldung sind nicht eingerichtet.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](./LICENSE) und darf frei verwendet, verändert und weitergegeben werden.
+
+**Ausgenommen sind die Bilder:** Die Stockfotos in `src/assets/images/` und die Screenshots in `docs/showcase/`, auf denen sie zu sehen sind, gehören nicht zur MIT-Lizenz. Für sie gelten die Bedingungen des jeweiligen Anbieters. Bei einer Weiterverwendung bitte durch eigene Bilder ersetzen.
+
+Schriften (SIL Open Font License) und Icons von Lucide (ISC-Lizenz) werden als npm-Pakete eingebunden und behalten ihre eigenen Lizenzen.
