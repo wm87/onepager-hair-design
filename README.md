@@ -243,7 +243,6 @@ Chrome und Edge ab 119, Firefox ab 114, Safari ab 16.5. Diese Grenzen folgen aus
 
 ### Bekannte Grenzen
 
-- In Safari vor 26.2 zählt der Bildzähler der Großansicht beim Wischen nicht mit. Tasten und Vorschaubilder funktionieren.
 - TypeScript bleibt auf Version 6, weil `astro check` Version 7 noch nicht unterstützt.
 - `overrides` in `package.json` hebt `css-select` unter `svgo` an und schließt damit eine Sicherheitslücke. Der Eintrag kann entfallen, sobald `svgo` nachzieht.
 - `public/admin/config.yml` ist nur ein Ausgangspunkt für Decap CMS. Oberfläche und Anmeldung sind nicht eingerichtet.

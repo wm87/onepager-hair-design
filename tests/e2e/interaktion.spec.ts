@@ -132,14 +132,34 @@ test.describe("Galerie", () => {
     await expect(bild).toBeFocused();
   });
 
-  test("Wischen aktualisiert den Bildzähler", async ({ page }) => {
-    await page.getByRole("link", { name: /Kundin 1/ }).click();
-    const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
-    await galerie.getByRole("region", { name: "Bilder" }).evaluate((leiste) => {
-      leiste.scrollBy({ left: leiste.clientWidth, behavior: "smooth" });
+  for (const { browser, mitScrollend } of [
+    { browser: "aktuelle Browser", mitScrollend: true },
+    { browser: "Safari vor 26.2 ohne scrollend", mitScrollend: false },
+  ]) {
+    test(`Wischen aktualisiert den Bildzähler (${browser})`, async ({ page }) => {
+      if (!mitScrollend) {
+        await page.addInitScript(() => {
+          Reflect.deleteProperty(window, "onscrollend");
+          window.addEventListener(
+            "scrollend",
+            (event) => {
+              event.stopImmediatePropagation();
+            },
+            { capture: true },
+          );
+        });
+        await page.reload();
+      }
+      expect(await page.evaluate(() => "onscrollend" in window)).toBe(mitScrollend);
+
+      await page.getByRole("link", { name: /Kundin 1/ }).click();
+      const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
+      await galerie.getByRole("region", { name: "Bilder" }).evaluate((leiste) => {
+        leiste.scrollBy({ left: leiste.clientWidth, behavior: "smooth" });
+      });
+      await expect(galerie.getByText("Bild 2 von 6")).toBeVisible();
     });
-    await expect(galerie.getByText("Bild 2 von 6")).toBeVisible();
-  });
+  }
 });
 
 test("Karte wird erst nach Einwilligung geladen", async ({ page }) => {
