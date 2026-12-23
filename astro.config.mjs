@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
 import salon from "./src/data/salon.json" with { type: "json" };
+import termine from "./src/data/termine.json" with { type: "json" };
 
 /**
  * Öffentliche Adresse der Website, beim Deployment über SITE_URL gesetzt. Ein Unterordner
@@ -11,7 +12,10 @@ import salon from "./src/data/salon.json" with { type: "json" };
 const siteUrl = new URL(process.env.SITE_URL ?? "https://hair-design-dd.de");
 
 const formEndpoint = salon.kontakt.formular.endpoint;
-const formOrigin = formEndpoint ? ` ${new URL(formEndpoint).origin}` : "";
+const originVon = (/** @type {string | null} */ adresse) =>
+  adresse ? ` ${new URL(adresse).origin}` : "";
+const formOrigin = originVon(formEndpoint);
+const terminOrigin = originVon(termine.endpoint);
 const mapOrigin = new URL(salon.kontakt.karte.src).origin;
 
 export default defineConfig({
@@ -76,7 +80,7 @@ export default defineConfig({
         "object-src 'none'",
         "img-src 'self' data:",
         "font-src 'self'",
-        `connect-src 'self'${formOrigin}`,
+        `connect-src 'self'${formOrigin}${terminOrigin}`,
         `form-action 'self'${formOrigin}`,
         `frame-src https://www.youtube-nocookie.com https://www.google.com ${mapOrigin}`,
       ],

@@ -4,7 +4,7 @@
 
 # Hair Design DD
 
-**Muster-Onepager für einen Friseursalon – schnell, barrierearm und ohne externe Dienste beim Seitenaufruf.**
+**Muster-Onepager für einen Friseursalon mit Online-Terminvergabe – schnell, barrierearm und ohne externe Dienste beim Seitenaufruf.**
 
 [![CI](https://github.com/wm87/onepager-hair-design/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/onepager-hair-design/actions/workflows/ci.yml)
 [![Demo](https://img.shields.io/website?url=https%3A%2F%2Fwm87.github.io%2Fonepager-hair-design%2F&label=Demo&up_message=online&down_message=offline)](https://wm87.github.io/onepager-hair-design/)
@@ -15,9 +15,9 @@
 
 <a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/live-demo.svg" width="248" height="52" alt="Live-Demo öffnen"></a>
 
-[Bereiche](#die-bereiche) · [Schnellstart](#schnellstart) · [Inhalte pflegen](#inhalte-pflegen) · [Architektur](#architektur) · [Qualität](#qualität) · [Mitwirken](#mitwirken)
+[Bereiche](#die-bereiche) · [Online-Termine](#online-termine) · [Schnellstart](#schnellstart) · [Inhalte pflegen](#inhalte-pflegen) · [Architektur](#architektur) · [Qualität](#qualität) · [Mitwirken](#mitwirken)
 
-<a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/titelbild.jpg" width="100%" alt="Hair Design DD auf Desktop, Tablet und Handy mit Startseite, Galerie und Preisliste"></a>
+<a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/titelbild.jpg" width="100%" alt="Hair Design DD auf Desktop, Tablet und Handy mit Haarsträhne, Galerie und Terminkalender"></a>
 
 </div>
 
@@ -26,60 +26,83 @@
 
 ## Warum Hair Design DD?
 
-- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und nur rund 5 KB JavaScript für die ganze Seite.
+- **Zum Anfassen.** Eine Haarsträhne aus bis zu 1.100 einzelnen Haaren lässt sich mit Maus oder Finger kämmen und umfärben. Die Wunschfarbe geht direkt mit in die Buchung.
+- **In einer Minute gebucht.** Leistung, Person, Zeit, fertig: mit echten Dauern, Feiertagen, Pausen und Kalenderdatei fürs Handy.
+- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 12 KB JavaScript (komprimiert) für die ganze Seite, ohne Framework.
 - **Privat.** Schriften und Icons werden mit der Website ausgeliefert. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
 - **Für alle bedienbar.** Tastatur, Maus, Touch und Screenreader, vom Handy bis zum großen Bildschirm. Inhalte und Preise funktionieren auch ohne JavaScript.
-- **Einfach zu pflegen.** Alle Texte und Preise stehen in zwei Dateien. Ein Tippfehler stoppt den Build und nennt Datei, Feld und Grund.
+- **Einfach zu pflegen.** Alle Texte, Preise und Terminregeln stehen in drei Dateien. Ein Tippfehler stoppt den Build und nennt Datei, Feld und Grund.
 
 ## Die Bereiche
 
 Jeder Bereich hat einen eigenen Direktlink in die Demo.
 
-| Bereich                                                                   | Was er zeigt                                 | Besonderheit                                                    |
-| ------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------- |
-| [**Start**](https://wm87.github.io/onepager-hair-design/)                 | Angebot, Anruf-Schaltfläche, Öffnungszeiten  | Hauptbild lädt bevorzugt                                        |
-| [**Team**](https://wm87.github.io/onepager-hair-design/#team)             | Mitarbeitende mit Foto und Schwerpunkt       | Einheitlicher Zuschnitt                                         |
-| [**Leistungen**](https://wm87.github.io/onepager-hair-design/#leistungen) | Überblick über das Portfolio                 | Video optional, erst nach Klick                                 |
-| [**Preise**](https://wm87.github.io/onepager-hair-design/#preise)         | Damen nach Haarlänge, Herren als Liste       | Filter; auf dem Handy beschriftete Blöcke statt breiter Tabelle |
-| [**Galerie**](https://wm87.github.io/onepager-hair-design/#galerie)       | Arbeiten des Salons                          | Großansicht mit Wischen, Pfeiltasten und Vorschaubildern        |
-| [**Kontakt**](https://wm87.github.io/onepager-hair-design/#kontakt)       | Adresse, Telefon, E-Mail, Formular und Karte | Verständliche Fehlermeldungen direkt am Feld                    |
+| Bereich                                                                   | Was er zeigt                                    | Besonderheit                                                     |
+| ------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
+| [**Start**](https://wm87.github.io/onepager-hair-design/)                 | Angebot, nächster freier Termin, Öffnungszeiten | Zeigt live, ob der Salon gerade geöffnet ist                     |
+| [**Farbe**](https://wm87.github.io/onepager-hair-design/#farbe)           | Bewegliche Haarsträhne in sechs Tönen           | WebGL ohne Bibliothek; ruht, sobald sich nichts bewegt           |
+| [**Team**](https://wm87.github.io/onepager-hair-design/#team)             | Mitarbeitende mit Foto und Schwerpunkt          | Direkt zum Termin bei der Lieblingsperson                        |
+| [**Leistungen**](https://wm87.github.io/onepager-hair-design/#leistungen) | Angebot mit Preis und Dauer                     | Jede Zeile führt in die Buchung; Video optional, erst nach Klick |
+| [**Preise**](https://wm87.github.io/onepager-hair-design/#preise)         | Damen nach Haarlänge, Herren als Liste          | Filter; auf dem Handy beschriftete Blöcke statt breiter Tabelle  |
+| [**Galerie**](https://wm87.github.io/onepager-hair-design/#galerie)       | Arbeiten des Salons                             | Großansicht mit Wischen, Pfeiltasten und Vorschaubildern         |
+| [**Termin**](https://wm87.github.io/onepager-hair-design/#termin)         | Online-Buchung in vier Schritten                | Kalender mit Füllstand, Bestätigung mit Kalenderdatei            |
+| [**Kontakt**](https://wm87.github.io/onepager-hair-design/#kontakt)       | Adresse, Telefon, E-Mail, Formular und Karte    | Verständliche Fehlermeldungen direkt am Feld                     |
 
 <table>
   <tr>
-    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/handy-start.jpg" alt="Startseite auf dem Handy mit Überschrift, Anruf-Schaltfläche und Schwerpunkten"></a><br><b>Start</b></td>
-    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/handy-menue.jpg" alt="Geöffnetes Menü auf dem Handy mit allen Bereichen und Telefonnummer"></a><br><b>Menü</b></td>
-    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#preise"><img src="docs/showcase/handy-preise.jpg" alt="Preisliste auf dem Handy mit Filter nach Haarlänge und beschrifteten Preisen"></a><br><b>Preise</b></td>
+    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/handy-start.jpg" alt="Startseite auf dem Handy mit Überschrift und Schaltfläche zur Online-Buchung"></a><br><b>Start</b></td>
+    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#farbe"><img src="docs/showcase/handy-farbe.jpg" alt="Kupferfarbene Haarsträhne auf dem Handy mit Auswahl von sechs Farben"></a><br><b>Farbe</b></td>
+    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#termin"><img src="docs/showcase/handy-termin.jpg" alt="Kalender der Online-Buchung auf dem Handy mit freien Tagen und Uhrzeiten"></a><br><b>Termin</b></td>
     <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#galerie"><img src="docs/showcase/handy-galerie.jpg" alt="Großansicht eines Galeriebilds auf dem Handy mit Bildzähler und Vorschaubildern"></a><br><b>Galerie</b></td>
   </tr>
 </table>
 
 <details>
-<summary><b>Desktop-Ansichten:</b> Start, Team, Leistungen, Preise, Galerie und Kontakt</summary>
+<summary><b>Desktop-Ansichten:</b> Start, Farbe, Team, Leistungen, Preise, Galerie, Termin und Kontakt</summary>
 <br>
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/showcase/00-startseite.jpg" alt="Startseite auf dem Desktop mit Kontaktkarte neben dem Text"><br><b>Start</b></td>
-    <td align="center" width="50%"><img src="docs/showcase/01-team.jpg" alt="Drei Teamkarten nebeneinander"><br><b>Team</b></td>
+    <td align="center" width="50%"><img src="docs/showcase/01-farbe.jpg" alt="Goldene Haarsträhne quer über den Bildschirm mit Farbauswahl"><br><b>Farbe</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/showcase/02-leistungen.jpg" alt="Leistungen in drei Spalten"><br><b>Leistungen</b></td>
-    <td align="center"><img src="docs/showcase/03-preise.jpg" alt="Damen- und Herrenpreise nebeneinander"><br><b>Preise</b></td>
+    <td align="center"><img src="docs/showcase/02-team.jpg" alt="Drei Porträts nebeneinander mit Link zum Termin"><br><b>Team</b></td>
+    <td align="center"><img src="docs/showcase/03-leistungen.jpg" alt="Leistungen als Liste mit Preis und Dauer"><br><b>Leistungen</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/showcase/04-galerie.jpg" alt="Galerie mit sechs Bildern in drei Spalten"><br><b>Galerie</b></td>
-    <td align="center"><img src="docs/showcase/05-kontakt.jpg" alt="Kontaktdaten, Formular und Kartenhinweis"><br><b>Kontakt</b></td>
+    <td align="center"><img src="docs/showcase/04-preise.jpg" alt="Damen- und Herrenpreise nebeneinander"><br><b>Preise</b></td>
+    <td align="center"><img src="docs/showcase/05-galerie.jpg" alt="Galerie mit zwei großen und vier kleineren Bildern"><br><b>Galerie</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/showcase/06-termin.jpg" alt="Online-Buchung mit Kalender, Uhrzeiten und Zusammenfassung"><br><b>Termin</b></td>
+    <td align="center"><img src="docs/showcase/07-kontakt.jpg" alt="Kontaktdaten, Formular und Kartenhinweis"><br><b>Kontakt</b></td>
   </tr>
 </table>
 </details>
 
 ### Bedienung per Tastatur
 
-| Taste   | Wirkung                                                 |
-| ------- | ------------------------------------------------------- |
-| `Tab`   | Zuerst erscheint „Zum Inhalt springen“, dann das Menü   |
-| `Enter` | Link oder Schaltfläche auslösen, Galeriebild vergrößern |
-| `←` `→` | In der Großansicht blättern                             |
-| `Esc`   | Menü oder Großansicht schließen, Fokus kehrt zurück     |
+| Taste       | Wirkung                                                                        |
+| ----------- | ------------------------------------------------------------------------------ |
+| `Tab`       | Zuerst erscheint „Zum Inhalt springen“, dann das Menü                          |
+| `Enter`     | Link oder Schaltfläche auslösen, Galeriebild vergrößern, in der Buchung weiter |
+| `←` `→`     | In der Großansicht blättern; Farbe, Leistung, Tag oder Uhrzeit wechseln        |
+| `Leertaste` | Auswahl in der Buchung treffen                                                 |
+| `Esc`       | Menü oder Großansicht schließen, Fokus kehrt zurück                            |
+
+## Online-Termine
+
+Die Buchung führt durch vier Schritte und zeigt nur Zeiten, die wirklich passen.
+
+- **Echte Regeln.** Öffnungszeiten, gesetzliche Feiertage in Sachsen, eigene Schließtage, Arbeitstage und Pausen je Person, Vorlauf und Buchungszeitraum.
+- **Echte Dauer.** Ein Schnitt bei langem Haar dauert länger als bei kurzem. Preis und Dauer stehen schon vor der Buchung fest.
+- **Faire Verteilung.** Bei „Egal“ geht jede Uhrzeit an die Person, die am wenigsten zu tun hat.
+- **Fürs Handy.** Die Bestätigung liefert eine Kalenderdatei mit Erinnerung, passend zu Sommer- und Winterzeit.
+
+> [!NOTE]
+> **In der Demo ist der Kalender simuliert.** Es wird nichts übertragen. Der gebuchte Termin liegt nur im eigenen Browser, ohne Name und Kontaktdaten, und lässt sich dort wieder absagen.
+
+Für den Echtbetrieb genügt ein Dienst mit zwei Aufrufen: Belegungen lesen und Termin anlegen. Die Schnittstelle samt Pflichten des Dienstes steht in [`docs/buchungsdienst.md`](./docs/buchungsdienst.md). Ohne Dienst ist die Terminvergabe außerhalb der Demo ausgeblendet, damit niemand eine Bestätigung bekommt, von der der Salon nichts weiß.
 
 ## Schnellstart
 
@@ -111,8 +134,9 @@ Die Browser-Tests nutzen lokal das installierte Chrome und öffnen keine anderen
 
 Jede Angabe gibt es genau einmal. Kopfzeile, Startbereich, Kontakt, Impressum, Datenschutz und Suchmaschinendaten lesen aus derselben Quelle.
 
-- [`src/data/salon.json`](./src/data/salon.json): Startbereich, Team, Galerie, Kontakt, Öffnungszeiten, Rechtliches
+- [`src/data/salon.json`](./src/data/salon.json): Startbereich, Farbtöne, Team, Galerie, Kontakt, Öffnungszeiten, Rechtliches
 - [`src/data/leistungen.json`](./src/data/leistungen.json): Leistungen, Preise, Video
+- [`src/data/termine.json`](./src/data/termine.json): buchbare Leistungen mit Dauer, Arbeitstage und Pausen, Schließtage
 
 <details>
 <summary><b>Galeriebild hinzufügen</b></summary>
@@ -129,6 +153,24 @@ Foto in `src/assets/images/galerie/` ablegen und in `salon.json` unter `galerie.
 ```
 
 Größen und moderne Formate entstehen beim Build automatisch. Fehlt die Datei, bricht der Build ab und listet die vorhandenen Bilder auf.
+
+</details>
+
+<details>
+<summary><b>Leistung online buchbar machen</b></summary>
+
+In `termine.json` unter `gruppen` eintragen und bei mindestens einer Person im `team` ergänzen:
+
+```json
+{
+  "id": "haarkur",
+  "titel": "Haarkur",
+  "preisVon": "Haarkur",
+  "dauer": { "kurz": 15, "mittellang": 15, "lang": 30, "xlang": 30 }
+}
+```
+
+`preisVon` ist der Name der Position in der Preisliste, der Preis wird nicht wiederholt. Zeigt ein Verweis ins Leere oder bietet niemand die Leistung an, bricht der Build mit einer Erklärung ab.
 
 </details>
 
@@ -155,6 +197,7 @@ Der Schalter `demo` am Anfang von `salon.json` steuert alles gemeinsam:
 | Suchmaschinen                   | ausgesperrt (`noindex` auf jeder Seite) | erlaubt, mit Canonical-Links |
 | Sitemap und strukturierte Daten | keine                                   | vorhanden                    |
 | Hinweis in der Fußzeile         | sichtbar                                | keiner                       |
+| Online-Termine                  | simulierter Kalender                    | nur mit Buchungsdienst       |
 
 > [!TIP]
 > `robots.txt` erlaubt das Lesen auch im Demo-Modus. Das ist Absicht: Nur wer die Seite lesen darf, sieht die `noindex`-Angabe.
@@ -165,7 +208,7 @@ Der Schalter `demo` am Anfang von `salon.json` steuert alles gemeinsam:
 
 ```mermaid
 flowchart LR
-    json["Texte, Preise<br>data/*.json"] --> schema{{"Zod-Schema<br>data/schema.ts"}}
+    json["Texte, Preise,<br>Terminregeln<br>data/*.json"] --> schema{{"Zod-Schema<br>data/schema.ts"}}
     schema -. "Datei, Feld, Grund" .-> stop(["Build bricht ab"])
     schema --> content["Geprüfte Inhalte<br>lib/content.ts"]
     content --> komponenten["Komponenten<br>components/"]
@@ -173,6 +216,19 @@ flowchart LR
     bilder --> komponenten
     skripte["Browser-Code<br>scripts/"] --> komponenten
     komponenten --> html["Statisches HTML<br>mit CSS und CSP"]
+```
+
+### Von der Auswahl zum Termin
+
+```mermaid
+flowchart LR
+    regeln["Öffnungszeiten, Feiertage,<br>Team, Dauer"] --> frei{{"Freie Zeiten<br>lib/termine.ts"}}
+    demo["Demo:<br>simulierter Kalender"] --> quelle["Terminquelle<br>scripts/terminquelle.ts"]
+    dienst["Echtbetrieb:<br>Buchungsdienst"] -.-> quelle
+    quelle -- "Belegungen" --> frei
+    frei --> auswahl["Leistung, Person,<br>Zeit, Kontakt"]
+    auswahl -- "Buchung" --> quelle
+    auswahl --> fertig(["Bestätigung<br>und Kalenderdatei"])
 ```
 
 ### Vom Commit zur Live-Demo
@@ -192,7 +248,7 @@ flowchart LR
 | Verzeichnis                | Inhalt                                                                  |
 | -------------------------- | ----------------------------------------------------------------------- |
 | `src/data/`                | Inhalte als JSON und das Schema, das sie prüft                          |
-| `src/lib/`                 | Reine Funktionen: Inhalte laden, formatieren, strukturierte Daten       |
+| `src/lib/`                 | Reine Funktionen: Inhalte, Kalender, freie Zeiten, Formate              |
 | `src/components/sections/` | Eine Komponente je Bereich der Startseite                               |
 | `src/components/layout/`   | Kopfzeile, Menü, Fußzeile, Angaben für Suchmaschinen, Textseiten        |
 | `src/components/ui/`       | Wiederverwendbare Bausteine wie die Zwei-Klick-Lösung                   |
@@ -204,7 +260,10 @@ flowchart LR
 **Entscheidungen**
 
 - **Natives zuerst.** Menü und Großansicht sind `<dialog>`-Elemente, das Wischen übernimmt CSS Scroll Snap. Fokus, `Esc` und Touch kommen damit vom Browser statt aus eigenem Code.
-- **Kein UI-Framework.** Die wenigen Interaktionen brauchen keins. Jede Funktion ist ein kleines Modul.
+- **Kein UI-Framework.** Die Interaktionen brauchen keins. Jede Funktion ist ein kleines Modul.
+- **Auswahlfelder bleiben Auswahlfelder.** Karten, Tage und Uhrzeiten der Buchung sind echte Radiobuttons. Pfeiltasten, Screenreader und Formulardaten funktionieren damit von selbst.
+- **Rechnen getrennt von Anzeigen.** Freie Zeiten, Feiertage und Kalenderdatei sind reine Funktionen und ohne Browser testbar.
+- **Bewegung ist Zugabe.** Inhalte werden nie aus- und eingeblendet, sondern nur verschoben. Bei „Bewegung reduzieren“ steht alles still, ohne WebGL erscheint ein Bild der Strähne. Ihre Shader übersetzt der Browser erst beim Hinscrollen, der Seitenaufruf bleibt davon unberührt.
 - **Fehler gehören in den Build.** Unbekannte Felder, fehlende Preise oder Bilder fallen vor der Veröffentlichung auf, nicht erst bei Besuchern.
 - **Einwilligung vor Verbindung.** Externe Inhalte gibt es nur über einen einzigen Baustein, der das iframe erst nach dem Klick erzeugt.
 - **Getestet wird, was live geht.** Die Browser-Tests laufen unter demselben Unterordner wie die Demo, und veröffentlicht wird genau dieser Build.
@@ -214,35 +273,36 @@ flowchart LR
 Jede Änderung durchläuft dieselben Prüfungen. `main` ist geschützt: Ohne zwei grüne Prüfläufe lässt sich nichts zusammenführen.
 
 - **Statisch:** TypeScript in Astros strengster Stufe, typbasierte ESLint-Regeln samt Barrierefreiheit und Prettier
-- **Unit-Tests:** Inhalte, Schema, Preis- und Zeitformate, strukturierte Daten
+- **Unit-Tests:** Inhalte, Schema, Formate, Feiertage, freie Zeiten, Kalenderdatei, strukturierte Daten
 - **Browser-Tests:** Desktop, Tablet und Handy gegen den Produktions-Build; Fehler in der Konsole, fremde Verbindungen und tote Links lassen sie scheitern
-- **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), Menü und Großansicht auch geöffnet
-- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben
+- **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), dazu Menü, Großansicht und jeder Schritt der Buchung
+- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript unkomprimiert unter 30 KB
 - **Lieferkette:** GitHub Actions auf Commits festgelegt, Dependabot und `npm audit`
 
 ### Messwerte
 
-Lighthouse gegen die Live-Demo, Stand 23. Dezember 2026:
+Lighthouse gegen den Produktions-Build auf einem lokalen Server, Stand 23. Dezember 2026:
 
-|         | Performance | Barrierefreiheit | Best Practices | SEO | Größtes Element sichtbar | Übertragen |
-| ------- | :---------: | :--------------: | :------------: | :-: | :----------------------: | :--------: |
-| Mobil   |     92      |       100        |      100       | 63  |          1,4 s           |   307 KB   |
-| Desktop |     100     |       100        |      100       | 63  |          0,4 s           |   233 KB   |
+|         | Performance | Barrierefreiheit | Best Practices | SEO | Größtes Element sichtbar | Verschiebung | Übertragen |
+| ------- | :---------: | :--------------: | :------------: | :-: | :----------------------: | :----------: | :--------: |
+| Mobil   |     97      |       100        |      100       | 63  |          1,4 s           |      0       |   328 KB   |
+| Desktop |     100     |       100        |      100       | 63  |          0,4 s           |      0       |   332 KB   |
 
 Bei SEO ist nur eine einzige Prüfung nicht bestanden: Lighthouse wertet die gewollte Sperre für Suchmaschinen als Mangel.
 
 ### Sicherheit und Datenschutz
 
-Der Build enthält eine strikte Content Security Policy. Sie erlaubt nur eigene Skripte und Schriften und einzig Google Maps und YouTube als eingebettete Inhalte. Beim Seitenaufruf entsteht keine Verbindung zu Dritten, und es werden keine Cookies gesetzt.
+Der Build enthält eine strikte Content Security Policy. Sie erlaubt nur eigene Skripte und Schriften und einzig Google Maps und YouTube als eingebettete Inhalte. Beim Seitenaufruf entsteht keine Verbindung zu Dritten, und es werden keine Cookies gesetzt. Nur wer in der Demo einen Termin bucht, findet ihn im lokalen Speicher des eigenen Browsers wieder.
 
 Drei Einstellungen lassen sich nicht im HTML setzen. Empfohlen als HTTP-Header beim Hoster: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Content-Security-Policy: frame-ancestors 'none'`.
 
 ### Unterstützte Browser
 
-Chrome und Edge ab 119, Firefox ab 114, Safari ab 16.5. Diese Grenzen folgen aus den verwendeten Webfunktionen; automatisch getestet wird mit Chromium.
+Chrome und Edge ab 119, Firefox ab 121, Safari ab 16.5. Diese Grenzen folgen aus den verwendeten Webfunktionen; automatisch getestet wird mit Chromium.
 
 ### Bekannte Grenzen
 
+- Die Feiertage gelten für Sachsen. Für ein anderes Bundesland `feiertagInSachsen` in `src/lib/kalender.ts` anpassen.
 - TypeScript bleibt auf Version 6, weil `astro check` Version 7 noch nicht unterstützt.
 - `overrides` in `package.json` hebt `css-select` unter `svgo` an und schließt damit eine Sicherheitslücke. Der Eintrag kann entfallen, sobald `svgo` nachzieht.
 - `public/admin/config.yml` ist nur ein Ausgangspunkt für Decap CMS. Oberfläche und Anmeldung sind nicht eingerichtet.
@@ -252,8 +312,9 @@ Chrome und Edge ab 119, Firefox ab 114, Safari ab 16.5. Diese Grenzen folgen aus
 1. In `src/data/salon.json` den Schalter `demo` auf `false` setzen und die eigenen Angaben eintragen.
 2. Die Stockfotos in `src/assets/images/` durch eigene Bilder ersetzen.
 3. `npm run check:golive` ausführen, bis keine offenen Punkte mehr gemeldet werden.
-4. `SITE_URL` auf die eigene Adresse setzen (siehe [`.env.example`](./.env.example)). Ein Unterordner wird automatisch berücksichtigt.
-5. `npm run build` ausführen und `dist/` auf einen statischen Webhost legen.
+4. Für Online-Termine einen [Buchungsdienst](./docs/buchungsdienst.md) anschließen.
+5. `SITE_URL` auf die eigene Adresse setzen (siehe [`.env.example`](./.env.example)). Ein Unterordner wird automatisch berücksichtigt.
+6. `npm run build` ausführen und `dist/` auf einen statischen Webhost legen.
 
 > [!IMPORTANT]
 > Impressum und Datenschutzerklärung sind Mustertexte. Ihre rechtliche Vollständigkeit kann kein Test prüfen.
@@ -271,7 +332,7 @@ Fehlerberichte und Ideen sind als [Issue](https://github.com/wm87/onepager-hair-
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](./LICENSE). Das gilt auch für Logo und Zierlinie, die eigens für dieses Projekt gezeichnet wurden.
+Der Code steht unter der [MIT-Lizenz](./LICENSE). Das gilt auch für Logo, Zierlinie und Haarsträhne, die eigens für dieses Projekt entstanden sind.
 
 **Ausgenommen sind die Bilder:** Die Stockfotos in `src/assets/images/` und die Ansichten in `docs/showcase/`, auf denen sie zu sehen sind, gehören nicht zur MIT-Lizenz. Für sie gelten die Bedingungen des jeweiligen Anbieters. Bei einer Weiterverwendung bitte durch eigene Bilder ersetzen.
 

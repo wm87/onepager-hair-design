@@ -1,9 +1,7 @@
 {
   "bereich": {
-    "eyebrow": "Portfolio",
     "titel": "Leistungen",
-    "intro": "Mehr als nur Haare schneiden. Bei uns sollen Sie sich rundherum wohlfühlen. Besuchen Sie uns! Wir freuen uns auf Sie. Fragen zu unserem Angebot? Kontaktieren Sie uns.",
-    "listeTitel": "In unserem Salon bleibt kein Kundenwunsch unerfüllt",
+    "intro": "Vom schnellen Bartschnitt bis zur Balayage: Alles, was Sie hier sehen, können Sie direkt online buchen.",
     "video": {
       "videoId": null,
       "titel": "Salon-Einblick Hair Design DD",
@@ -15,45 +13,52 @@
   },
   "leistungen": [
     {
-      "id": "beratung",
-      "titel": "Persönliche Beratung"
+      "id": "schnitt",
+      "titel": "Schneiden & Föhnen",
+      "text": "Waschen, Schnitt, Styling und ein Blick darauf, was zu Ihrem Alltag passt.",
+      "bild": "galerie/galerie-01.jpg",
+      "termin": "schnitt-damen"
     },
     {
-      "id": "damen-schnitt",
-      "titel": "Waschen, Schneiden, Legen und Föhnen"
-    },
-    {
-      "id": "farbe-toenung",
-      "titel": "Tönen und Färben"
+      "id": "farbe",
+      "titel": "Farbe & Tönung",
+      "text": "Vom kräftigen Kupfer bis zum weichen Glossing, passend zu Haut und Augen.",
+      "bild": "galerie/galerie-02.jpg",
+      "termin": "farbe"
     },
     {
       "id": "balayage",
-      "titel": "Balayage"
+      "titel": "Balayage",
+      "text": "Freihändig gemalte Lichter, die mit Ihrem Haar herauswachsen.",
+      "bild": "team/sandy.jpg",
+      "termin": "balayage"
     },
     {
-      "id": "event-braut",
-      "titel": "Brautfrisuren / Eventfrisuren"
+      "id": "braut",
+      "titel": "Braut- & Eventfrisuren",
+      "text": "Hochsteckfrisuren, die vom ersten Foto bis zum letzten Tanz halten.",
+      "bild": "galerie/galerie-06.jpg",
+      "termin": "hochsteckfrisur"
     },
     {
-      "id": "herren-schnitt",
-      "titel": "Herrenhaarschnitte"
+      "id": "herren",
+      "titel": "Herrenhaarschnitt",
+      "text": "Klassisch, kurz oder mit Länge. Waschen und Styling gehören dazu.",
+      "bild": "galerie/galerie-03.jpg",
+      "termin": "schnitt-herren"
     },
     {
-      "id": "bart-trimmen",
-      "titel": "Bart trimmen"
-    },
-    {
-      "id": "pflege-tipps",
-      "titel": "Optimale Pflege und Stylingtipps"
-    },
-    {
-      "id": "heimprodukte",
-      "titel": "Produkte für zu Hause"
+      "id": "bart",
+      "titel": "Bart & Konturen",
+      "text": "Saubere Linien und ein gepflegter Bart, auf Wunsch zusammen mit dem Haarschnitt.",
+      "bild": "galerie/galerie-04.jpg",
+      "termin": "bart"
     }
   ],
+  "inklusive": "Bei jedem Besuch dabei: persönliche Beratung und Tipps für Pflege und Styling. Passende Produkte gibt es auf Wunsch für zu Hause.",
   "preise": {
-    "eyebrow": "Transparent & fair",
     "titel": "Preise",
+    "intro": "Wählen Sie Ihre Haarlänge und sehen Sie nur die Preise, die für Sie gelten.",
     "hinweis": "Alle Preise sind inkl. Beratung, Pflege, Stylingprodukte und gesetzlicher MwSt. (19 %), gültig ab 01.01.2026.",
     "damen": {
       "ueberschrift": "Damen",

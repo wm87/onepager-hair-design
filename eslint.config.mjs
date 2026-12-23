@@ -26,7 +26,7 @@ export default defineConfig(
     files: ["**/*.astro"],
     rules: {
       // Safari entfernt die Listen-Semantik bei `list-style: none`; `role="list"` stellt sie wieder her.
-      "astro/jsx-a11y/no-redundant-roles": ["error", { ul: ["list"] }],
+      "astro/jsx-a11y/no-redundant-roles": ["error", { ul: ["list"], ol: ["list"] }],
       // Scrollbare Bereiche müssen per Tastatur erreichbar sein.
       "astro/jsx-a11y/no-noninteractive-tabindex": ["error", { roles: ["region"], tags: ["main"] }],
       // `autofocus` wird nur in modalen Dialogen genutzt und legt dort den Startfokus fest.

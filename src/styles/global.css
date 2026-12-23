@@ -27,6 +27,7 @@
 
   button,
   input,
+  select,
   textarea {
     font: inherit;
     color: inherit;
@@ -36,7 +37,7 @@
     cursor: pointer;
   }
 
-  ul[role="list"] {
+  :is(ul, ol)[role="list"] {
     list-style: none;
   }
 
@@ -63,9 +64,12 @@
     --rose-hauch: #eadbd8;
     --gold: #e7c675;
     --fehler: #ffb4a9;
+    --fehler-dunkel: #a3271a;
     --erfolg: #9fdca2;
 
     --linie: rgb(28 25 23 / 0.12);
+    /* Umrandung von Bedienelementen, mindestens 3:1 zum Hintergrund. */
+    --rand: #948b83;
     --linie-hell: rgb(245 242 238 / 0.14);
     --linie-gold: rgb(231 198 117 / 0.22);
 
@@ -78,11 +82,12 @@
     --radius-sm: 0.375rem;
     --radius-md: 0.75rem;
     --radius-lg: 1.125rem;
+    --radius-xl: 1.75rem;
     --radius-voll: 999px;
 
     --kopfhoehe: 4.25rem;
     --breite: 77.5rem;
-    --abstand-sektion: clamp(4rem, 9vw, 6rem);
+    --abstand-sektion: clamp(4.5rem, 10vw, 8.5rem);
 
     --uebergang: 200ms ease;
   }
@@ -250,13 +255,72 @@
     background-color: #f2d68d;
   }
 
+  .btn--still {
+    color: var(--text);
+    border-color: var(--rand);
+    background-color: transparent;
+  }
+
+  .btn--still:hover {
+    border-color: var(--rose);
+    color: var(--rose-dunkel);
+  }
+
+  /* Pfeile in Schaltflächen rücken beim Überfahren ein Stück in ihre Richtung. */
+  .btn svg {
+    flex: none;
+    transition: translate var(--uebergang);
+  }
+
+  .btn:hover svg:last-child:not(:first-child) {
+    translate: 0.2rem 0;
+  }
+
   .btn:disabled {
     cursor: progress;
     opacity: 0.7;
   }
 }
 
+/* Sanfter Wechsel zwischen Startseite, Impressum und Datenschutz. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/*
+ * Elemente gleiten beim Hereinscrollen an ihren Platz. Bewusst ohne Ausblenden:
+ * Der Text bleibt immer lesbar, auch in Browsern ohne scrollgesteuerte Animationen.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .gleitet {
+      animation: gleiten auto cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+
+@keyframes gleiten {
+  from {
+    translate: 0 4rem;
+  }
+}
+
 @layer hilfsklassen {
+  /* Hält den Platz für Angaben frei, die erst im Browser berechnet werden. */
+  .wartet {
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    .wartet {
+      display: none;
+    }
+  }
+
   .nur-vorlesen {
     position: absolute;
     width: 1px;

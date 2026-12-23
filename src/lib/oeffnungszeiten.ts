@@ -1,4 +1,5 @@
-import { WOCHENTAGE, type Oeffnungszeit, type Wochentag } from "@/data/schema";
+import type { Oeffnungszeit } from "@/data/schema";
+import { WOCHENTAGE, type Wochentag } from "@/lib/kalender";
 
 /** Fasst zusammenhängende Tage zusammen: `Mo, Di, Mi, Fr` wird zu `Mo–Mi, Fr`. */
 export function formatTage(tage: readonly Wochentag[]): string {

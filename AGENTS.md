@@ -23,6 +23,9 @@ It runs formatting, linting, type checks, unit tests and browser tests. Browser 
 - Content lives in `src/data/*.json` and is validated by `src/data/schema.ts`. Read it only through `src/lib/content.ts`; never hard-code salon data in components.
 - Photos belong in `src/assets/images/` and are referenced by relative path via `getBild()`.
 - Domain terms and UI text are German, technical terms English.
+- Booking rules (opening hours, holidays, durations, free slots) are pure functions in `src/lib/` with unit tests; `src/scripts/terminbuchung.ts` only renders them. Dates are `YYYY-MM-DD` strings in salon local time, never `Date` objects.
+- Client scripts must not import `src/data/schema.ts` at runtime (it pulls in Zod); use `import type`.
+- Motion only moves elements and never hides text, and it stays inside `prefers-reduced-motion: no-preference`.
 - No third-party requests before consent. New embeds use `ConsentEmbed.astro`, and their origin must be added to `frame-src` in `astro.config.mjs`.
 - No inline `style` attributes; the CSP blocks them.
 - Internal links and files from `public/` go through `withBase()`, because the demo runs in a subfolder on GitHub Pages.

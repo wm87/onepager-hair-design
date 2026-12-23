@@ -1,4 +1,5 @@
-import type { SalonDaten, Wochentag } from "@/data/schema";
+import type { SalonDaten } from "@/data/schema";
+import type { Wochentag } from "@/lib/kalender";
 
 const SCHEMA_TAGE: Record<Wochentag, string> = {
   Mo: "Monday",

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { WOCHENTAGE } from "@/lib/kalender";
+
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
 
@@ -25,10 +27,8 @@ const damenPosition = z.union(
 
 export const leistungenSchema = z.strictObject({
   bereich: z.strictObject({
-    eyebrow: text,
     titel: text,
     intro: text,
-    listeTitel: text,
     video: z.strictObject({
       /** YouTube-ID (11 Zeichen). `null` blendet den Videobereich aus. */
       videoId: z
@@ -43,12 +43,23 @@ export const leistungenSchema = z.strictObject({
     }),
   }),
   leistungen: z
-    .array(z.strictObject({ id: text, titel: text }))
+    .array(
+      z.strictObject({
+        id: text,
+        titel: text,
+        text,
+        bild: bildPfad,
+        /** `id` der buchbaren Leistung in `termine.json`. */
+        termin: text,
+      }),
+    )
     .min(1)
     .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
+  /** Gehört zu jedem Besuch und wird nicht einzeln gebucht. */
+  inklusive: text,
   preise: z.strictObject({
-    eyebrow: text,
     titel: text,
+    intro: text,
     hinweis: text,
     damen: z
       .strictObject({
@@ -87,15 +98,17 @@ export const leistungenSchema = z.strictObject({
 
 /* ---------- Salon ---------- */
 
-export const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] as const;
-
 const uhrzeit = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, {
   error: "Uhrzeiten im Format HH:MM angeben, z. B. 09:00",
 });
 
-const oeffnungszeit = z
-  .strictObject({ tage: z.array(z.enum(WOCHENTAGE)).min(1), von: uhrzeit, bis: uhrzeit })
-  .refine(({ von, bis }) => von < bis, { error: "`von` muss vor `bis` liegen." });
+const zeitspanne = z.strictObject({ von: uhrzeit, bis: uhrzeit });
+const vonVorBis = ({ von, bis }: z.infer<typeof zeitspanne>) => von < bis;
+const reihenfolge = { error: "`von` muss vor `bis` liegen." };
+
+const wochentage = z.array(z.enum(WOCHENTAGE)).min(1);
+
+const oeffnungszeit = zeitspanne.extend({ tage: wochentage }).refine(vonVorBis, reihenfolge);
 
 export const salonSchema = z.strictObject({
   /** `true` sperrt Suchmaschinen aus und zeigt den Demo-Hinweis in der Fußzeile. */
@@ -112,26 +125,52 @@ export const salonSchema = z.strictObject({
       .min(1),
     karte: z.strictObject({ eyebrow: text, text }),
   }),
+  farbstudio: z.strictObject({
+    titel: text,
+    intro: text,
+    toene: z
+      .array(
+        z.strictObject({
+          id: text,
+          name: text,
+          text,
+          /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
+          farben: z.array(z.string().regex(/^#[\da-f]{6}$/)).length(4),
+        }),
+      )
+      .min(2)
+      .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
+    /** `id` der buchbaren Leistung in `termine.json`, zu der die Wunschfarbe führt. */
+    termin: text,
+  }),
   team: z.strictObject({
-    eyebrow: text,
     titel: text,
     intro: text,
     mitglieder: z
-      .array(z.strictObject({ id: text, name: text, rolle: text, bild: bildPfad, bildAlt: text }))
+      .array(
+        z.strictObject({
+          id: text,
+          name: text,
+          beruf: text,
+          text,
+          bild: bildPfad,
+          bildAlt: text,
+        }),
+      )
       .min(1)
       .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
   }),
   galerie: z.strictObject({
-    eyebrow: text,
     titel: text,
+    intro: text,
     bilder: z
       .array(z.strictObject({ id: text, bild: bildPfad, alt: text, beschriftung: text }))
       .min(1)
       .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
   }),
   kontakt: z.strictObject({
-    eyebrow: text,
     titel: text,
+    intro: text,
     adresse: z.strictObject({
       strasse: text,
       plz: z.string().regex(/^\d{5}$/, { error: "Die PLZ besteht aus 5 Ziffern." }),
@@ -173,13 +212,76 @@ export const salonSchema = z.strictObject({
         link: z.strictObject({ text, url: httpsUrl }).optional(),
       }),
       kontaktaufnahme: text,
+      onlineTermine: text,
       externeDienste: text,
       hinweis: text.optional(),
     }),
   }),
 });
 
+/* ---------- Online-Termine ---------- */
+
+const minuten = z
+  .number()
+  .int()
+  .positive()
+  .multipleOf(15, { error: "Zeiten in Schritten von 15 Minuten angeben." });
+
+export const termineSchema = z.strictObject({
+  titel: text,
+  intro: text,
+  /**
+   * HTTPS-Adresse des Buchungsdienstes. `null` simuliert im Demo-Modus einen Kalender;
+   * außerhalb der Demo ist die Terminvergabe dann ausgeblendet.
+   */
+  endpoint: httpsUrl.nullable(),
+  rasterMinuten: minuten,
+  vorlaufMinuten: z.number().int().nonnegative(),
+  maxTageImVoraus: z.number().int().min(1).max(365),
+  /** Zusätzliche Schließtage, jedes Jahr am selben Datum. Feiertage sind bereits berücksichtigt. */
+  geschlossen: z.array(
+    z.string().regex(/^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, {
+      error: "Schließtage im Format MM-TT angeben, z. B. 12-24",
+    }),
+  ),
+  gruppen: z
+    .array(
+      z.strictObject({
+        titel: text,
+        leistungen: z
+          .array(
+            z.strictObject({
+              id: text,
+              titel: text,
+              /** Name der Position in der Preisliste, von dort kommt der Preis. */
+              preisVon: text,
+              /** Minuten, bei Bedarf je Haarlänge. */
+              dauer: z.union([minuten, z.record(z.string(), minuten)]),
+              /** Fragt bei der Buchung nach einer Wunschfarbe. */
+              farbwahl: z.boolean().default(false),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1)
+    .refine((gruppen) => eindeutigeIds(gruppen.flatMap(({ leistungen }) => leistungen)), {
+      error: "Jede `id` darf nur einmal vorkommen.",
+    }),
+  team: z
+    .array(
+      z.strictObject({
+        id: text,
+        tage: wochentage,
+        pause: zeitspanne.refine(vonVorBis, reihenfolge),
+        leistungen: z.array(text).min(1),
+      }),
+    )
+    .min(1)
+    .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
+});
+
 export type LeistungenDaten = z.infer<typeof leistungenSchema>;
 export type SalonDaten = z.infer<typeof salonSchema>;
-export type Wochentag = (typeof WOCHENTAGE)[number];
+export type TermineDaten = z.infer<typeof termineSchema>;
 export type Oeffnungszeit = SalonDaten["kontakt"]["oeffnungszeiten"][number];
