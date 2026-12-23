@@ -112,6 +112,8 @@ test("die Überschrift steht auf dem Tablet in zwei Zeilen", async ({ page }) =>
 });
 
 test("kein Text liegt auf der Strähne", async ({ page }) => {
+  // Viele Größen, und ohne Grafikkarte dauert jedes Bild.
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   const groessen = [
     [320, 640],
@@ -120,11 +122,16 @@ test("kein Text liegt auf der Strähne", async ({ page }) => {
     [375, 812],
     [412, 915],
     [600, 900],
+    [740, 360],
     [768, 1024],
+    [800, 360],
     [834, 1194],
+    [844, 390],
     [902, 859],
+    [960, 600],
     [1024, 768],
     [1024, 1366],
+    [1366, 620],
     [1366, 680],
     [1440, 900],
   ] as const;
