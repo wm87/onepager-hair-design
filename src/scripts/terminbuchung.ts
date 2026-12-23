@@ -40,6 +40,8 @@ export function initTerminbuchung(): void {
   const letzterTag = () => plusTage(jetzt().tag, daten.regeln.maxTageImVoraus);
 
   let schritt = 0;
+  /** Gewünschte Person. Sie gilt weiter, auch wenn eine Leistung zwischendurch nicht zu ihr passt. */
+  let wunschperson = EGAL;
   let monat = jetzt().tag.slice(0, 7);
   /** Belegungen des Salons mit dem Tag, an dem sie geladen wurden; `null`, solange sie fehlen. */
   let kalenderstand: { geladenAm: Tag; belegungen: Belegung[] } | null = null;
@@ -255,20 +257,38 @@ export function initTerminbuchung(): void {
     return fertig;
   };
 
+  /** Zeigt im ersten Schritt, zu wem es geht und was diese Person nicht anbietet. */
+  const zeigeWunschperson = (passt: boolean) => {
+    const person = daten.mitglieder.find(({ id }) => id === wunschperson);
+    finde("wunsch").hidden = !person;
+    finde("wunschtext").textContent = !person
+      ? ""
+      : passt
+        ? `Ihr Termin bei ${person.name}`
+        : `${person.name} bietet das nicht an. Wer zuerst frei ist, übernimmt.`;
+    for (const feld of form.querySelectorAll<HTMLInputElement>("input[name='leistung']")) {
+      const hinweis = feld.closest("label")?.querySelector<HTMLElement>("[data-ohne-person]");
+      if (!hinweis) continue;
+      hinweis.hidden = !person || person.leistungen.includes(feld.value);
+      hinweis.textContent = person ? `nicht bei ${person.name}` : "";
+    }
+  };
+
   /** Passt Haarlänge, Farbwahl und Team an die gewählte Leistung an. */
   const uebernehmeLeistung = () => {
     const leistung = leistungen.find(({ id }) => id === wert("leistung"));
     finde("laengenwahl").hidden = typeof leistung?.dauer !== "object";
     finde("farbwahl").hidden = !leistung?.farbwahl;
+    let passt = true;
     for (const { id, leistungen: angebot } of daten.mitglieder) {
       const feld = radio("mitglied", id);
-      if (!feld) continue;
-      feld.disabled = Boolean(leistung) && !angebot.includes(leistung?.id ?? "");
-      if (feld.disabled && feld.checked) {
-        const egal = radio("mitglied", EGAL);
-        if (egal) egal.checked = true;
-      }
+      const bietetAn = !leistung || angebot.includes(leistung.id);
+      if (feld) feld.disabled = !bietetAn;
+      if (id === wunschperson) passt = bietetAn;
     }
+    const auswahl = radio("mitglied", passt ? wunschperson : EGAL);
+    if (auswahl) auswahl.checked = true;
+    zeigeWunschperson(passt);
   };
 
   const zeigeFormular = (fokus: boolean) => {
@@ -353,6 +373,7 @@ export function initTerminbuchung(): void {
     uebersicht.fuegeHinzu(termin);
     form.inert = false;
     form.reset();
+    wunschperson = EGAL;
     zeiten.replaceChildren();
     uebernehmeLeistung();
     uebersicht.zeige(termin, true);
@@ -387,7 +408,8 @@ export function initTerminbuchung(): void {
 
   form.addEventListener("change", ({ target }) => {
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
-    if (target.name === "leistung") uebernehmeLeistung();
+    if (target.name === "mitglied") wunschperson = target.value;
+    if (target.name === "leistung" || target.name === "mitglied") uebernehmeLeistung();
     if (target.name === "tag") zeigeZeiten();
     else if (["leistung", "laenge", "mitglied"].includes(target.name)) {
       // Eine andere Dauer oder Person macht die gewählte Uhrzeit ungültig.
@@ -398,6 +420,14 @@ export function initTerminbuchung(): void {
 
   zurueck.addEventListener("click", () => {
     verlauf.zurueck(schritt - 1);
+  });
+  finde("wunsch-entfernen").addEventListener("click", () => {
+    wunschperson = EGAL;
+    uebernehmeLeistung();
+    zeiten.replaceChildren();
+    zeigeZusammenfassung();
+    // Die Schaltfläche verschwindet mit dem Hinweis, der Fokus braucht einen neuen Platz.
+    schritte[schritt]?.querySelector("h3")?.focus({ preventScroll: true });
   });
   fortschritt.forEach((taste, index) => {
     taste.addEventListener("click", () => {
@@ -445,9 +475,9 @@ export function initTerminbuchung(): void {
     if (!link || form.inert || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const { leistung = "", mitglied = "", farbe = "" } = link.dataset;
     zeigeFormular(false);
-    for (const feld of [radio("leistung", leistung), radio("mitglied", mitglied)]) {
-      if (feld) feld.checked = true;
-    }
+    const auswahl = radio("leistung", leistung);
+    if (auswahl) auswahl.checked = true;
+    if (mitglied) wunschperson = mitglied;
     uebernehmeLeistung();
     zeiten.replaceChildren();
     const farbfeld = form.elements.namedItem("farbe");

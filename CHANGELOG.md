@@ -9,6 +9,7 @@ Die Online-Terminvergabe wurde von Anfang bis Ende geprüft. Freie Zeiten und Fe
 - Feiertage und Schließtage stehen mit Namen im Kalender. Startkarte, Kontakt und Fußzeile nennen „So & Feiertage geschlossen“, und der Öffnungshinweis warnt am Tag davor.
 - Gebuchte Termine bleiben beim Buchen eines weiteren erreichbar. Überschneiden sich zwei, gibt es einen Hinweis.
 - Die Zurück-Geste des Browsers führt in der Buchung einen Schritt zurück.
+- Nach „Termin bei …“ steht die Wunschperson gleich über den Leistungen. Was sie nicht anbietet, ist gekennzeichnet.
 - Die Auswahl ist auch im Kontrastmodus des Betriebssystems erkennbar.
 
 ### Behoben
