@@ -23,10 +23,10 @@ const [start] = toene;
   <div class="wrapper studio__inhalt">
     <div class="studio__text">
       <h2 id="farbe-titel">{titel}</h2>
-      <p>{intro}</p>
+      <p data-studio-text>{intro}</p>
     </div>
 
-    <div class="studio__wahl">
+    <div class="studio__wahl" data-studio-wahl>
       <p class="studio__ton" aria-live="polite">
         <strong data-ton-name>{start?.name}</strong>
         <span data-ton-text>{start?.text}</span>
@@ -213,13 +213,18 @@ const [start] = toene;
   }
 
   @media (width < 48rem) {
+    /* Auch auf kleinen Handys bleibt genug Platz für die Strähne. */
+    .studio__inhalt {
+      gap: 15rem;
+    }
+
     h2 {
       max-width: 12ch;
       margin-bottom: 1rem;
     }
 
     .studio__text p {
-      max-width: 20ch;
+      max-width: min(20ch, 58vw);
     }
   }
 </style>

@@ -21,15 +21,16 @@ const VERLAUF = {
     [0.2, 0.96],
     [0, 1.12],
   ],
+  /* Im Hochformat zählt die Höhe innerhalb des freien Platzes: 0 ist dessen Oberkante, 1 die Unterkante. */
   hoch: [
-    [1.2, 0.17],
-    [1, 0.29],
-    [0.83, 0.4],
-    [0.65, 0.475],
-    [0.45, 0.51],
-    [0.26, 0.55],
-    [0.06, 0.61],
-    [-0.2, 0.65],
+    [1.2, -0.42],
+    [1.02, -0.08],
+    [0.85, 0.24],
+    [0.66, 0.44],
+    [0.46, 0.53],
+    [0.26, 0.62],
+    [0.06, 0.74],
+    [-0.2, 0.82],
   ],
 } as const;
 
@@ -155,10 +156,14 @@ export interface Haarstraehne {
   faerbe(ton: Farbton): void;
 }
 
-/** Startet die Strähne auf `canvas`. Ohne WebGL 2 ist das Ergebnis `null`. */
+/**
+ * Startet die Strähne auf `canvas`. Ohne WebGL 2 ist das Ergebnis `null`.
+ * `oben` und `unten` begrenzen im Hochformat den Platz, damit die Haare nicht über Text liegen.
+ */
 export async function starteHaarstraehne(
   canvas: HTMLCanvasElement,
   ton: Farbton,
+  { oben, unten }: { oben: Element; unten: Element },
 ): Promise<Haarstraehne | null> {
   const gl = canvas.getContext("webgl2", {
     premultipliedAlpha: true,
@@ -292,12 +297,15 @@ export async function starteHaarstraehne(
     canvas.width = Math.round(clientWidth * pixel);
     canvas.height = Math.round(clientHeight * pixel);
     const hochformat = clientWidth < clientHeight * 0.95;
+    const rand = canvas.getBoundingClientRect().top;
+    const start = hochformat ? oben.getBoundingClientRect().bottom - rand : 0;
+    const hoehe = hochformat ? unten.getBoundingClientRect().top - rand - start : clientHeight;
     VERLAUF[hochformat ? "hoch" : "quer"].forEach(([x, y], index) => {
       ruhe[index * 2] = x * clientWidth;
-      ruhe[index * 2 + 1] = y * clientHeight;
+      ruhe[index * 2 + 1] = start + y * hoehe;
     });
     breite = hochformat
-      ? Math.min(clientWidth * 0.26, 170)
+      ? Math.min(clientWidth * 0.26, hoehe * 0.4, 170)
       : Math.min(clientHeight * 0.2, clientWidth * 0.12);
     zeichne();
   };
@@ -353,7 +361,8 @@ export async function starteHaarstraehne(
     { passive: true },
   );
 
-  new ResizeObserver(passeAn).observe(canvas);
+  const groessen = new ResizeObserver(passeAn);
+  for (const element of [canvas, oben, unten]) groessen.observe(element);
   new IntersectionObserver(
     ([eintrag]) => {
       sichtbar = eintrag?.isIntersecting ?? false;

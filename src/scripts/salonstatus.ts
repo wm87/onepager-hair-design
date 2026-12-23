@@ -5,7 +5,7 @@ import { alsBelegung, ladeTermine } from "@/scripts/terminspeicher";
 import { erstelleTerminquelle } from "@/scripts/terminquelle";
 
 const kurzeUhrzeit = (minuten: number) =>
-  `${zuUhrzeit(minuten).replace(/^0/, "").replace(/:00$/, "")} Uhr`;
+  `${zuUhrzeit(minuten).replace(/^0/, "").replace(/:00$/, "")}\u00a0Uhr`;
 
 /** Zeigt, ob der Salon gerade geöffnet ist und wann der nächste Termin frei wird. */
 export async function initSalonstatus(): Promise<void> {
@@ -16,11 +16,16 @@ export async function initSalonstatus(): Promise<void> {
   const status = oeffnungsstatus(jetzt, daten.regeln);
   if (status) {
     const { tag, minuten } = status.wechsel;
-    const text = status.offen
-      ? `Jetzt geöffnet bis ${kurzeUhrzeit(minuten)}`
-      : `Geschlossen, öffnet ${formatTagRelativ(tag, jetzt.tag).replace(/^(?:Heute|Morgen)$/, (wort) => wort.toLowerCase())} um ${kurzeUhrzeit(minuten)}`;
+    const wann = formatTagRelativ(tag, jetzt.tag).replace(/^(?:Heute|Morgen)$/, (wort) =>
+      wort.toLowerCase(),
+    );
+    const zeilen = status.offen
+      ? ["Jetzt geöffnet", `bis ${kurzeUhrzeit(minuten)}`]
+      : ["Zurzeit geschlossen", `Öffnet ${wann} um ${kurzeUhrzeit(minuten)}`];
     for (const element of document.querySelectorAll<HTMLElement>("[data-oeffnungsstatus]")) {
-      element.textContent = text;
+      element.querySelectorAll("span").forEach((zeile, index) => {
+        zeile.textContent = zeilen[index] ?? "";
+      });
       element.dataset["offen"] = String(status.offen);
       element.classList.remove("wartet");
     }
