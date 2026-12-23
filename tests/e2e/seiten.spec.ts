@@ -81,6 +81,28 @@ test("Kontaktkarte steht ab Tabletbreite neben dem Text, auf Handys darunter", a
   else expect(karte.y).toBeGreaterThan(text.y + text.height);
 });
 
+test("Öffnungszeiten stehen in der Karte dicht beieinander und bündig", async ({ page }) => {
+  await page.goto("./");
+  const karte = page.getByRole("complementary", { name: "Termin und Öffnungszeiten" });
+  const [tage, zeiten] = await Promise.all(
+    ["term", "definition"].map((rolle) =>
+      karte.getByRole(rolle as "term" | "definition").evaluateAll((zellen) =>
+        zellen.map((zelle) => {
+          const bereich = document.createRange();
+          bereich.selectNodeContents(zelle);
+          const { left, right } = bereich.getBoundingClientRect();
+          return { left, right };
+        }),
+      ),
+    ),
+  );
+  expect(zeiten?.length).toBe(salon.kontakt.oeffnungszeiten.length);
+  expect(new Set(zeiten?.map(({ left }) => Math.round(left))).size).toBe(1);
+  const abstand = (zeiten?.[0]?.left ?? Infinity) - Math.max(...(tage ?? []).map((t) => t.right));
+  expect(abstand).toBeGreaterThan(8);
+  expect(abstand).toBeLessThan(32);
+});
+
 test("Kopfzeile passt in jeder Fensterbreite ohne Überlappung", async ({ page }) => {
   await page.goto("./");
   // Rund um jeden Wechsel der Darstellung ist der Platz am knappsten.
