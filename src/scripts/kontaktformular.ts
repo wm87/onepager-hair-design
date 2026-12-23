@@ -1,21 +1,5 @@
 import { createMailtoUrl } from "@/lib/mailto";
-
-type Feld = HTMLInputElement | HTMLTextAreaElement;
-
-const fehlertext = ({ validity, dataset }: Feld): string =>
-  (validity.valueMissing ? dataset["fehlt"] : dataset["ungueltig"]) ?? "";
-
-/** Zeigt den Fehler am Feld an und verknüpft ihn für Screenreader – oder räumt beides wieder ab. */
-function aktualisiereFehler(feld: Feld, ungueltig: boolean): void {
-  const meldung = document.getElementById(`${feld.id}-fehler`);
-  if (!meldung) return;
-
-  meldung.textContent = ungueltig ? fehlertext(feld) : "";
-  meldung.hidden = !ungueltig;
-  feld.setAttribute("aria-invalid", String(ungueltig));
-  if (ungueltig) feld.setAttribute("aria-describedby", meldung.id);
-  else feld.removeAttribute("aria-describedby");
-}
+import { initFeldpruefung } from "@/scripts/feldpruefung";
 
 /**
  * Kontaktformular mit zwei Betriebsarten:
@@ -31,31 +15,14 @@ export function initKontaktformular(): void {
   // Ohne Endpunkt ist die Schaltfläche gesperrt, bis dieses Skript den Versand übernimmt.
   button.disabled = false;
 
-  const felder = [...form.querySelectorAll<Feld>("[required]")];
   const zeigeStatus = (text: string, art: "erfolg" | "fehler") => {
     status.dataset["art"] = art;
     status.textContent = text;
   };
 
-  for (const feld of felder) {
-    // Firefox und Safari melden leere Pflichtfelder sonst schon beim Laden als ungültig.
-    feld.setAttribute("aria-invalid", "false");
-    feld.addEventListener("blur", () => {
-      aktualisiereFehler(feld, feld.matches(":user-invalid"));
-    });
-    feld.addEventListener("input", () => {
-      if (feld.getAttribute("aria-invalid") === "true") {
-        aktualisiereFehler(feld, !feld.validity.valid);
-      }
-    });
-    // Eigene Meldungen statt Browser-Sprechblasen; der Fokus springt zum ersten Fehler.
-    feld.addEventListener("invalid", (event) => {
-      event.preventDefault();
-      status.textContent = "";
-      aktualisiereFehler(feld, true);
-      if (feld === felder.find(({ validity }) => !validity.valid)) feld.focus();
-    });
-  }
+  initFeldpruefung(form, () => {
+    status.textContent = "";
+  });
 
   const sende = async () => {
     button.disabled = true;

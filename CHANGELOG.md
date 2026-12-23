@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0 – 23. Dezember 2026
+
+### Neu
+
+- Online-Terminvergabe in vier Schritten mit Kalender, Feiertagen, Pausen, Dauer je Haarlänge und Kalenderdatei. In der Demo simuliert, für den Echtbetrieb gibt es eine beschriebene Schnittstelle.
+- Farbbereich mit einer beweglichen Haarsträhne zum Kämmen und Umfärben. Die Wunschfarbe geht mit in die Buchung.
+- Der Startbereich nennt den nächsten freien Termin und ob der Salon gerade geöffnet ist. Das Startbild ist unverändert.
+- Team, Leistungen und Farben führen direkt in den passenden Schritt der Buchung.
+
+### Geändert
+
+- Große Überschriften mit Einleitung daneben, Leistungen als Liste mit Preis und Dauer, Galerie über die ganze Breite, neue Fußzeile.
+- Bildunterschriften der Galerie nennen die Frisur statt „Kundin 1“.
+- Inhalte gleiten beim Scrollen an ihren Platz, außer bei „Bewegung reduzieren“.
+- Firefox wird ab Version 121 unterstützt (vorher 114).
+
+### Behoben
+
+- Auf kurzen Seiten wie der Fehlerseite endete die Fußzeile mitten im Fenster.
+
 ## 1.0.0 – 23. Dezember 2026
 
 Die Website wurde technisch von Grund auf neu aufgebaut. Der Look blieb erhalten.

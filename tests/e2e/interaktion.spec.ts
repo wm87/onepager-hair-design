@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import salon from "../../src/data/salon.json" with { type: "json" };
+
+/** Ohne Buchungsdienst gibt es Online-Termine nur in der Demo. */
+const TERMIN = salon.demo ? ["termin"] : [];
+
 test.beforeEach(async ({ page }) => {
   // E-Mail-Links abfangen: Sonst öffnet jeder Testlauf das echte Mailprogramm des Rechners.
   await page.addInitScript(() => {
@@ -28,7 +33,7 @@ test.describe("Navigation", () => {
     test.skip(isMobile, "Die Leiste ist nur auf breiten Bildschirmen sichtbar.");
     const navigation = page.getByRole("navigation", { name: "Hauptnavigation" });
     await navigation.getByRole("link", { name: "Preise" }).click();
-    await expect(page.getByRole("heading", { name: "Preise" })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
     await expect(navigation.locator("[aria-current]")).toHaveText("Preise");
   });
 
@@ -62,7 +67,7 @@ test.describe("Navigation", () => {
 test("Sprungziele landen ohne Spalt unter der Kopfzeile", async ({ page }) => {
   // Ohne Animation: Ein Adressaufruf mitten im sanften Scrollen ginge sonst verloren.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const id of ["kontakt", "team", "galerie", "leistungen", "preise"]) {
+  for (const id of ["kontakt", "team", "galerie", ...TERMIN, "farbe", "leistungen", "preise"]) {
     await page.goto(`./#${id}`);
     // Positiv hieße: Unter der Kopfzeile ist noch ein Streifen der vorherigen Sektion zu sehen.
     const spalt = () =>
@@ -90,7 +95,7 @@ test("Preisfilter zeigt nur die gewählte Haarlänge", async ({ page }) => {
     (karte?.x ?? 0) + (karte?.width ?? 0),
   );
 
-  const lang = page.getByRole("button", { name: "lang", exact: true });
+  const lang = page.locator("#preise").getByRole("button", { name: "lang", exact: true });
   await lang.click();
   await expect(lang).toHaveAttribute("aria-pressed", "true");
   await expect(zellen).toHaveText(["48,00 €"]);
@@ -101,31 +106,31 @@ test("Preisfilter zeigt nur die gewählte Haarlänge", async ({ page }) => {
 
 test.describe("Galerie", () => {
   test("öffnet, blättert und schließt mit Tastatur und Maus", async ({ page }) => {
-    const bild = page.getByRole("link", { name: /Kundin 2/ });
+    const bild = page.getByRole("link", { name: /Pixie in Kupfer/ });
     const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
     const zaehler = galerie.getByText(/^Bild \d von \d$/);
 
     await bild.click();
-    await expect(zaehler).toHaveText("Bild 2 von 6");
+    await expect(zaehler).toHaveText("Bild 3 von 6");
     await expect(galerie.getByRole("img", { name: /Pixie-Cut/ })).toBeInViewport();
     const { violations } = await new AxeBuilder({ page }).include("#lightbox").analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
 
     const [foto, text] = await Promise.all([
       galerie.getByRole("img", { name: /Pixie-Cut/ }).boundingBox(),
-      galerie.getByText("Kundin 2", { exact: true }).boundingBox(),
+      galerie.getByText("Pixie in Kupfer", { exact: true }).boundingBox(),
     ]);
     expect((foto?.y ?? 0) + (foto?.height ?? 0)).toBeLessThanOrEqual(text?.y ?? 0);
 
     await page.keyboard.press("ArrowRight");
-    await expect(zaehler).toHaveText("Bild 3 von 6");
+    await expect(zaehler).toHaveText("Bild 4 von 6");
     await galerie.getByRole("button", { name: "Vorheriges Bild" }).click();
-    await expect(zaehler).toHaveText("Bild 2 von 6");
+    await expect(zaehler).toHaveText("Bild 3 von 6");
 
-    await galerie.getByRole("button", { name: "Kundin 1 anzeigen" }).click();
+    await galerie.getByRole("button", { name: "Hochgesteckt anzeigen" }).click();
     await page.keyboard.press("ArrowLeft");
     await expect(zaehler).toHaveText("Bild 6 von 6");
-    await expect(galerie.getByRole("img", { name: /Hochsteckfrisur/ })).toBeInViewport();
+    await expect(galerie.getByRole("img", { name: /Barbier/ })).toBeInViewport();
 
     await page.keyboard.press("Escape");
     await expect(galerie).toBeHidden();
@@ -152,7 +157,7 @@ test.describe("Galerie", () => {
       }
       expect(await page.evaluate(() => "onscrollend" in window)).toBe(mitScrollend);
 
-      await page.getByRole("link", { name: /Kundin 1/ }).click();
+      await page.getByRole("link", { name: /Hochgesteckt/ }).click();
       const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
       await galerie.getByRole("region", { name: "Bilder" }).evaluate((leiste) => {
         leiste.scrollBy({ left: leiste.clientWidth, behavior: "smooth" });
@@ -233,11 +238,17 @@ test.describe("ohne JavaScript", () => {
   test("bleiben Inhalte, Preise und Galeriebilder erreichbar", async ({ page, request }) => {
     await expect(page.getByRole("button", { name: "Alle Längen" })).toBeHidden();
     await expect(page.getByText("35,00 €").first()).toBeVisible();
-    const bild = await page.getByRole("link", { name: /Kundin 1/ }).getAttribute("href");
+    const bild = await page.getByRole("link", { name: /Hochgesteckt/ }).getAttribute("href");
     expect((await request.get(bild ?? "")).headers()["content-type"]).toBe("image/webp");
 
     const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
     await expect(formular.getByRole("button", { name: "Nachricht senden" })).toBeDisabled();
     await expect(formular.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/);
+
+    if (salon.demo) {
+      await expect(page.locator("[data-termin]")).toBeHidden();
+      await expect(page.locator("#termin").getByRole("link", { name: /0351/ })).toBeVisible();
+    }
+    await expect(page.locator("#farbe noscript img")).toBeVisible();
   });
 });

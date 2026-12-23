@@ -97,7 +97,7 @@ test("Startseite bleibt im Größenbudget", async ({ page }) => {
     if (antwort.request().resourceType() === "script") groessen.script += length;
   });
   await page.goto("./", { waitUntil: "networkidle" });
-  expect(groessen.script).toBeLessThan(15_000);
+  expect(groessen.script).toBeLessThan(30_000);
   expect(groessen.gesamt).toBeLessThan(700_000);
 });
 

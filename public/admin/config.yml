@@ -23,10 +23,8 @@ collections:
             name: "bereich"
             widget: "object"
             fields:
-              - { label: "Dachzeile", name: "eyebrow", widget: "string" }
               - { label: "Überschrift", name: "titel", widget: "string" }
               - { label: "Einleitung", name: "intro", widget: "text" }
-              - { label: "Titel der Liste", name: "listeTitel", widget: "string" }
 
           - label: "Leistungen"
             name: "leistungen"
@@ -34,13 +32,18 @@ collections:
             fields:
               - { label: "ID", name: "id", widget: "string" }
               - { label: "Titel", name: "titel", widget: "string" }
+              - { label: "Beschreibung", name: "text", widget: "text" }
+              - { label: "Bild (Pfad in src/assets/images)", name: "bild", widget: "string" }
+              - { label: "ID der buchbaren Leistung", name: "termin", widget: "string" }
+
+          - { label: "Immer dabei", name: "inklusive", widget: "text" }
 
           - label: "Preise"
             name: "preise"
             widget: "object"
             fields:
-              - { label: "Dachzeile", name: "eyebrow", widget: "string" }
               - { label: "Überschrift", name: "titel", widget: "string" }
+              - { label: "Einleitung", name: "intro", widget: "text" }
               - { label: "Preishinweis", name: "hinweis", widget: "text" }
               - label: "Herren"
                 name: "herren"

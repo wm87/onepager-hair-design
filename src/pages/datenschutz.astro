@@ -1,7 +1,7 @@
 ---
 import TextSeite from "@/components/layout/TextSeite.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { salon } from "@/lib/content";
+import { onlineTermine, salon } from "@/lib/content";
 
 const { kontakt, rechtliches, name } = salon;
 const { adresse, email } = kontakt;
@@ -33,7 +33,14 @@ const { datenschutz, impressum } = rechtliches;
     <h2>3. Kontaktaufnahme</h2>
     <p>{datenschutz.kontaktaufnahme}</p>
 
-    <h2>4. Externe Dienste und Medien</h2>
+    {onlineTermine && (
+      <Fragment>
+        <h2>4. Online-Termine</h2>
+        <p>{datenschutz.onlineTermine}</p>
+      </Fragment>
+    )}
+
+    <h2>{onlineTermine ? 5 : 4}. Externe Dienste und Medien</h2>
     <p>{datenschutz.externeDienste}</p>
 
     {datenschutz.hinweis && <p class="anmerkung">{datenschutz.hinweis}</p>}

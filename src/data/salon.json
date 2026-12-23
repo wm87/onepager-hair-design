@@ -8,88 +8,142 @@
     "text": "Präzise Schnitte, moderne Colorationen, Balayage und entspannte Pflege – abgestimmt auf Ihre Persönlichkeit und Ihren Alltag.",
     "bild": "hero/hero.jpg",
     "schwerpunkte": [
-      { "icon": "schere", "text": "Meisterhandwerk & Balayage" },
-      { "icon": "beratung", "text": "Individuelle Typberatung" },
-      { "icon": "standort", "text": "Direkt in Dresden" }
+      {
+        "icon": "schere",
+        "text": "Meisterhandwerk & Balayage"
+      },
+      {
+        "icon": "beratung",
+        "text": "Individuelle Typberatung"
+      },
+      {
+        "icon": "standort",
+        "text": "Direkt in Dresden"
+      }
     ],
     "karte": {
       "eyebrow": "Atelier · Dresden",
-      "text": "Persönliche Beratung & direkte Terminvereinbarung"
+      "text": "Persönliche Beratung und Termine rund um die Uhr online"
     }
   },
+  "farbstudio": {
+    "titel": "Welche Farbe tragen Sie morgen?",
+    "intro": "Fahren Sie mit Maus oder Finger durch die Strähne und probieren Sie einen neuen Ton.",
+    "toene": [
+      {
+        "id": "honig",
+        "name": "Honigblond",
+        "text": "Warm, sonnig, voller Licht.",
+        "farben": ["#3a2410", "#966226", "#deaa54", "#ffe8b2"]
+      },
+      {
+        "id": "kupfer",
+        "name": "Kupfer",
+        "text": "Leuchtend und nicht zu übersehen.",
+        "farben": ["#381208", "#963a16", "#d6682e", "#ffc48c"]
+      },
+      {
+        "id": "kastanie",
+        "name": "Kastanie",
+        "text": "Tiefes Braun mit warmem Glanz.",
+        "farben": ["#180c08", "#4e2a1a", "#804c30", "#d6a47c"]
+      },
+      {
+        "id": "rose",
+        "name": "Roségold",
+        "text": "Zartes Rosé auf hellem Haar.",
+        "farben": ["#461e22", "#b06262", "#e29e96", "#ffe2d6"]
+      },
+      {
+        "id": "platin",
+        "name": "Platin",
+        "text": "Kühl und strahlend hell.",
+        "farben": ["#5c5246", "#b0a492", "#e2d8c8", "#fffcf4"]
+      },
+      {
+        "id": "nacht",
+        "name": "Nachtblau",
+        "text": "Schwarz, das im Licht blau schimmert.",
+        "farben": ["#08080e", "#1c1c30", "#3e4062", "#a8b0d6"]
+      }
+    ],
+    "termin": "farbe"
+  },
   "team": {
-    "eyebrow": "Persönlich & erfahren",
     "titel": "Unser Team",
-    "intro": "Auf die Bedürfnisse unserer Kunden, die Qualität, Leistung und den Kundenservice legen wir sehr viel Wert. Bei uns können Sie sich zurücklehnen und es sich gut gehen lassen. Ihre Individualität steht für unser Team im Mittelpunkt!",
+    "intro": "Zurücklehnen, gut beraten werden und mit einem Schnitt nach Hause gehen, der zu Ihnen passt. Dafür sind wir da.",
     "mitglieder": [
       {
         "id": "sandy",
-        "name": "Haarstylistin Sandy",
-        "rolle": "Coloration ist ihre Leidenschaft.",
+        "name": "Sandy",
+        "beruf": "Haarstylistin",
+        "text": "Coloration ist ihre Leidenschaft.",
         "bild": "team/sandy.jpg",
-        "bildAlt": "Haarstylistin Sandy"
+        "bildAlt": "Haarstylistin Sandy mit langem braunem Haar und goldenen Strähnen"
       },
       {
         "id": "lisa",
-        "name": "Saloninhaberin Lisa",
-        "rolle": "Blick für Ästhetik.",
+        "name": "Lisa",
+        "beruf": "Saloninhaberin",
+        "text": "Hat den Blick für Ästhetik.",
         "bild": "team/lu.jpg",
-        "bildAlt": "Saloninhaberin Lisa"
+        "bildAlt": "Saloninhaberin Lisa mit dunklem Haar und farbigen Akzenten"
       },
       {
         "id": "lu",
-        "name": "Friseurmeisterin Lu",
-        "rolle": "Kreativität spornt uns an.",
+        "name": "Lu",
+        "beruf": "Friseurmeisterin",
+        "text": "Kreativität spornt sie an.",
         "bild": "team/lisa.jpg",
-        "bildAlt": "Friseurmeisterin Lu"
+        "bildAlt": "Friseurmeisterin Lu mit leuchtend rotem Haar"
       }
     ]
   },
   "galerie": {
-    "eyebrow": "Einblicke",
     "titel": "Galerie",
+    "intro": "Schnitte, Farben und Handwerk aus dem Salon. Ein Tipp auf ein Bild öffnet die Großansicht.",
     "bilder": [
+      {
+        "id": "gal-06",
+        "bild": "galerie/galerie-06.jpg",
+        "alt": "Elegante Hochsteckfrisur mit tief sitzendem Dutt",
+        "beschriftung": "Hochgesteckt"
+      },
       {
         "id": "gal-01",
         "bild": "galerie/galerie-01.jpg",
         "alt": "Blonder Kurzhaarschnitt mit kurzen Seiten und voluminös gestyltem Deckhaar",
-        "beschriftung": "Kundin 1"
+        "beschriftung": "Kurzhaar in Blond"
       },
       {
         "id": "gal-02",
         "bild": "galerie/galerie-02.jpg",
         "alt": "Kupferroter Pixie-Cut mit seitlich gelegtem Pony",
-        "beschriftung": "Kundin 2"
+        "beschriftung": "Pixie in Kupfer"
       },
       {
         "id": "gal-03",
         "bild": "galerie/galerie-03.jpg",
         "alt": "Klassischer Herrenhaarschnitt mit nach hinten gestyltem braunem Deckhaar",
-        "beschriftung": "Kunde 3"
+        "beschriftung": "Klassisch zurückgekämmt"
       },
       {
         "id": "gal-04",
         "bild": "galerie/galerie-04.jpg",
         "alt": "Dunkler Herrenhaarschnitt mit Volumen und gepflegtem Vollbart",
-        "beschriftung": "Kunde 4"
+        "beschriftung": "Volumen und Vollbart"
       },
       {
         "id": "gal-05",
         "bild": "galerie/galerie-05.jpg",
         "alt": "Barbier schneidet einem Kunden im Salon die Haare",
-        "beschriftung": "Kunde 5"
-      },
-      {
-        "id": "gal-06",
-        "bild": "galerie/galerie-06.jpg",
-        "alt": "Elegante Hochsteckfrisur mit tief sitzendem Dutt",
-        "beschriftung": "Kundin 6"
+        "beschriftung": "Handwerk am Stuhl"
       }
     ]
   },
   "kontakt": {
-    "eyebrow": "Besuchen Sie uns",
     "titel": "Kontakt",
+    "intro": "Fragen vorab oder lieber persönlich? Rufen Sie an, schreiben Sie uns oder kommen Sie vorbei.",
     "adresse": {
       "strasse": "Musterstraße 1",
       "plz": "01067",
@@ -101,8 +155,16 @@
     },
     "email": "kontakt@hair-design-dd.de",
     "oeffnungszeiten": [
-      { "tage": ["Mo", "Di", "Mi", "Do", "Fr"], "von": "09:00", "bis": "18:00" },
-      { "tage": ["Sa"], "von": "09:00", "bis": "13:00" }
+      {
+        "tage": ["Mo", "Di", "Mi", "Do", "Fr"],
+        "von": "09:00",
+        "bis": "18:00"
+      },
+      {
+        "tage": ["Sa"],
+        "von": "09:00",
+        "bis": "13:00"
+      }
     ],
     "formular": {
       "titel": "Schreiben Sie uns",
@@ -134,6 +196,7 @@
         }
       },
       "kontaktaufnahme": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
+      "onlineTermine": "In dieser Demo ist die Online-Terminvergabe eine Simulation: Ihre Eingaben verlassen Ihr Gerät nicht. Nach der Buchung speichert Ihr Browser den Termin (Leistung, Person, Tag und Uhrzeit) lokal, damit er beim nächsten Besuch wieder erscheint. Name, E-Mail-Adresse, Telefonnummer und Notiz werden nicht gespeichert. Mit „Termin absagen“ löschen Sie den Eintrag.",
       "externeDienste": "Schriftarten und Symbole werden zusammen mit der Website ausgeliefert. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt.",
       "hinweis": "Mustertext einer Demo-Website. Salon und Kontaktdaten sind frei erfunden, die Angaben zum Hosting treffen zu."
     }

@@ -3,10 +3,10 @@ import { Image } from "astro:assets";
 
 import schere from "@/assets/images/schere.webp";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
-import { leistungen } from "@/lib/content";
+import { leistungen, onlineTermine } from "@/lib/content";
 import { formatPreis } from "@/lib/formatPreis";
 
-const { eyebrow, titel, hinweis, damen, herren } = leistungen.preise;
+const { titel, intro, hinweis, damen, herren } = leistungen.preise;
 const spalten = damen.laengenSpalten;
 ---
 
@@ -14,7 +14,7 @@ const spalten = damen.laengenSpalten;
   <Image src={schere} alt="" width={280} densities={[1, 1.5]} class="preise__schere" />
 
   <div class="wrapper">
-    <SectionHeader id="preise-titel" eyebrow={eyebrow} titel={titel} />
+    <SectionHeader id="preise-titel" titel={titel} intro={intro} />
 
     <div class="raster">
       <div class="karte" data-preisfilter>
@@ -83,7 +83,14 @@ const spalten = damen.laengenSpalten;
       </div>
     </div>
 
-    <p class="fussnote">{hinweis}</p>
+    <div class="abschluss">
+      <p>{hinweis}</p>
+      {onlineTermine && (
+        <a class="btn btn--primaer" href="#termin">
+          Termin online buchen
+        </a>
+      )}
+    </div>
   </div>
 </section>
 
@@ -226,10 +233,18 @@ const spalten = damen.laengenSpalten;
     text-align: right;
   }
 
-  .fussnote {
+  .abschluss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
     margin-top: 2rem;
+  }
+
+  .abschluss p {
+    max-width: 62ch;
     font-size: 0.9rem;
-    text-align: center;
     color: var(--text-gedaempft);
   }
 

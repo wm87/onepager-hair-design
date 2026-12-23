@@ -2,40 +2,100 @@
 import Ornament from "@/assets/ornament.svg";
 
 interface Props {
-  eyebrow: string;
   titel: string;
+  /** Kleine Zeile über dem Titel, nur auf Unterseiten. */
+  eyebrow?: string;
+  /** Einleitung; auf breiten Bildschirmen steht sie neben dem Titel. */
+  intro?: string;
   /** Überschriftenebene: `h1` auf Unterseiten, sonst `h2`. */
   ebene?: "h1" | "h2";
   id?: string;
 }
 
-const { eyebrow, titel, ebene: Titel = "h2", id } = Astro.props;
+const { eyebrow, titel, intro, ebene: Titel = "h2", id } = Astro.props;
 ---
 
-<header class="kopfbereich">
-  <p class="eyebrow">{eyebrow}</p>
-  <Titel id={id} class="titel">
-    {titel}
-  </Titel>
-  <Ornament class="ornament" aria-hidden="true" />
+<header class:list={["kopfbereich", { "kopfbereich--mit-intro": intro }]}>
+  <div>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <Titel id={id} class="titel">
+      {titel}
+    </Titel>
+    <Ornament class="ornament" aria-hidden="true" />
+  </div>
+  {intro && <p class="intro">{intro}</p>}
 </header>
 
 <style>
   .kopfbereich {
-    display: grid;
-    justify-items: center;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    text-align: center;
+    margin-bottom: clamp(2rem, 5vw, 3.75rem);
   }
 
   .titel {
-    font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+    font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
   }
 
   .ornament {
     width: min(15rem, 75vw);
     height: auto;
-    margin-top: 0.25rem;
+    /* Die Linie läuft hauchdünn aus; so beginnt ihr sichtbarer Teil auf Höhe des Titels. */
+    margin: 1.25rem 0 0 -0.9rem;
+  }
+
+  .intro {
+    max-width: 44ch;
+    font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+    color: var(--text-gedaempft);
+  }
+
+  :global(.sektion--dunkel) .intro {
+    color: var(--text-hell-gedaempft);
+  }
+
+  .kopfbereich:not(.kopfbereich--mit-intro) {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .kopfbereich:not(.kopfbereich--mit-intro) .titel {
+    font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+    letter-spacing: 0;
+  }
+
+  .kopfbereich:not(.kopfbereich--mit-intro) .ornament {
+    margin-inline: auto;
+  }
+
+  .kopfbereich--mit-intro {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+
+  @media (width >= 56rem) {
+    .kopfbereich--mit-intro {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+
+  /* Die Zierlinie zeichnet sich beim Scrollen von der Mitte aus. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .ornament {
+        animation: zeichnen auto ease-out backwards;
+        animation-timeline: view();
+        animation-range: entry 100% cover 38%;
+      }
+    }
+  }
+
+  @keyframes zeichnen {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
   }
 </style>

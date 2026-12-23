@@ -5,7 +5,7 @@ import Phone from "@lucide/astro/icons/phone";
 import logo from "@/assets/logo.svg";
 import MobileMenu from "@/components/layout/MobileMenu.astro";
 import { SEKTIONEN } from "@/config/navigation";
-import { salon } from "@/lib/content";
+import { onlineTermine, salon } from "@/lib/content";
 import { withBase } from "@/lib/url";
 
 const { telefon } = salon.kontakt;
@@ -38,6 +38,12 @@ const { telefon } = salon.kontakt;
         {telefon.anzeige}
       </span>
     </a>
+
+    {onlineTermine && (
+      <a class="btn btn--primaer buchen" href={withBase("/#termin")}>
+        Termin<span class="buchen__zusatz">&nbsp;buchen</span>
+      </a>
+    )}
 
     <button
       class="menue-knopf"
@@ -75,8 +81,7 @@ const { telefon } = salon.kontakt;
   .kopf__zeile {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 0.75rem;
     height: 100%;
   }
 
@@ -92,6 +97,10 @@ const { telefon } = salon.kontakt;
     white-space: nowrap;
     color: var(--text);
     text-decoration: none;
+  }
+
+  .navigation {
+    margin-inline: auto;
   }
 
   .navigation ul {
@@ -148,7 +157,15 @@ const { telefon } = salon.kontakt;
   }
 
   .anruf:hover {
-    background-color: var(--rose);
+    background-color: var(--text-gedaempft);
+  }
+
+  .buchen {
+    gap: 0;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.88rem;
+    white-space: nowrap;
   }
 
   .menue-knopf {
@@ -172,6 +189,33 @@ const { telefon } = salon.kontakt;
     }
   }
 
+  /* Neben sechs Menüpunkten und der Buchung reicht der Platz nur für das Telefonsymbol. */
+  @media (56rem <= width < 78rem) {
+    .anruf {
+      padding-inline: 0;
+    }
+
+    .anruf__nummer {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .kopf__zeile {
+      gap: 0.5rem;
+    }
+
+    .navigation ul {
+      gap: 0;
+    }
+
+    .navigation a {
+      padding-inline: 0.625rem;
+    }
+  }
+
   @media (width < 30rem) {
     .kopf__zeile {
       gap: 0.5rem;
@@ -181,11 +225,17 @@ const { telefon } = salon.kontakt;
       font-size: 1.3rem;
     }
 
+    /* Die Telefonnummer steht auf dem Handy im Startbereich und im Menü. */
     .anruf {
-      padding-inline: 0;
+      display: none;
     }
 
-    .anruf__nummer {
+    .buchen {
+      margin-left: auto;
+      padding-inline: 1.125rem;
+    }
+
+    .buchen__zusatz {
       position: absolute;
       width: 1px;
       height: 1px;

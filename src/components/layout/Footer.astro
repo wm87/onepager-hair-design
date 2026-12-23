@@ -1,51 +1,112 @@
 ---
 import { RECHTLICHES } from "@/config/navigation";
-import { salon } from "@/lib/content";
+import { onlineTermine, salon } from "@/lib/content";
+import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { withBase } from "@/lib/url";
 
+const { adresse, telefon, oeffnungszeiten } = salon.kontakt;
 const jahr = new Date().getFullYear();
 ---
 
 <footer class="fuss">
   <div class="wrapper">
-    <p>
-      © {jahr} {salon.name} – Alle Rechte vorbehalten
-    </p>
-    {salon.demo && <p>Demo-Website: Salon, Kontaktdaten und Preise sind frei erfunden.</p>}
-    <nav aria-label="Rechtliches">
-      <ul role="list">
-        {RECHTLICHES.map(({ href, label }) => (
-          <li>
-            <a href={href}>{label}</a>
-          </li>
+    <div class="fuss__oben">
+      <p class="fuss__name">{salon.name}</p>
+      <address>
+        {adresse.strasse}
+        <br />
+        {adresse.plz}
+        {adresse.ort}
+      </address>
+      <p>
+        {oeffnungszeiten.map((zeit) => (
+          <Fragment>
+            {`${formatTage(zeit.tage)} ${formatZeitraum(zeit)}`}
+            <br />
+          </Fragment>
         ))}
-      </ul>
-    </nav>
+      </p>
+      <p>
+        <a href={`tel:${telefon.international}`}>{telefon.anzeige}</a>
+        {onlineTermine && <a href={withBase("/#termin")}>Termin online buchen</a>}
+      </p>
+    </div>
+
+    <div class="fuss__unten">
+      <div>
+        <p>
+          © {jahr} {salon.name} – Alle Rechte vorbehalten
+        </p>
+        {salon.demo && <p>Demo-Website: Salon, Kontaktdaten und Preise sind frei erfunden.</p>}
+      </div>
+      <nav aria-label="Rechtliches">
+        <ul role="list">
+          {RECHTLICHES.map(({ href, label }) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   </div>
 </footer>
 
 <style>
   .fuss {
-    padding-block: 1.75rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
     border-top: 1px solid var(--linie-hell);
-    font-size: 0.9rem;
-    text-align: center;
+    font-size: 0.94rem;
     color: var(--text-hell-gedaempft);
     background-color: var(--espresso-tief);
   }
 
-  .fuss ul {
+  .fuss__oben {
+    display: grid;
+    gap: 1.5rem 2rem;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .fuss__name {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    color: #f8e5b4;
+  }
+
+  .fuss__oben a {
+    display: block;
+    width: fit-content;
+    padding-block: 0.125rem;
+  }
+
+  .fuss__unten {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linie-hell);
+    font-size: 0.88rem;
+  }
+
+  .fuss ul {
+    display: flex;
     gap: 0.25rem 1rem;
-    margin-top: 0.25rem;
+    margin-inline: -0.5rem;
   }
 
   .fuss a {
-    display: block;
-    padding: 0.5rem;
     color: var(--gold);
     text-decoration: none;
+  }
+
+  .fuss li a {
+    display: block;
+    padding: 0.5rem;
   }
 
   .fuss a:hover {
@@ -54,5 +115,26 @@ const jahr = new Date().getFullYear();
 
   .fuss :focus-visible {
     outline-color: var(--gold);
+  }
+
+  @media (width >= 40rem) {
+    .fuss__oben {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .fuss__name {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .fuss__oben {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      align-items: start;
+    }
+
+    .fuss__name {
+      grid-column: auto;
+    }
   }
 </style>

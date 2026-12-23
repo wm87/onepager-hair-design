@@ -4,6 +4,7 @@
  */
 import leistungen from "../src/data/leistungen.json" with { type: "json" };
 import salon from "../src/data/salon.json" with { type: "json" };
+import termine from "../src/data/termine.json" with { type: "json" };
 
 const PLATZHALTER = /muster(?:stra|frau|mann|text)|platzhalter|123 ?456|deine_/i;
 
@@ -25,6 +26,12 @@ const istLeer = (wert: unknown) => wert === null;
 const hinweise: string[] = [];
 if (istLeer(salon.kontakt.formular.endpoint)) {
   hinweise.push("Kein Formular-Endpunkt hinterlegt: Anfragen öffnen das E-Mail-Programm.");
+}
+if (istLeer(termine.endpoint)) {
+  hinweise.push("Kein Buchungsdienst hinterlegt: Online-Termine gibt es nur in der Demo.");
+}
+if (salon.rechtliches.datenschutz.onlineTermine.includes("In dieser Demo")) {
+  hinweise.push("Der Datenschutztext zu Online-Terminen beschreibt noch die Demo.");
 }
 if (istLeer(leistungen.bereich.video.videoId)) {
   hinweise.push("Keine YouTube-ID hinterlegt: Der Videobereich ist ausgeblendet.");

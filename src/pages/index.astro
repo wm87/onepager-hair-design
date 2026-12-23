@@ -1,12 +1,28 @@
 ---
+import Farbstudio from "@/components/sections/Farbstudio.astro";
 import Galerie from "@/components/sections/Galerie.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Kontakt from "@/components/sections/Kontakt.astro";
 import Leistungen from "@/components/sections/Leistungen.astro";
 import Preisliste from "@/components/sections/Preisliste.astro";
 import Team from "@/components/sections/Team.astro";
+import Termin from "@/components/sections/Termin.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { salon } from "@/lib/content";
+import { onlineTermine, salon, terminangebot, termine } from "@/lib/content";
+import { serializeJsonLd } from "@/lib/structuredData";
+import type { Termindaten } from "@/scripts/termindaten";
+
+const { adresse, telefon } = salon.kontakt;
+const termindaten: Termindaten = {
+  ...terminangebot,
+  demo: salon.demo,
+  endpoint: termine.endpoint,
+  salon: {
+    name: salon.name,
+    adresse: `${salon.name}, ${adresse.strasse}, ${adresse.plz} ${adresse.ort}`,
+    telefon: telefon.anzeige,
+  },
+};
 ---
 
 <BaseLayout
@@ -15,9 +31,17 @@ import { salon } from "@/lib/content";
   mitSalonDaten
 >
   <Hero />
+  <Farbstudio />
   <Team />
   <Leistungen />
   <Preisliste />
   <Galerie />
+  {onlineTermine && <Termin />}
   <Kontakt />
+  <script
+    is:inline
+    type="application/json"
+    id="termindaten"
+    set:html={serializeJsonLd(termindaten)}
+  />
 </BaseLayout>

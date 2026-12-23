@@ -1,101 +1,233 @@
 ---
+import { Picture } from "astro:assets";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
 import Play from "@lucide/astro/icons/play";
 
 import ConsentEmbed from "@/components/ui/ConsentEmbed.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
-import { leistungen } from "@/lib/content";
+import { leistungen, onlineTermine, terminangebot } from "@/lib/content";
+import { getBild } from "@/lib/images";
+import { formatDauer } from "@/lib/kalender";
 
-const { bereich, leistungen: angebote } = leistungen;
+const { bereich, inklusive } = leistungen;
 const { video } = bereich;
+
+const buchbar = terminangebot.gruppen.flatMap((gruppe) => gruppe.leistungen);
+const angebote = leistungen.leistungen.map((eintrag) => {
+  const { preis = "", dauer = 0 } = buchbar.find(({ id }) => id === eintrag.termin) ?? {};
+  const [ersterPreis = ""] = typeof preis === "string" ? [preis] : Object.values(preis);
+  const ersteDauer = typeof dauer === "number" ? dauer : Math.min(...Object.values(dauer));
+  return {
+    ...eintrag,
+    quelle: getBild(eintrag.bild),
+    preis: typeof preis === "string" ? preis : `ab ${ersterPreis}`,
+    dauer: `${typeof dauer === "number" ? "" : "ab "}${formatDauer(ersteDauer)}`,
+  };
+});
+const Zeile = onlineTermine ? "a" : "div";
 ---
 
 <section id="leistungen" class="sektion sektion--dunkel" aria-labelledby="leistungen-titel">
   <div class="wrapper">
-    <SectionHeader id="leistungen-titel" eyebrow={bereich.eyebrow} titel={bereich.titel} />
-    <p class="intro">{bereich.intro}</p>
+    <SectionHeader id="leistungen-titel" titel={bereich.titel} intro={bereich.intro} />
 
-    <div class:list={["raster", { "raster--mit-video": video.videoId }]}>
-      {video.videoId && (
-        <ConsentEmbed
-          src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
-          titel={video.titel}
-          eyebrow={video.eyebrow}
-          heading={video.heading}
-          hinweis={video.hinweis}
-          buttonLabel={video.buttonLabel}
-          allow="autoplay; encrypted-media; picture-in-picture"
-        >
-          <Play slot="symbol" size={26} />
-        </ConsentEmbed>
-      )}
+    <div class="aufteilung">
+      <ul role="list" class="liste">
+        {angebote.map(({ titel, text, preis, dauer, termin }) => (
+          <li>
+            <Zeile
+              class="zeile"
+              {...(onlineTermine && {
+                href: "#termin",
+                "data-buche": true,
+                "data-leistung": termin,
+              })}
+            >
+              <h3>{titel}</h3>
+              <p>{text}</p>
+              <p class="zeile__angabe">
+                <span>{preis}</span>
+                <span>{dauer}</span>
+              </p>
+              {onlineTermine && (
+                <span class="zeile__pfeil">
+                  <span class="nur-vorlesen">Termin buchen</span>
+                  <ArrowRight size={22} aria-hidden="true" />
+                </span>
+              )}
+            </Zeile>
+          </li>
+        ))}
+      </ul>
 
-      <div class="angebot karte-dunkel">
-        <h3>{bereich.listeTitel}</h3>
-        <ul role="list">
-          {angebote.map(({ titel }) => (
-            <li>{titel}</li>
-          ))}
-        </ul>
+      {/* Schmuck für breite Bildschirme: Das Bild folgt der Zeile unter Maus oder Fokus. */}
+      <div class="bilder" aria-hidden="true">
+        {angebote.map(({ quelle }) => (
+          <Picture
+            src={quelle}
+            alt=""
+            formats={["avif", "webp"]}
+            widths={[320, 424, 640]}
+            sizes="22rem"
+            class="bilder__bild"
+          />
+        ))}
       </div>
     </div>
+
+    <p class="inklusive">{inklusive}</p>
+
+    {video.videoId && (
+      <ConsentEmbed
+        src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
+        titel={video.titel}
+        eyebrow={video.eyebrow}
+        heading={video.heading}
+        hinweis={video.hinweis}
+        buttonLabel={video.buttonLabel}
+        allow="autoplay; encrypted-media; picture-in-picture"
+      >
+        <Play slot="symbol" size={26} />
+      </ConsentEmbed>
+    )}
   </div>
 </section>
 
 <style>
-  .intro {
-    max-width: 68ch;
-    margin: 0 auto 2.75rem;
-    text-align: center;
-    color: var(--text-hell-gedaempft);
+  .liste {
+    border-bottom: 1px solid var(--linie-hell);
   }
 
-  .raster {
+  .zeile {
     display: grid;
-    gap: 2rem;
-  }
-
-  .angebot {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 1.5rem;
+    padding-block: clamp(1.125rem, 2.4vw, 1.75rem);
+    border-top: 1px solid var(--linie-hell);
+    color: inherit;
+    text-decoration: none;
   }
 
   h3 {
-    margin-bottom: 1.5rem;
-    font-size: 1.75rem;
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    transition:
+      color var(--uebergang),
+      translate 350ms cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 
-  .angebot ul {
+  .zeile p {
+    grid-column: 1;
+    max-width: 48ch;
+    color: var(--text-hell-gedaempft);
+  }
+
+  .zeile .zeile__angabe {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 0.25rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+
+  .zeile__pfeil {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
     display: grid;
-    gap: 0.875rem 2rem;
-  }
-
-  .angebot li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.875rem;
-  }
-
-  .angebot li::before {
-    content: "";
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-top: 0.575em;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgb(231 198 117 / 0.45);
     border-radius: 50%;
+    color: var(--gold);
+    transition:
+      color var(--uebergang),
+      background-color var(--uebergang);
+  }
+
+  a.zeile:hover .zeile__pfeil {
+    color: var(--espresso);
     background-color: var(--gold);
   }
 
-  @media (width >= 48rem) {
-    .raster:not(.raster--mit-video) h3 {
-      text-align: center;
-    }
+  a.zeile:is(:hover, :focus-visible) h3 {
+    color: #f8e5b4;
+  }
 
-    .raster:not(.raster--mit-video) ul {
-      grid-template-columns: repeat(3, 1fr);
+  .bilder {
+    display: none;
+  }
+
+  .inklusive {
+    max-width: 68ch;
+    margin-top: 2rem;
+    color: var(--text-hell-gedaempft);
+  }
+
+  .inklusive + :global(.embed) {
+    margin-top: 3rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a.zeile:is(:hover, :focus-visible) h3 {
+      translate: 0.625rem 0;
     }
   }
 
-  @media (width >= 56rem) {
-    .raster--mit-video {
-      grid-template-columns: 1.05fr 1fr;
+  @media (width >= 64rem) {
+    .aufteilung {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+
+    .bilder {
+      position: sticky;
+      top: calc(var(--kopfhoehe) + 3rem);
+      display: grid;
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-lg);
+    }
+
+    .bilder :global(picture) {
+      grid-area: 1 / 1;
+      min-height: 0;
+      opacity: 0;
+      transition: opacity 350ms ease;
+    }
+
+    .bilder :global(.bilder__bild) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+    }
+
+    .bilder :global(picture:first-child) {
+      opacity: 1;
+    }
+
+    .liste:has(li:nth-child(2) .zeile:is(:hover, :focus-visible))
+      + .bilder
+      :global(picture:nth-child(2)),
+    .liste:has(li:nth-child(3) .zeile:is(:hover, :focus-visible))
+      + .bilder
+      :global(picture:nth-child(3)),
+    .liste:has(li:nth-child(4) .zeile:is(:hover, :focus-visible))
+      + .bilder
+      :global(picture:nth-child(4)),
+    .liste:has(li:nth-child(5) .zeile:is(:hover, :focus-visible))
+      + .bilder
+      :global(picture:nth-child(5)),
+    .liste:has(li:nth-child(6) .zeile:is(:hover, :focus-visible))
+      + .bilder
+      :global(picture:nth-child(6)) {
+      opacity: 1;
     }
   }
 </style>

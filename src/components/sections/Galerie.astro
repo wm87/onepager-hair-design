@@ -8,7 +8,7 @@ import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { salon } from "@/lib/content";
 import { getBild } from "@/lib/images";
 
-const { eyebrow, titel } = salon.galerie;
+const { titel, intro } = salon.galerie;
 
 const bilder = await Promise.all(
   salon.galerie.bilder.map(async (eintrag) => {
@@ -25,8 +25,10 @@ const bilder = await Promise.all(
 
 <section id="galerie" class="sektion sektion--dunkel" aria-labelledby="galerie-titel">
   <div class="wrapper">
-    <SectionHeader id="galerie-titel" eyebrow={eyebrow} titel={titel} />
+    <SectionHeader id="galerie-titel" titel={titel} intro={intro} />
+  </div>
 
+  <div class="breit">
     <ul role="list" class="raster">
       {bilder.map(({ quelle, grossUrl, alt, beschriftung }, index) => (
         <li>
@@ -37,7 +39,7 @@ const bilder = await Promise.all(
               alt={alt}
               formats={["avif", "webp"]}
               widths={[240, 360, 424, 640, 800]}
-              sizes="(width < 56rem) 46vw, 25rem"
+              sizes={index % 5 === 0 ? "(width < 56rem) 94vw, 34vw" : "(width < 56rem) 46vw, 17vw"}
               class="kachel__bild"
             />
             <span class="kachel__text">{beschriftung}</span>
@@ -108,49 +110,65 @@ const bilder = await Promise.all(
 </script>
 
 <style>
+  /* Die Bilder nutzen fast die ganze Breite des Fensters. */
+  .breit {
+    width: min(110rem, 100% - 2 * clamp(1rem, 2.5vw, 2.5rem));
+    margin-inline: auto;
+  }
+
+  /* Zwei große Hochformate rahmen vier kleinere. */
   .raster {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: 2fr 1fr 1fr 2fr;
+    gap: clamp(0.625rem, 1.2vw, 1.25rem);
+  }
+
+  .raster li:first-child,
+  .raster li:last-child {
+    grid-row: span 2;
+  }
+
+  .raster li:last-child {
+    grid-area: 1 / 4 / span 2;
   }
 
   .kachel {
+    position: relative;
     display: block;
+    height: 100%;
     overflow: hidden;
-    border: 1px solid var(--linie-gold);
     border-radius: var(--radius-lg);
-    color: inherit;
+    color: var(--weiss);
     text-decoration: none;
     background-color: var(--espresso);
-    box-shadow: var(--schatten-dunkel);
-    transition: border-color var(--uebergang);
   }
 
-  .kachel:hover {
-    border-color: var(--gold);
+  .kachel :global(picture) {
+    display: block;
+    height: 100%;
   }
 
   .kachel :global(.kachel__bild) {
     width: 100%;
+    height: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center 20%;
-    transition: scale 400ms ease;
-  }
-
-  .kachel :global(picture) {
-    overflow: hidden;
+    transition: scale 700ms cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 
   .kachel:hover :global(.kachel__bild) {
-    scale: 1.03;
+    scale: 1.05;
   }
 
   .kachel__text {
-    display: block;
-    padding: 0.75rem 1rem;
-    font-size: 0.92rem;
-    font-weight: 500;
+    position: absolute;
+    inset: auto 0 0;
+    padding: 3.5rem 1.125rem 0.875rem;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.3;
+    background: linear-gradient(transparent, rgb(20 17 15 / 0.88) 62%);
   }
 
   .lightbox {
@@ -297,11 +315,15 @@ const bilder = await Promise.all(
   @media (width < 56rem) {
     .raster {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.875rem;
+    }
+
+    .raster li:first-child,
+    .raster li:last-child {
+      grid-area: auto / 1 / auto / -1;
     }
 
     .kachel__text {
-      padding: 0.625rem 0.75rem;
+      padding-inline: 0.875rem;
     }
   }
 </style>

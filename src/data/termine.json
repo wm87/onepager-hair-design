@@ -1,0 +1,150 @@
+{
+  "titel": "Termin buchen",
+  "intro": "Leistung wählen, Lieblingszeit aussuchen, fertig. Ganz ohne Anruf und rund um die Uhr.",
+  "endpoint": null,
+  "rasterMinuten": 30,
+  "vorlaufMinuten": 120,
+  "maxTageImVoraus": 60,
+  "geschlossen": ["12-24", "12-31"],
+  "gruppen": [
+    {
+      "titel": "Damen",
+      "leistungen": [
+        {
+          "id": "schnitt-damen",
+          "titel": "Waschen, Schneiden, Föhnen",
+          "preisVon": "Waschen / Schneiden / Föhnen",
+          "dauer": {
+            "kurz": 45,
+            "mittellang": 60,
+            "lang": 75,
+            "xlang": 90
+          }
+        },
+        {
+          "id": "styling",
+          "titel": "Waschen, Föhnen, Locken",
+          "preisVon": "Waschen / Föhnen / Lockwelle",
+          "dauer": {
+            "kurz": 30,
+            "mittellang": 45,
+            "lang": 60,
+            "xlang": 60
+          }
+        },
+        {
+          "id": "dauerwelle",
+          "titel": "Dauerwelle",
+          "preisVon": "Dauerwelle",
+          "dauer": {
+            "kurz": 120,
+            "mittellang": 135,
+            "lang": 150,
+            "xlang": 165
+          }
+        },
+        {
+          "id": "hochsteckfrisur",
+          "titel": "Braut- und Hochsteckfrisur",
+          "preisVon": "Hochsteckfrisuren",
+          "dauer": 90
+        }
+      ]
+    },
+    {
+      "titel": "Farbe",
+      "leistungen": [
+        {
+          "id": "farbe",
+          "titel": "Farbe und Tönung",
+          "preisVon": "Farbe / Tönung",
+          "dauer": 90,
+          "farbwahl": true
+        },
+        {
+          "id": "balayage",
+          "titel": "Balayage",
+          "preisVon": "Balayage / Airtouch",
+          "dauer": 180,
+          "farbwahl": true
+        }
+      ]
+    },
+    {
+      "titel": "Herren",
+      "leistungen": [
+        {
+          "id": "schnitt-herren",
+          "titel": "Waschen, Schneiden, Stylen",
+          "preisVon": "Waschen / Schneiden / Föhnen / Stylen",
+          "dauer": 45
+        },
+        {
+          "id": "trockenschnitt",
+          "titel": "Trockenhaarschnitt",
+          "preisVon": "Trockenhaarschnitt / Maschinenschnitt",
+          "dauer": 30
+        },
+        {
+          "id": "bart",
+          "titel": "Bart und Konturen",
+          "preisVon": "Konturenrasur / Bart",
+          "dauer": 30
+        },
+        {
+          "id": "kombi",
+          "titel": "Haare und Bart",
+          "preisVon": "Kombi-Paket (Haare & Bart)",
+          "dauer": 60
+        }
+      ]
+    }
+  ],
+  "team": [
+    {
+      "id": "sandy",
+      "tage": ["Mo", "Di", "Mi", "Do", "Fr"],
+      "pause": {
+        "von": "12:00",
+        "bis": "12:30"
+      },
+      "leistungen": ["schnitt-damen", "styling", "dauerwelle", "farbe", "balayage"]
+    },
+    {
+      "id": "lisa",
+      "tage": ["Di", "Mi", "Do", "Fr", "Sa"],
+      "pause": {
+        "von": "13:00",
+        "bis": "13:30"
+      },
+      "leistungen": [
+        "schnitt-damen",
+        "styling",
+        "hochsteckfrisur",
+        "farbe",
+        "balayage",
+        "schnitt-herren",
+        "trockenschnitt"
+      ]
+    },
+    {
+      "id": "lu",
+      "tage": ["Mo", "Mi", "Do", "Fr", "Sa"],
+      "pause": {
+        "von": "12:30",
+        "bis": "13:00"
+      },
+      "leistungen": [
+        "schnitt-damen",
+        "styling",
+        "dauerwelle",
+        "hochsteckfrisur",
+        "farbe",
+        "schnitt-herren",
+        "trockenschnitt",
+        "bart",
+        "kombi"
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import Phone from "@lucide/astro/icons/phone";
 import Scissors from "@lucide/astro/icons/scissors";
 import Sparkles from "@lucide/astro/icons/sparkles";
 
-import { salon } from "@/lib/content";
+import { onlineTermine, salon, termine } from "@/lib/content";
 import { getBild } from "@/lib/images";
 import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
 
@@ -35,9 +35,15 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
       <p class="hero__text">{hero.text}</p>
 
       <div class="hero__aktionen">
-        <a class="btn btn--primaer" href={telefonLink}>
-          Termin anrufen: {kontakt.telefon.anzeige}
-        </a>
+        {onlineTermine ? (
+          <a class="btn btn--primaer" href="#termin">
+            Termin online buchen
+          </a>
+        ) : (
+          <a class="btn btn--primaer" href={telefonLink}>
+            Termin anrufen: {kontakt.telefon.anzeige}
+          </a>
+        )}
         <a class="btn btn--umriss" href="#preise">
           Preise ansehen
         </a>
@@ -60,6 +66,13 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
       <p class="karte__eyebrow">{hero.karte.eyebrow}</p>
       <p class="karte__name">{name}</p>
       <p class="karte__text">{hero.karte.text}</p>
+      {/* Ein echter Buchungsdienst wird erst in der Buchung gefragt, nicht schon beim Seitenaufruf. */}
+      {onlineTermine && !termine.endpoint && (
+        <a class="karte__frei wartet" href="#termin" data-naechster-termin>
+          Nächster freier Termin
+          <strong>wird gesucht</strong>
+        </a>
+      )}
       <a class="btn btn--gold karte__telefon" href={telefonLink}>
         <Phone size={18} aria-hidden="true" />
         {kontakt.telefon.anzeige}
@@ -72,9 +85,18 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
           </div>
         ))}
       </dl>
+      <p class="karte__status wartet" data-oeffnungsstatus>
+        Öffnungszeiten werden geprüft
+      </p>
     </aside>
   </div>
 </section>
+
+<script>
+  import { initSalonstatus } from "@/scripts/salonstatus";
+
+  void initSalonstatus();
+</script>
 
 <style>
   .hero {
@@ -210,6 +232,48 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
 
   .karte__telefon {
     font-size: 1.08rem;
+  }
+
+  .karte__frei {
+    display: grid;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgb(231 198 117 / 0.4);
+    border-radius: var(--radius-md);
+    font-size: 0.88rem;
+    color: var(--text-hell-gedaempft);
+    text-decoration: none;
+    transition: background-color var(--uebergang);
+  }
+
+  .karte__frei:hover {
+    background-color: rgb(231 198 117 / 0.12);
+  }
+
+  .karte__frei strong {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--weiss);
+  }
+
+  .karte__status {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--text-hell-gedaempft);
+  }
+
+  .karte__status::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--fehler);
+  }
+
+  .karte__status[data-offen="true"]::before {
+    background-color: var(--erfolg);
   }
 
   .karte__zeiten {
