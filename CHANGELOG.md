@@ -23,6 +23,7 @@
 - Im letzten Schritt der Buchung rutschte „Termin buchen“ auf dem Handy in eine zweite Zeile.
 - Auf dem Handy lag das Ende der Einleitung im Farbbereich auf der Haarsträhne. Sie richtet sich jetzt nach dem freien Platz.
 - Der Hinweis, wann der Salon wieder öffnet, brach mitten im Satz um.
+- In der Karte auf dem Startbild standen Tag und Uhrzeit der Öffnungszeiten weit auseinander.
 
 ## 1.0.0 – 23. Dezember 2026
 
