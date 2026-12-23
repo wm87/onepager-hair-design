@@ -17,6 +17,8 @@ const offen = [
   ...findePlatzhalter(salon, "salon.json"),
   ...findePlatzhalter(leistungen, "leistungen.json"),
 ];
+if (salon.demo)
+  offen.push("Demo-Modus ist aktiv: Suchmaschinen sind ausgesperrt (salon.json: demo).");
 if (!process.env["SITE_URL"]) offen.push("SITE_URL ist nicht gesetzt (echte Domain der Website).");
 
 const istLeer = (wert: unknown) => wert === null;

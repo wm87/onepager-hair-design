@@ -98,6 +98,8 @@ const oeffnungszeit = z
   .refine(({ von, bis }) => von < bis, { error: "`von` muss vor `bis` liegen." });
 
 export const salonSchema = z.strictObject({
+  /** `true` sperrt Suchmaschinen aus und zeigt den Demo-Hinweis in der Fußzeile. */
+  demo: z.boolean(),
   name: text,
   beschreibung: text.max(160),
   hero: z.strictObject({
