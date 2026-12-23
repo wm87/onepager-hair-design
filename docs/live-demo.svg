@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="52" viewBox="0 0 248 52" role="img" aria-label="Live-Demo öffnen">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3d88f"/>
+      <stop offset="1" stop-color="#dcb45a"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="246" height="50" rx="25" fill="url(#gold)" stroke="#b98f35"/>
+  <path d="M38 17.5v17l14-8.5z" fill="#1c1917"/>
+  <text x="66" y="32.5" fill="#1c1917" font-family="'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="18" font-weight="600">Live-Demo öffnen</text>
+</svg>
