@@ -26,10 +26,25 @@ export function initLightbox(): void {
   };
 
   // Hält Zähler und Vorschau auch beim Wischen aktuell.
-  leiste.addEventListener("scrollend", () => {
+  const uebernehmeScrollposition = () => {
     const index = Math.round(leiste.scrollLeft / leiste.clientWidth);
     if (dialog.open && index !== aktuell) markiere(index);
-  });
+  };
+
+  if ("onscrollend" in window) {
+    leiste.addEventListener("scrollend", uebernehmeScrollposition);
+  } else {
+    // Safari vor 26.2 kennt `scrollend` nicht: Dort gilt eine kurze Pause als Ende des Wischens.
+    let pause: ReturnType<typeof setTimeout> | undefined;
+    leiste.addEventListener(
+      "scroll",
+      () => {
+        clearTimeout(pause);
+        pause = setTimeout(uebernehmeScrollposition, 120);
+      },
+      { passive: true },
+    );
+  }
 
   window.addEventListener("resize", () => {
     if (dialog.open) zeige(aktuell, "instant");

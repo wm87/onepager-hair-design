@@ -23,6 +23,7 @@ Die Website wurde technisch von Grund auf neu aufgebaut. Der Look blieb erhalten
 - Auf Tablets verdeckte die Kontaktkarte das Gesicht auf dem Startfoto.
 - Beim Sprung zu einem Bereich blieb ein Streifen des vorherigen sichtbar.
 - Das Browser-Symbol zeigte noch das Logo von Astro.
+- In Safari vor 26.2 zählte der Bildzähler der Galerie beim Wischen nicht mit.
 
 ### Geändert
 
