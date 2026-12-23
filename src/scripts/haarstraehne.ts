@@ -4,35 +4,11 @@
  * Gezeichnet wird ausschließlich, solange sich etwas bewegt.
  */
 
+import { PUNKTE, legeStraehne, type Rechteck } from "@/lib/straehnenverlauf";
+
 type Farbton = readonly [string, string, string, string];
 
-const PUNKTE = 8;
 const ABSCHNITTE = 72;
-
-/** Verlauf der Strähne in Anteilen der Zeichenfläche, vom Ansatz oben bis zur Spitze unten. */
-const VERLAUF = {
-  quer: [
-    [1.08, -0.14],
-    [0.93, 0.08],
-    [0.8, 0.33],
-    [0.66, 0.48],
-    [0.52, 0.59],
-    [0.37, 0.77],
-    [0.2, 0.96],
-    [0, 1.12],
-  ],
-  /* Im Hochformat zählt die Höhe innerhalb des freien Platzes: 0 ist dessen Oberkante, 1 die Unterkante. */
-  hoch: [
-    [1.2, -0.42],
-    [1.02, -0.08],
-    [0.85, 0.24],
-    [0.66, 0.44],
-    [0.46, 0.53],
-    [0.26, 0.62],
-    [0.06, 0.74],
-    [-0.2, 0.82],
-  ],
-} as const;
 
 const VERTEX = `#version 300 es
 precision highp float;
@@ -120,6 +96,23 @@ const alsFarbwerte = (ton: Farbton) =>
     ),
   );
 
+/** Umriss, gemessen ab der linken oberen Ecke von `flaeche`. */
+const umrissIn = ({ left, top, right, bottom }: DOMRect, flaeche: DOMRect): Rechteck => ({
+  left: left - flaeche.left,
+  top: top - flaeche.top,
+  right: right - flaeche.left,
+  bottom: bottom - flaeche.top,
+});
+
+/** Umrisse der Absätze in `element`. Rechts zählt die längste Zeile, nicht der Kasten darum. */
+const absaetzeIn = (element: Element, flaeche: DOMRect): Rechteck[] =>
+  [...element.children].map((absatz) => {
+    const zeilen = document.createRange();
+    zeilen.selectNodeContents(absatz);
+    const { right } = umrissIn(zeilen.getBoundingClientRect(), flaeche);
+    return { ...umrissIn(absatz.getBoundingClientRect(), flaeche), right };
+  });
+
 /** Feste Zufallsfolge, damit die Strähne bei jedem Aufruf gleich aussieht. */
 const zufall = (nummer: number) => {
   const wert = Math.sin(nummer * 127.1 + 311.7) * 43758.5453;
@@ -158,12 +151,12 @@ export interface Haarstraehne {
 
 /**
  * Startet die Strähne auf `canvas`. Ohne WebGL 2 ist das Ergebnis `null`.
- * `oben` und `unten` begrenzen im Hochformat den Platz, damit die Haare nicht über Text liegen.
+ * `text` und `auswahl` bleiben frei, damit die Haare nicht über Text liegen.
  */
 export async function starteHaarstraehne(
   canvas: HTMLCanvasElement,
   ton: Farbton,
-  { oben, unten }: { oben: Element; unten: Element },
+  { text, auswahl }: { text: Element; auswahl: Element },
 ): Promise<Haarstraehne | null> {
   const gl = canvas.getContext("webgl2", {
     premultipliedAlpha: true,
@@ -296,17 +289,16 @@ export async function starteHaarstraehne(
     pixel = Math.min(window.devicePixelRatio, 2);
     canvas.width = Math.round(clientWidth * pixel);
     canvas.height = Math.round(clientHeight * pixel);
-    const hochformat = clientWidth < clientHeight * 0.95;
-    const rand = canvas.getBoundingClientRect().top;
-    const start = hochformat ? oben.getBoundingClientRect().bottom - rand : 0;
-    const hoehe = hochformat ? unten.getBoundingClientRect().top - rand - start : clientHeight;
-    VERLAUF[hochformat ? "hoch" : "quer"].forEach(([x, y], index) => {
-      ruhe[index * 2] = x * clientWidth;
-      ruhe[index * 2 + 1] = start + y * hoehe;
-    });
-    breite = hochformat
-      ? Math.min(clientWidth * 0.26, hoehe * 0.4, 170)
-      : Math.min(clientHeight * 0.2, clientWidth * 0.12);
+    const flaeche = canvas.getBoundingClientRect();
+    const lage = legeStraehne(
+      { breite: clientWidth, hoehe: clientHeight },
+      {
+        text: absaetzeIn(text, flaeche),
+        auswahl: umrissIn(auswahl.getBoundingClientRect(), flaeche),
+      },
+    );
+    ruhe.set(lage.punkte.flat());
+    breite = lage.breite;
     zeichne();
   };
 
@@ -362,7 +354,7 @@ export async function starteHaarstraehne(
   );
 
   const groessen = new ResizeObserver(passeAn);
-  for (const element of [canvas, oben, unten]) groessen.observe(element);
+  for (const element of [canvas, text, auswahl]) groessen.observe(element);
   new IntersectionObserver(
     (eintraege) => {
       // Bei gebündelten Meldungen gilt die letzte.

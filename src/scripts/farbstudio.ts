@@ -6,9 +6,9 @@ export function initFarbstudio(): void {
   const canvas = studio?.querySelector("canvas");
   const auswahl = studio?.querySelector<HTMLFieldSetElement>("[data-toene]");
   const start = auswahl?.querySelector<HTMLInputElement>("input:checked");
-  const oben = studio?.querySelector("[data-studio-text]");
-  const unten = studio?.querySelector("[data-studio-wahl]");
-  if (!studio || !canvas || !auswahl || !start || !oben || !unten) return;
+  const textblock = studio?.querySelector("[data-studio-text]");
+  const wahlblock = studio?.querySelector("[data-studio-wahl]");
+  if (!studio || !canvas || !auswahl || !start || !textblock || !wahlblock) return;
 
   const farbenVon = (feld: HTMLInputElement) =>
     (feld.dataset["farben"] ?? "").split(" ") as [string, string, string, string];
@@ -30,7 +30,10 @@ export function initFarbstudio(): void {
   });
 
   const starte = async () => {
-    straehne = await starteHaarstraehne(canvas, farbenVon(start), { oben, unten });
+    straehne = await starteHaarstraehne(canvas, farbenVon(start), {
+      text: textblock,
+      auswahl: wahlblock,
+    });
     if (straehne) {
       if (gewaehlt !== start) straehne.faerbe(farbenVon(gewaehlt));
       canvas.dataset["bereit"] = "";

@@ -25,6 +25,7 @@ Die Online-Terminvergabe wurde von Anfang bis Ende geprüft. Freie Zeiten und Fe
 - Über den Direktlink `#farbe` blieb die Haarsträhne manchmal unsichtbar.
 - Die Zierlinie unter den Überschriften begann auf dem Handy links vom Text.
 - Die Überschrift über der Haarsträhne brach auf dem Tablet in vier kurze Zeilen um.
+- In flachen Fenstern und auf quer gehaltenen Handys lag Text auf den Haaren. Die Strähne sucht sich jetzt den freien Platz.
 - Unlesbare Antworten eines Buchungsdienstes hätten als „frei“ gegolten. Ausfälle lassen sich jetzt mit einem Klick erneut versuchen.
 
 ## 1.1.0 – 23. Dezember 2026
