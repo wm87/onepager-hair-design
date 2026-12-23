@@ -7,7 +7,7 @@ export function initMobileMenu(): void {
     if (target instanceof Element && target.closest("a")) menu.close();
   });
 
-  window.matchMedia("(width >= 56rem)").addEventListener("change", ({ matches }) => {
+  window.matchMedia("(width >= 62rem)").addEventListener("change", ({ matches }) => {
     if (matches) menu.close();
   });
 }

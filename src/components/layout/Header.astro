@@ -175,7 +175,7 @@ const { telefon } = salon.kontakt;
     background: none;
   }
 
-  @media (width < 56rem) {
+  @media (width < 62rem) {
     .navigation {
       display: none;
     }
@@ -190,7 +190,7 @@ const { telefon } = salon.kontakt;
   }
 
   /* Neben sechs Menüpunkten und der Buchung reicht der Platz nur für das Telefonsymbol. */
-  @media (56rem <= width < 78rem) {
+  @media (62rem <= width < 78rem) {
     .anruf {
       padding-inline: 0;
     }
@@ -216,13 +216,13 @@ const { telefon } = salon.kontakt;
     }
   }
 
-  @media (width < 30rem) {
+  @media (width < 40rem) {
     .kopf__zeile {
       gap: 0.5rem;
     }
 
     .marke {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
     }
 
     /* Die Telefonnummer steht auf dem Handy im Startbereich und im Menü. */
@@ -241,6 +241,17 @@ const { telefon } = salon.kontakt;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+  }
+
+  /* Auf sehr schmalen Handys führen Startbereich und Menü zur Buchung. */
+  @media (width < 22rem) {
+    .buchen {
+      display: none;
+    }
+
+    .menue-knopf {
+      margin-left: auto;
     }
   }
 </style>

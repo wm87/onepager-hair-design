@@ -81,6 +81,44 @@ test("Kontaktkarte steht ab Tabletbreite neben dem Text, auf Handys darunter", a
   else expect(karte.y).toBeGreaterThan(text.y + text.height);
 });
 
+test("Kopfzeile passt in jeder Fensterbreite ohne Überlappung", async ({ page }) => {
+  await page.goto("./");
+  // Rund um jeden Wechsel der Darstellung ist der Platz am knappsten.
+  for (const breite of [
+    320, 351, 352, 360, 375, 480, 560, 639, 640, 700, 768, 895, 902, 991, 992, 1100, 1247, 1248,
+    1440,
+  ]) {
+    await page.setViewportSize({ width: breite, height: 700 });
+    const teile = await page
+      .locator("header.kopf")
+      .locator(".marke, nav li, .anruf, .buchen, .menue-knopf")
+      .evaluateAll((elemente) =>
+        elemente
+          .map((element) => {
+            // Der Inhalt zählt: Ein zusammengedrücktes Element ragt sonst unbemerkt über seinen Rand.
+            const { left, width } = element.getBoundingClientRect();
+            return { name: element.textContent.trim(), left, width, inhalt: element.scrollWidth };
+          })
+          .filter(({ width }) => width > 0)
+          .map(({ name, left, width, inhalt }) => ({
+            name,
+            left,
+            right: left + Math.max(width, inhalt),
+          })),
+      );
+    expect(teile.length).toBeGreaterThanOrEqual(2);
+    // Ein Pixel Spielraum, weil `scrollWidth` auf ganze Pixel rundet.
+    teile.forEach(({ name, left }, index) => {
+      const davor = teile[index - 1];
+      if (davor)
+        expect(left, `${breite}px: ${davor.name} | ${name}`).toBeGreaterThanOrEqual(
+          davor.right - 1,
+        );
+    });
+    expect(teile.at(-1)?.right, `${breite}px`).toBeLessThanOrEqual(breite);
+  }
+});
+
 test("Fußzeile sitzt auch auf kurzen Seiten am unteren Rand", async ({ page, viewport }) => {
   const hoehe = 1400;
   await page.setViewportSize({ width: viewport?.width ?? 1280, height: hoehe });
