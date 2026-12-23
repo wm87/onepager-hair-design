@@ -4,6 +4,7 @@ import X from "@lucide/astro/icons/x";
 
 import { SEKTIONEN } from "@/config/navigation";
 import { salon } from "@/lib/content";
+import { withBase } from "@/lib/url";
 
 const { telefon } = salon.kontakt;
 ---
@@ -24,7 +25,7 @@ const { telefon } = salon.kontakt;
     <ul role="list">
       {SEKTIONEN.map(({ id, label }) => (
         <li>
-          <a href={`/#${id}`}>{label}</a>
+          <a href={withBase(`/#${id}`)}>{label}</a>
         </li>
       ))}
     </ul>

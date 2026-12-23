@@ -2,7 +2,12 @@
   "name": "hair-design-dd",
   "version": "1.0.0",
   "private": true,
-  "description": "Website des Friseursalons Hair Design DD in Dresden",
+  "description": "Demo-Website eines fiktiven Friseursalons in Dresden",
+  "homepage": "https://wm87.github.io/onepager-hair-design/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wm87/onepager-hair-design.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.23.4"

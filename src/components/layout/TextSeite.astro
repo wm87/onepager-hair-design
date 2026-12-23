@@ -1,5 +1,6 @@
 ---
 import SectionHeader from "@/components/ui/SectionHeader.astro";
+import { withBase } from "@/lib/url";
 
 interface Props {
   eyebrow: string;
@@ -15,7 +16,7 @@ const { eyebrow, titel } = Astro.props;
     <div class="text">
       <slot />
       <p>
-        <a class="btn btn--primaer" href="/">
+        <a class="btn btn--primaer" href={withBase("/")}>
           Zurück zur Startseite
         </a>
       </p>

@@ -4,13 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Läufe auf main nie abbrechen, damit keine Bereitstellung auf halbem Weg endet.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SITE_URL: https://wm87.github.io/onepager-hair-design/
 
 jobs:
   qualitaet:
@@ -49,3 +54,31 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+      # Veröffentlicht wird genau der Build, der die Browser-Tests gerade bestanden hat.
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist/
+
+  demo:
+    name: Demo bereitstellen
+    needs: [qualitaet, e2e]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
+      - name: Live-Seite prüfen
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --retry 6 --retry-delay 5 --retry-all-errors --output seite.html "$URL"
+          grep --quiet "<title>Hair Design DD" seite.html
+          grep --quiet 'name="robots" content="noindex"' seite.html

@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 
 import { salon } from "@/lib/content";
+import { withBase } from "@/lib/url";
 
 /**
  * Die Demo wird über `noindex` im Seitenkopf gesperrt. Crawler müssen die Seiten dafür lesen
@@ -8,6 +9,7 @@ import { salon } from "@/lib/content";
  */
 export const GET: APIRoute = ({ site }) => {
   const zeilen = ["User-agent: *", "Allow: /", ""];
-  if (!salon.demo) zeilen.push(`Sitemap: ${new URL("sitemap-index.xml", site).href}`, "");
+  if (!salon.demo)
+    zeilen.push(`Sitemap: ${new URL(withBase("/sitemap-index.xml"), site).href}`, "");
   return new Response(zeilen.join("\n"));
 };

@@ -4,6 +4,7 @@ import { getImage } from "astro:assets";
 import { salon } from "@/lib/content";
 import { getBild } from "@/lib/images";
 import { createSalonJsonLd, serializeJsonLd } from "@/lib/structuredData";
+import { withBase } from "@/lib/url";
 
 interface Props {
   title: string;
@@ -26,7 +27,7 @@ const vorschaubild = await getImage({
   format: "jpg",
 });
 const vorschaubildUrl = new URL(vorschaubild.src, Astro.site).href;
-const siteUrl = new URL("/", Astro.site).href;
+const siteUrl = new URL(withBase("/"), Astro.site).href;
 ---
 
 <title>{title}</title>
@@ -46,10 +47,10 @@ const siteUrl = new URL("/", Astro.site).href;
 <meta name="twitter:card" content="summary_large_image" />
 
 <meta name="theme-color" content="#1c1917" />
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-{!salon.demo && <link rel="sitemap" href="/sitemap-index.xml" />}
+<link rel="icon" href={withBase("/favicon.ico")} sizes="32x32" />
+<link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
+{!salon.demo && <link rel="sitemap" href={withBase("/sitemap-index.xml")} />}
 
 {mitSalonDaten && !salon.demo && (
   <script

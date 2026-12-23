@@ -6,13 +6,14 @@ import logo from "@/assets/logo.svg";
 import MobileMenu from "@/components/layout/MobileMenu.astro";
 import { SEKTIONEN } from "@/config/navigation";
 import { salon } from "@/lib/content";
+import { withBase } from "@/lib/url";
 
 const { telefon } = salon.kontakt;
 ---
 
 <header class="kopf">
   <div class="wrapper kopf__zeile">
-    <a class="marke" href="/">
+    <a class="marke" href={withBase("/")}>
       <img src={logo.src} alt="" width="38" height="38" />
       <span>{salon.name}</span>
       <span class="nur-vorlesen">– Startseite</span>
@@ -22,7 +23,7 @@ const { telefon } = salon.kontakt;
       <ul role="list">
         {SEKTIONEN.map(({ id, label }) => (
           <li>
-            <a href={`/#${id}`} data-scrollspy={id}>
+            <a href={withBase(`/#${id}`)} data-scrollspy={id}>
               {label}
             </a>
           </li>

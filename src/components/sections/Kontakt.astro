@@ -6,6 +6,7 @@ import ConsentEmbed from "@/components/ui/ConsentEmbed.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { salon } from "@/lib/content";
 import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { withBase } from "@/lib/url";
 
 const { eyebrow, titel, adresse, telefon, email, oeffnungszeiten, formular, karte } = salon.kontakt;
 
@@ -116,7 +117,7 @@ routeUrl.searchParams.set(
 
         <p class="datenschutz">
           Hinweise zur Verarbeitung Ihrer Daten finden Sie in unserer
-          <a href="/datenschutz/">Datenschutzerklärung</a>.
+          <a href={withBase("/datenschutz/")}>Datenschutzerklärung</a>.
         </p>
 
         <button class="btn btn--primaer" type="submit">

@@ -1,11 +1,15 @@
 # Hair Design DD
 
+[![CI](https://github.com/wm87/onepager-hair-design/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wm87/onepager-hair-design/actions/workflows/ci.yml)
+
+**[→ Live-Demo ansehen](https://wm87.github.io/onepager-hair-design/)**
+
 Muster-Onepager für einen Friseursalon, gebaut mit **Astro 7** als vollständig statische Website: schnell, barrierearm, ohne externe Dienste beim Seitenaufruf.
 
 > [!NOTE]
 > **Dies ist ein Demo-Projekt.** Der Salon, die Kontaktdaten und die Preise sind frei erfunden, die Personenfotos sind Stockfotos. Suchmaschinen sind ausgesperrt, siehe [Demo-Modus](#demo-modus).
 
-[![Startseite von Hair Design DD](./docs/showcase/00-startseite.jpg)](./docs/showcase/00-startseite.jpg)
+[![Startseite von Hair Design DD, Klick öffnet die Live-Demo](./docs/showcase/00-startseite.jpg)](https://wm87.github.io/onepager-hair-design/)
 
 | Team                                                                | Leistungen                                                                            | Preise                                                                    |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -112,6 +116,16 @@ Der Schalter `demo` am Anfang von `src/data/salon.json` steuert alles gemeinsam:
 | Hinweis in der Fußzeile         | sichtbar                                | keiner                       |
 
 `robots.txt` erlaubt das Lesen auch im Demo-Modus. Das ist Absicht: Nur wenn Suchmaschinen die Seite lesen dürfen, sehen sie die `noindex`-Angabe.
+
+## Bereitstellung der Demo
+
+Die Demo läuft auf GitHub Pages. Jeder Merge nach `main` veröffentlicht sie automatisch, gesteuert von `.github/workflows/ci.yml`:
+
+1. Format, Lint, Typen, Unit-Tests und Sicherheitsprüfung laufen parallel zum Build mit Browser-Tests.
+2. Nur wenn beides besteht, wird genau der getestete Build veröffentlicht.
+3. Zum Schluss wird geprüft, ob die Live-Seite erreichbar und für Suchmaschinen gesperrt ist.
+
+Die Adresse steht dort in `SITE_URL`. Der Unterordner daraus wird automatisch zum Basispfad der Website, und die Browser-Tests laufen unter demselben Pfad.
 
 ## Veröffentlichung für einen echten Salon
 
