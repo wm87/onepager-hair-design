@@ -94,7 +94,8 @@
     line-height: 1.6;
     color: var(--text);
     background-color: var(--alabaster);
-    scroll-padding-top: calc(var(--kopfhoehe) + 0.75rem);
+    /* 1px Überlappung: So bleibt auch bei gebrochenen Pixelwerten kein Spalt unter der Kopfzeile. */
+    scroll-padding-top: calc(var(--kopfhoehe) - 1px);
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
   }

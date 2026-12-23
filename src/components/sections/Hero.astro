@@ -80,6 +80,8 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
   .hero {
     position: relative;
     isolation: isolate;
+    /* Der Schatten der Karte soll nicht in die helle Sektion darunter ragen. */
+    overflow: clip;
     display: grid;
     align-items: center;
     min-height: calc(100svh - var(--kopfhoehe));
