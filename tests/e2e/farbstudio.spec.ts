@@ -89,6 +89,26 @@ test("die Strähne kommt zur Ruhe und verbraucht dann keine Rechenzeit", async (
     .toBe(0);
 });
 
+test("die Überschrift steht auf dem Tablet in zwei Zeilen", async ({ page }) => {
+  await page.goto("./#farbe");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [768, 1024],
+    [834, 1194],
+    [902, 859],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const zeilen = () =>
+      page.locator("#farbe h2").evaluate((titel) => {
+        const bereich = document.createRange();
+        bereich.selectNodeContents(titel);
+        return new Set([...bereich.getClientRects()].map(({ top }) => Math.round(top))).size;
+      });
+    await expect.poll(zeilen, { message: `${width}×${height}` }).toBe(2);
+  }
+});
+
 test("kein Text liegt auf der Strähne", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const groessen = [
@@ -99,8 +119,10 @@ test("kein Text liegt auf der Strähne", async ({ page }) => {
     [412, 915],
     [600, 900],
     [768, 1024],
+    [834, 1194],
     [902, 859],
     [1024, 768],
+    [1024, 1366],
     [1366, 680],
     [1440, 900],
   ] as const;
