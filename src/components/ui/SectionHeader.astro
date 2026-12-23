@@ -21,7 +21,8 @@ const { eyebrow, titel, intro, ebene: Titel = "h2", id } = Astro.props;
     <Titel id={id} class="titel">
       {titel}
     </Titel>
-    <Ornament class="ornament" aria-hidden="true" />
+    {/* Links hauchdünn auslaufend wirkte die Linie versetzt; neben Text beginnt sie deshalb mit einer Kante. */}
+    <Ornament class="ornament" aria-hidden="true" {...(intro && { viewBox: "40 0 200 20" })} />
   </div>
   {intro && <p class="intro">{intro}</p>}
 </header>
@@ -41,8 +42,7 @@ const { eyebrow, titel, intro, ebene: Titel = "h2", id } = Astro.props;
   .ornament {
     width: min(15rem, 75vw);
     height: auto;
-    /* Die Linie läuft hauchdünn aus; so beginnt ihr sichtbarer Teil auf Höhe des Titels. */
-    margin: 1.25rem 0 0 -0.9rem;
+    margin-top: 1.25rem;
   }
 
   .intro {
@@ -68,6 +68,10 @@ const { eyebrow, titel, intro, ebene: Titel = "h2", id } = Astro.props;
 
   .kopfbereich:not(.kopfbereich--mit-intro) .ornament {
     margin-inline: auto;
+  }
+
+  .kopfbereich--mit-intro .ornament {
+    width: min(12.5rem, 62vw);
   }
 
   .kopfbereich--mit-intro {

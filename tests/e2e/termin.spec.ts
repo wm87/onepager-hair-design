@@ -195,9 +195,7 @@ test("Einstiege übernehmen Leistung, Person und Wunschfarbe", async ({ page }) 
     .getByRole("link", { name: /Bart & Konturen/ })
     .click();
   await expect(page.getByRole("heading", { name: "Zu wem möchten Sie?" })).toBeFocused();
-  await expect(
-    page.getByRole("radio", { name: /Sandy.*Bietet diese Leistung nicht an/ }),
-  ).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /Sandy.*Bietet das nicht an/ })).toBeDisabled();
   await expect(auswahl(page)).toContainText("17,00 €");
 
   // Bei längenabhängigen Leistungen geht es mit der Haarlänge weiter.

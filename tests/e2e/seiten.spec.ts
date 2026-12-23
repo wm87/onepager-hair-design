@@ -103,6 +103,30 @@ test("Öffnungszeiten stehen in der Karte dicht beieinander und bündig", async 
   expect(abstand).toBeLessThan(32);
 });
 
+test("Zierlinien beginnen genau unter dem ersten Buchstaben", async ({ page }) => {
+  // Ohne Animation, sonst wäre die Linie noch nicht fertig gezeichnet.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const kanten = await page.locator(".kopfbereich--mit-intro").evaluateAll((koepfe) =>
+    koepfe.map((kopf) => {
+      const links = (selektor: string) =>
+        kopf.querySelector(selektor)?.getBoundingClientRect().left;
+      const linie = kopf.querySelector(".ornament");
+      return {
+        titel: kopf.querySelector("h2")?.textContent.trim(),
+        versatz: (links(".ornament") ?? NaN) - (links("h2") ?? NaN),
+        ausschnitt: linie?.getAttribute("viewBox"),
+      };
+    }),
+  );
+  expect(kanten.length).toBeGreaterThan(4);
+  for (const { titel, versatz, ausschnitt } of kanten) {
+    expect(Math.abs(versatz), titel).toBeLessThan(1);
+    // Der hauchdünne Anfang der Linie ist abgeschnitten, sie beginnt sichtbar an der Kante.
+    expect(ausschnitt, titel).toBe("40 0 200 20");
+  }
+});
+
 test("Kopfzeile passt in jeder Fensterbreite ohne Überlappung", async ({ page }) => {
   await page.goto("./");
   // Rund um jeden Wechsel der Darstellung ist der Platz am knappsten.
