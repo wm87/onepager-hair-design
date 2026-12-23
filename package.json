@@ -2,7 +2,7 @@
   "name": "hair-design-dd",
   "version": "1.2.0",
   "private": true,
-  "description": "Demo-Website eines fiktiven Friseursalons in Dresden",
+  "description": "Muster-Onepager für Friseursalons mit Online-Terminvergabe",
   "license": "MIT",
   "homepage": "https://wm87.github.io/onepager-hair-design/",
   "repository": {
