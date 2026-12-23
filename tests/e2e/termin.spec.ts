@@ -146,6 +146,22 @@ test("führt per Tastatur durch alle Schritte und nennt, was fehlt", async ({ pa
   await expect(name).toHaveValue("Ada");
 });
 
+test("„Zurück“ und „Termin buchen“ stehen auf jedem Handy in einer Zeile", async ({ page }) => {
+  await bisZurBuchung(page);
+  for (const breite of [320, 360, 367, 368, 375, 390, 412, 479, 480]) {
+    await page.setViewportSize({ width: breite, height: 800 });
+    const [zurueck, buchen, formular] = await Promise.all([
+      page.getByRole("button", { name: "Zurück" }).boundingBox(),
+      page.getByRole("button", { name: "Termin buchen" }).boundingBox(),
+      buchung(page).locator("form").boundingBox(),
+    ]);
+    if (!zurueck || !buchen || !formular) throw new Error("Schaltflächen fehlen.");
+    expect(buchen.y, `${breite}px`).toBe(zurueck.y);
+    expect(buchen.x, `${breite}px`).toBeGreaterThanOrEqual(zurueck.x + zurueck.width);
+    expect(buchen.x + buchen.width, `${breite}px`).toBeLessThan(formular.x + formular.width);
+  }
+});
+
 test("Kalender blättert nur im buchbaren Zeitraum", async ({ page }) => {
   await bisZurZeit(page);
   const zurueck = page.getByRole("button", { name: "Vorheriger Monat" });

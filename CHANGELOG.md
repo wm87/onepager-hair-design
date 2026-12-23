@@ -20,6 +20,7 @@
 
 - Auf kurzen Seiten wie der Fehlerseite endete die Fußzeile mitten im Fenster.
 - Bei Fensterbreiten um 900 Pixel und auf sehr schmalen Handys überlappten sich Teile der Kopfzeile.
+- Im letzten Schritt der Buchung rutschte „Termin buchen“ auf dem Handy in eine zweite Zeile.
 
 ## 1.0.0 – 23. Dezember 2026
 
