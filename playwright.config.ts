@@ -27,6 +27,15 @@ export default defineConfig({
       name: "desktop",
       use: { ...devices["Desktop Chrome"], ...(isCI ? {} : { channel: "chrome" }) },
     },
+    {
+      name: "tablet",
+      testMatch: "seiten.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 768, height: 1024 },
+        ...(isCI ? {} : { channel: "chrome" }),
+      },
+    },
     { name: "mobil", use: { ...devices["Pixel 7"], ...(isCI ? {} : { channel: "chrome" }) } },
   ],
   webServer: {

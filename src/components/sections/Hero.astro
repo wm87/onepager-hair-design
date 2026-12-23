@@ -234,7 +234,30 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
     font-variant-numeric: tabular-nums;
   }
 
-  @media (width < 56rem) {
+  /* Tablets: schmale Karte neben dem Text, Inhalt unten, damit das Gesicht auf dem Foto frei bleibt. */
+  @media (40rem <= width < 56rem) {
+    .hero {
+      align-items: end;
+      min-height: min(100svh - var(--kopfhoehe), 52rem);
+      padding-block: 2.5rem 3rem;
+    }
+
+    .hero__raster {
+      grid-template-columns: minmax(0, 1fr) 16rem;
+      align-items: end;
+      gap: 2rem;
+    }
+
+    .karte {
+      padding: 1.75rem 1.25rem;
+    }
+
+    .karte__name {
+      font-size: 1.95rem;
+    }
+  }
+
+  @media (width < 40rem) {
     .hero {
       min-height: 0;
     }
@@ -246,6 +269,11 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
 
     .hero__raster {
       grid-template-columns: 1fr;
+    }
+
+    .karte__zeiten {
+      max-width: 18rem;
+      margin-inline: auto;
     }
   }
 </style>
