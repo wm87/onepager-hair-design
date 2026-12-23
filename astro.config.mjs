@@ -77,7 +77,7 @@ export default defineConfig({
         "img-src 'self' data:",
         "font-src 'self'",
         `connect-src 'self'${formOrigin}`,
-        `form-action 'self' mailto:${formOrigin}`,
+        `form-action 'self'${formOrigin}`,
         `frame-src https://www.youtube-nocookie.com https://www.google.com ${mapOrigin}`,
       ],
     },

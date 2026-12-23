@@ -164,6 +164,8 @@ test.describe("Kontaktformular", () => {
 
   test("bereitet ohne Endpunkt eine E-Mail vor und behauptet keinen Versand", async ({ page }) => {
     const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+    // Ein mailto-Ziel meldet Chrome auf HTTPS-Seiten als unsicheres Formular.
+    await expect(formular).not.toHaveAttribute("action");
     await formular.getByLabel("Name").fill("Ada");
     await formular.getByLabel("E-Mail").fill("ada@example.com");
     await formular.getByLabel("Nachricht").fill("Ich hätte gern einen Termin.");
@@ -201,5 +203,9 @@ test.describe("ohne JavaScript", () => {
     await expect(page.getByText("35,00 €").first()).toBeVisible();
     const bild = await page.getByRole("link", { name: /Kundin 1/ }).getAttribute("href");
     expect((await request.get(bild ?? "")).headers()["content-type"]).toBe("image/webp");
+
+    const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+    await expect(formular.getByRole("button", { name: "Nachricht senden" })).toBeDisabled();
+    await expect(formular.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:/);
   });
 });
