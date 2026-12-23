@@ -76,6 +76,12 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
 
         <div class="schritt" data-schritt>
           <h3 tabindex="-1">Was dürfen wir für Sie tun?</h3>
+          <div class="wunsch" hidden data-wunsch>
+            <p role="status" data-wunschtext></p>
+            <button type="button" data-wunsch-entfernen>
+              Entfernen<span class="nur-vorlesen"> der Wunschperson</span>
+            </button>
+          </div>
           {terminangebot.gruppen.map(({ titel, leistungen: angebote }) => (
             <fieldset>
               <legend>{titel}</legend>
@@ -89,6 +95,7 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
                       <span class="karte__angabe">
                         <span>{angabe.preis}</span>
                         <span>{angabe.dauer}</span>
+                        <span class="karte__fehlt" hidden data-ohne-person></span>
                       </span>
                     </label>
                   );
@@ -609,6 +616,45 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     font-size: 0.88rem;
     font-variant-numeric: tabular-nums;
     color: var(--text-gedaempft);
+  }
+
+  /* Wählbar bleibt die Leistung trotzdem, dann eben bei jemand anderem aus dem Team. */
+  .karte:has(.karte__fehlt:not([hidden])) {
+    border-style: dashed;
+  }
+
+  .karte__fehlt {
+    flex-basis: 100%;
+    font-weight: 600;
+    color: var(--rose-dunkel);
+  }
+
+  .wunsch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.375rem 0.5rem 0.375rem 1rem;
+    border-left: 3px solid var(--rose);
+    border-radius: var(--radius-sm);
+    background-color: var(--stein);
+  }
+
+  .wunsch p {
+    padding-block: 0.375rem;
+    font-weight: 600;
+  }
+
+  .wunsch button {
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    font-size: 0.94rem;
+    color: var(--rose-dunkel);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    background: none;
   }
 
   .karten--personen {

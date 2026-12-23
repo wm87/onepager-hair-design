@@ -207,6 +207,40 @@ test("Einstiege übernehmen Leistung, Person und Wunschfarbe", async ({ page }) 
   await expect(page.getByRole("radio", { name: /^mittellang/ })).toBeFocused();
 });
 
+test("Wunschperson ist sofort sichtbar und gilt über mehrere Leistungen", async ({ page }) => {
+  await page.locator("#team").getByRole("link", { name: "Termin bei Lu" }).click();
+  const hinweis = buchung(page).locator("[data-wunschtext]");
+  await expect(hinweis).toHaveText("Ihr Termin bei Lu");
+  await expect(hinweis).toBeInViewport();
+  await pruefeBarrierefreiheit(page);
+
+  // Nur die Balayage bietet Lu nicht an. Wählbar bleibt sie, aber mit klarer Ansage.
+  await expect(page.getByRole("radio", { name: /nicht bei Lu/ })).toHaveCount(1);
+  await page.getByRole("radio", { name: /^Balayage.*nicht bei Lu$/ }).check();
+  await expect(hinweis).toHaveText(/^Lu bietet das nicht an\. Wer zuerst frei ist, übernimmt\.$/);
+  await expect(auswahl(page)).toContainText("Wer zuerst frei ist");
+  await weiter(page);
+  await expect(page.getByRole("radio", { name: /^Egal/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /^Lu/ })).toBeDisabled();
+
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await page.getByRole("radio", { name: /^Bart und Konturen/ }).check();
+  await expect(hinweis).toHaveText("Ihr Termin bei Lu");
+  await weiter(page);
+  await expect(page.getByRole("radio", { name: /^Lu/ })).toBeChecked();
+
+  // Eine andere Wahl im zweiten Schritt ersetzt den Wunsch, „Entfernen“ hebt ihn auf.
+  await page.getByRole("radio", { name: /^Egal/ }).check();
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
+  await expect(hinweis).toBeHidden();
+  await page.locator("#team").getByRole("link", { name: "Termin bei Sandy" }).click();
+  await expect(hinweis).toHaveText(/^Sandy bietet das nicht an/);
+  await page.getByRole("button", { name: "Entfernen der Wunschperson" }).click();
+  await expect(hinweis).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Was dürfen wir für Sie tun?" })).toBeFocused();
+  await expect(page.getByRole("radio", { name: /nicht bei/ })).toHaveCount(0);
+});
+
 test("schlägt im Startbereich den nächsten freien Termin vor und zeigt die Öffnung", async ({
   page,
 }) => {

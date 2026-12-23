@@ -24,7 +24,9 @@ function aktualisiereFehler(feld: Feld, ungueltig: boolean): void {
  * und beim Absenden, der Fokus springt zum ersten Fehler.
  */
 export function initFeldpruefung(bereich: HTMLElement, beiFehler?: () => void): void {
-  const felder = [...bereich.querySelectorAll<Feld>("[data-fehlt], [data-ungueltig]")];
+  const felder = [
+    ...bereich.querySelectorAll<Feld>(":is(input, textarea):is([data-fehlt], [data-ungueltig])"),
+  ];
 
   // Eine Meldung, die beim Verlassen des Felds erscheint, schöbe die Schaltfläche unter dem Zeiger
   // weg, und der Klick ginge verloren. Beim Absenden wird ohnehin alles geprüft.
