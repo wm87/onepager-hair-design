@@ -1,0 +1,39 @@
+/**
+ * Prüft vor der Veröffentlichung, ob noch Platzhalter in den Inhalten stehen.
+ * Aufruf: npm run check:golive – endet mit Fehlercode 1, solange etwas offen ist.
+ */
+import leistungen from "../src/data/leistungen.json" with { type: "json" };
+import salon from "../src/data/salon.json" with { type: "json" };
+
+const PLATZHALTER = /muster(?:stra|frau|mann)|platzhalter|123 ?456|deine_/i;
+
+function findePlatzhalter(wert: unknown, pfad: string): string[] {
+  if (typeof wert === "string") return PLATZHALTER.test(wert) ? [`${pfad}: „${wert}“`] : [];
+  if (typeof wert !== "object" || wert === null) return [];
+  return Object.entries(wert).flatMap(([key, kind]) => findePlatzhalter(kind, `${pfad}.${key}`));
+}
+
+const offen = [
+  ...findePlatzhalter(salon, "salon.json"),
+  ...findePlatzhalter(leistungen, "leistungen.json"),
+];
+if (!process.env["SITE_URL"]) offen.push("SITE_URL ist nicht gesetzt (echte Domain der Website).");
+
+const istLeer = (wert: unknown) => wert === null;
+const hinweise: string[] = [];
+if (istLeer(salon.kontakt.formular.endpoint)) {
+  hinweise.push("Kein Formular-Endpunkt hinterlegt: Anfragen öffnen das E-Mail-Programm.");
+}
+if (istLeer(leistungen.bereich.video.videoId)) {
+  hinweise.push("Keine YouTube-ID hinterlegt: Der Videobereich ist ausgeblendet.");
+}
+
+for (const hinweis of hinweise) console.info(`Hinweis  ${hinweis}`);
+for (const punkt of offen) console.error(`Offen    ${punkt}`);
+
+if (offen.length > 0) {
+  console.error(`\nNoch nicht bereit für die Veröffentlichung: ${offen.length} offene Punkte.`);
+  process.exitCode = 1;
+} else {
+  console.info("\nKeine Platzhalter gefunden.");
+}

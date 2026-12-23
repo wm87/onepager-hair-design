@@ -1,0 +1,41 @@
+---
+import Ornament from "@/assets/ornament.svg";
+
+interface Props {
+  eyebrow: string;
+  titel: string;
+  /** Überschriftenebene: `h1` auf Unterseiten, sonst `h2`. */
+  ebene?: "h1" | "h2";
+  id?: string;
+}
+
+const { eyebrow, titel, ebene: Titel = "h2", id } = Astro.props;
+---
+
+<header class="kopfbereich">
+  <p class="eyebrow">{eyebrow}</p>
+  <Titel id={id} class="titel">
+    {titel}
+  </Titel>
+  <Ornament class="ornament" aria-hidden="true" />
+</header>
+
+<style>
+  .kopfbereich {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .titel {
+    font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+  }
+
+  .ornament {
+    width: min(15rem, 75vw);
+    height: auto;
+    margin-top: 0.25rem;
+  }
+</style>

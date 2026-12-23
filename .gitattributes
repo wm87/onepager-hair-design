@@ -1,0 +1,2 @@
+* text=auto eol=lf
+*.{jpg,jpeg,png,webp,avif,ico,woff2,zip} binary

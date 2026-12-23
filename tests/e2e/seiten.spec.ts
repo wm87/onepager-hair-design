@@ -1,0 +1,111 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const SEITEN = [
+  { pfad: "/", titel: "Hair Design DD | Friseursalon Dresden", status: 200 },
+  { pfad: "/impressum/", titel: "Impressum | Hair Design DD", status: 200 },
+  { pfad: "/datenschutz/", titel: "Datenschutz | Hair Design DD", status: 200 },
+  { pfad: "/gibt-es-nicht/", titel: "Seite nicht gefunden | Hair Design DD", status: 404 },
+];
+
+/** Scrollt einmal durch die Seite, damit auch alle Lazy-Loading-Bilder angefordert werden. */
+async function ladeAllesNach(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo({ top: y, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    }
+  });
+  await page.waitForLoadState("networkidle");
+}
+
+for (const { pfad, titel, status } of SEITEN) {
+  test(`${pfad} lädt fehlerfrei und nur von der eigenen Domain`, async ({ page, baseURL }) => {
+    const fehler: string[] = [];
+    const extern: string[] = [];
+    page.on("console", (meldung) => {
+      if (meldung.type() === "error") fehler.push(meldung.text());
+    });
+    page.on("pageerror", (error) => fehler.push(error.message));
+    page.on("request", (anfrage) => {
+      if (!anfrage.url().startsWith(baseURL ?? "") && !anfrage.url().startsWith("data:")) {
+        extern.push(anfrage.url());
+      }
+    });
+
+    const antwort = await page.goto(pfad);
+    expect(antwort?.status()).toBe(status);
+    await expect(page).toHaveTitle(titel);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await ladeAllesNach(page);
+
+    const defekt = await page.evaluate(() =>
+      [...document.images]
+        .filter((bild) => bild.complete && !bild.naturalWidth)
+        .map(({ src }) => src),
+    );
+    expect(defekt).toEqual([]);
+    expect(extern).toEqual([]);
+    // Bei der Fehlerseite protokolliert der Browser den erwarteten Status 404.
+    expect(fehler.filter((text) => status === 200 || !text.includes("404"))).toEqual([]);
+  });
+
+  test(`${pfad} ist barrierefrei (WCAG 2.2 AA) und läuft nicht über`, async ({ page }) => {
+    await page.goto(pfad);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+      .analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ""}`)).toEqual([]);
+
+    const ueberlauf = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(ueberlauf).toBe(0);
+  });
+}
+
+test("Startseite bleibt im Größenbudget", async ({ page }) => {
+  const groessen = { script: 0, gesamt: 0 };
+  page.on("response", async (antwort) => {
+    const { length } = await antwort.body().catch(() => Buffer.alloc(0));
+    groessen.gesamt += length;
+    if (antwort.request().resourceType() === "script") groessen.script += length;
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(groessen.script).toBeLessThan(15_000);
+  expect(groessen.gesamt).toBeLessThan(700_000);
+});
+
+test("alle internen Links und Sprungziele existieren", async ({ page, request }) => {
+  for (const { pfad } of SEITEN) {
+    await page.goto(pfad);
+    const links = await page
+      .locator("a[href^='/'], a[href^='#']")
+      .evaluateAll((elemente) => elemente.map((a) => (a as HTMLAnchorElement).href));
+
+    for (const link of new Set(links)) {
+      const { pathname, hash } = new URL(link);
+      const antwort = await request.get(pathname);
+      expect(antwort.status(), link).toBe(pathname === "/gibt-es-nicht/" ? 404 : 200);
+      if (hash) expect(await antwort.text(), link).toContain(`id="${hash.slice(1)}"`);
+    }
+  }
+});
+
+test("Suchmaschinen erhalten Canonical, strukturierte Daten, Sitemap und robots.txt", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /^https:\/\/[^/]+\/$/);
+  const jsonLd = await page.locator("script[type='application/ld+json']").textContent();
+  expect(JSON.parse(jsonLd ?? "")).toMatchObject({ "@type": "HairSalon" });
+
+  const vorschaubild = await page.locator("meta[property='og:image']").getAttribute("content");
+  expect((await request.get(new URL(vorschaubild ?? "").pathname)).ok()).toBe(true);
+
+  expect(await (await request.get("/robots.txt")).text()).toContain("sitemap-index.xml");
+  const sitemap = await (await request.get("/sitemap-0.xml")).text();
+  expect(sitemap).toContain("/impressum/");
+  expect(sitemap).not.toContain("404");
+});

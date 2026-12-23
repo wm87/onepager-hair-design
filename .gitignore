@@ -1,3 +1,23 @@
+# Abhängigkeiten
 node_modules/
-.astro/
+
+# Erzeugte Dateien
 dist/
+.astro/
+playwright-report/
+test-results/
+
+# Lokale Konfiguration und Geheimnisse
+.env
+.env.*
+!.env.example
+
+# Lokales Archiv des Stands vor dem Umbau
+backup/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Lokale Werkzeug-Einstellungen
+.claude/

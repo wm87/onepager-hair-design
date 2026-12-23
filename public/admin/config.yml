@@ -1,74 +1,52 @@
+# Ausgangspunkt für Decap CMS. Admin-Frontend und Anmeldung sind noch nicht eingerichtet.
+# Die Felder müssen zu src/data/schema.ts passen; der Build prüft jede Änderung.
 backend:
   name: github
   repo: dein-github-nutzer/hair-design-dd
   branch: main
 
-media_folder: "public/img"
-public_folder: "/img"
+media_folder: "src/assets/images"
+public_folder: ""
 
 locale: de
 
 collections:
   - name: "salon_daten"
-    label: "Salon, Leistungen & Preise"
+    label: "Leistungen & Preise"
     files:
       - name: "leistungen_preise"
         label: "Leistungen & Preisliste"
         file: "src/data/leistungen.json"
         format: "json"
         fields:
-          - label: "Salon"
-            name: "salon"
+          - label: "Bereich Leistungen"
+            name: "bereich"
             widget: "object"
-            required: false
             fields:
-              - { label: "Name", name: "name", widget: "string", required: false }
-              - { label: "Standort", name: "standort", widget: "string", required: false }
-              - { label: "Preishinweis", name: "preisHinweis", widget: "text", required: false }
+              - { label: "Dachzeile", name: "eyebrow", widget: "string" }
+              - { label: "Überschrift", name: "titel", widget: "string" }
+              - { label: "Einleitung", name: "intro", widget: "text" }
+              - { label: "Titel der Liste", name: "listeTitel", widget: "string" }
 
-          - label: "Portfolio-Leistungen"
-            name: "portfolioLeistungen"
+          - label: "Leistungen"
+            name: "leistungen"
             widget: "list"
             fields:
-              - { label: "ID", name: "id", widget: "string", required: false }
+              - { label: "ID", name: "id", widget: "string" }
               - { label: "Titel", name: "titel", widget: "string" }
-              - { label: "Kategorie", name: "kategorie", widget: "string", required: false }
 
           - label: "Preise"
             name: "preise"
             widget: "object"
-            required: false
             fields:
-              - { label: "Dachzeile (Eyebrow)", name: "eyebrow", widget: "string", required: false }
-              - { label: "Überschrift", name: "titel", widget: "string", required: false }
-              - { label: "Preishinweis", name: "hinweis", widget: "text", required: false }
-              - label: "Damen"
-                name: "damen"
-                widget: "object"
-                required: false
-                fields:
-                  - { label: "Tabellen-Überschrift", name: "ueberschrift", widget: "string", required: false }
-                  - label: "Positionen"
-                    name: "positionen"
-                    widget: "list"
-                    fields:
-                      - { label: "Leistung", name: "leistung", widget: "string" }
-                      - { label: "Hinweistext (statt Längenpreisen)", name: "hinweisText", widget: "string", required: false }
-                      - label: "Preise nach Haarlänge"
-                        name: "preise"
-                        widget: "object"
-                        required: false
-                        fields:
-                          - { label: "Kurz (€)", name: "kurz", widget: "number", value_type: "float", required: false }
-                          - { label: "Mittellang (€)", name: "mittellang", widget: "number", value_type: "float", required: false }
-                          - { label: "Lang (€)", name: "lang", widget: "number", value_type: "float", required: false }
-                          - { label: "X-Lang (€)", name: "xlang", widget: "number", value_type: "float", required: false }
+              - { label: "Dachzeile", name: "eyebrow", widget: "string" }
+              - { label: "Überschrift", name: "titel", widget: "string" }
+              - { label: "Preishinweis", name: "hinweis", widget: "text" }
               - label: "Herren"
                 name: "herren"
                 widget: "object"
-                required: false
                 fields:
-                  - { label: "Tabellen-Überschrift", name: "ueberschrift", widget: "string", required: false }
+                  - { label: "Überschrift", name: "ueberschrift", widget: "string" }
                   - label: "Positionen"
                     name: "positionen"
                     widget: "list"

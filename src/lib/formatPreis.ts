@@ -1,16 +1,6 @@
-const eurFormatter = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
-export function formatPreis(wert: number | string | undefined | null): string {
-  if (wert === undefined || wert === null || wert === "") {
-    return "–";
-  }
-  if (typeof wert === "number") {
-    return eurFormatter.format(wert);
-  }
-  return wert;
+/** Formatiert einen Betrag in deutscher Schreibweise, z. B. `35,90 €`. */
+export function formatPreis(betrag: number): string {
+  return euro.format(betrag);
 }
