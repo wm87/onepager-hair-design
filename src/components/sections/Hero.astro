@@ -7,7 +7,7 @@ import Sparkles from "@lucide/astro/icons/sparkles";
 
 import { onlineTermine, salon, termine } from "@/lib/content";
 import { getBild } from "@/lib/images";
-import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { formatRuhetage, formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
 
 const { hero, kontakt, name } = salon;
 const telefonLink = `tel:${kontakt.telefon.international}`;
@@ -85,6 +85,9 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
           </div>
         ))}
       </dl>
+      <p class="karte__ruhetage">
+        {formatRuhetage(kontakt.oeffnungszeiten)} <strong>geschlossen</strong>
+      </p>
       <p class="karte__status wartet" data-oeffnungsstatus>
         <span>Öffnungszeiten</span>
         <span>werden geprüft</span>
@@ -96,7 +99,7 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
 <script>
   import { initSalonstatus } from "@/scripts/salonstatus";
 
-  void initSalonstatus();
+  initSalonstatus();
 </script>
 
 <style>
@@ -255,6 +258,17 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--weiss);
+  }
+
+  .karte__ruhetage {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--text-hell-gedaempft);
+  }
+
+  .karte__ruhetage strong {
+    font-weight: 500;
+    color: var(--text-hell);
   }
 
   .karte__status {

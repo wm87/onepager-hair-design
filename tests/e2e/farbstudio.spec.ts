@@ -13,7 +13,7 @@ test("Strähne färbt um und nimmt die Farbe mit zum Termin", async ({ page }) =
   test.skip(!mitWebgl, "Diese Umgebung hat kein WebGL 2; den Ersatz prüft der nächste Test.");
 
   const strahne = studio.locator("canvas");
-  await expect(strahne).toHaveAttribute("data-bereit");
+  await expect(strahne).toHaveAttribute("data-bereit", { timeout: 15_000 });
   const vorher = await strahne.screenshot();
   await farben.getByRole("radio", { name: "Nachtblau" }).check();
   await expect(studio.getByText("Schwarz, das im Licht blau schimmert.")).toBeVisible();
@@ -38,6 +38,31 @@ test("ohne WebGL erscheint ein Bild der Strähne", async ({ page }) => {
   await expect(studio.getByRole("link", { name: "Mit dieser Farbe zum Termin" })).toHaveCount(
     salon.demo ? 1 : 0,
   );
+});
+
+test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meldet", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Beim Sprung zum Bereich kommen „noch nicht“ und „jetzt sichtbar“ mitunter in einer Meldung.
+    const Original = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Original {
+      constructor(rueckruf: IntersectionObserverCallback, optionen?: IntersectionObserverInit) {
+        super((eintraege, beobachter) => {
+          const [erster] = eintraege;
+          if (!erster) return;
+          const vorher = { target: erster.target, isIntersecting: false };
+          rueckruf([vorher as IntersectionObserverEntry, ...eintraege], beobachter);
+        }, optionen);
+      }
+    };
+  });
+  await page.goto("./#farbe");
+  const mitWebgl = await page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl2")),
+  );
+  test.skip(!mitWebgl, "Diese Umgebung hat kein WebGL 2.");
+  await expect(page.locator("#farbe canvas")).toHaveAttribute("data-bereit", { timeout: 15_000 });
 });
 
 test("die Strähne kommt zur Ruhe und verbraucht dann keine Rechenzeit", async ({ page }) => {
@@ -84,7 +109,7 @@ test("kein Text liegt auf der Strähne", async ({ page }) => {
     Boolean(document.createElement("canvas").getContext("webgl2")),
   );
   test.skip(!mitWebgl, "Diese Umgebung hat kein WebGL 2.");
-  await expect(page.locator("#farbe canvas")).toHaveAttribute("data-bereit");
+  await expect(page.locator("#farbe canvas")).toHaveAttribute("data-bereit", { timeout: 15_000 });
   // Die Kopfzeile läge bei Bereichen, die höher als das Fenster sind, mit im Bild.
   await page.locator("header.kopf").evaluate((kopf) => (kopf.style.visibility = "hidden"));
 

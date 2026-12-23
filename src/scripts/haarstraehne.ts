@@ -364,8 +364,9 @@ export async function starteHaarstraehne(
   const groessen = new ResizeObserver(passeAn);
   for (const element of [canvas, oben, unten]) groessen.observe(element);
   new IntersectionObserver(
-    ([eintrag]) => {
-      sichtbar = eintrag?.isIntersecting ?? false;
+    (eintraege) => {
+      // Bei gebündelten Meldungen gilt die letzte.
+      sichtbar = eintraege.at(-1)?.isIntersecting ?? false;
       wecke();
     },
     { rootMargin: "0px 0px -15% 0px" },

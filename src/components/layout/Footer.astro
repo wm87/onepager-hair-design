@@ -1,7 +1,7 @@
 ---
 import { RECHTLICHES } from "@/config/navigation";
 import { onlineTermine, salon } from "@/lib/content";
-import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { formatRuhetage, formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
 import { withBase } from "@/lib/url";
 
 const { adresse, telefon, oeffnungszeiten } = salon.kontakt;
@@ -25,6 +25,7 @@ const jahr = new Date().getFullYear();
             <br />
           </Fragment>
         ))}
+        {formatRuhetage(oeffnungszeiten)} geschlossen
       </p>
       <p>
         <a href={`tel:${telefon.international}`}>{telefon.anzeige}</a>

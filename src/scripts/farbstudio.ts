@@ -45,8 +45,9 @@ export function initFarbstudio(): void {
 
   // Das Übersetzen der Shader kostet Zeit und beginnt deshalb erst beim Scrollen zur Strähne.
   const beobachter = new IntersectionObserver(
-    ([eintrag]) => {
-      if (!eintrag?.isIntersecting) return;
+    (eintraege) => {
+      // Mehrere Meldungen können gebündelt kommen; die erste ist dann oft schon überholt.
+      if (!eintraege.some(({ isIntersecting }) => isIntersecting)) return;
       beobachter.disconnect();
       void starte();
     },

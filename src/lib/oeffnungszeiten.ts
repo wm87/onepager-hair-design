@@ -26,3 +26,10 @@ const kurzeUhrzeit = (uhrzeit: string) => uhrzeit.replace(/^0/, "").replace(/:00
 export function formatZeitraum({ von, bis }: Pick<Oeffnungszeit, "von" | "bis">): string {
   return `${kurzeUhrzeit(von)}–${kurzeUhrzeit(bis)} Uhr`;
 }
+
+/** Alle Tage ohne Öffnungszeit samt Feiertagen, z. B. `So & Feiertage`. */
+export function formatRuhetage(oeffnungszeiten: readonly Pick<Oeffnungszeit, "tage">[]): string {
+  const offen = new Set(oeffnungszeiten.flatMap(({ tage }) => tage));
+  const ruhetage = formatTage(WOCHENTAGE.filter((tag) => !offen.has(tag)));
+  return ruhetage ? `${ruhetage} & Feiertage` : "Feiertage";
+}

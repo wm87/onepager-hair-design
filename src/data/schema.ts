@@ -227,6 +227,12 @@ const minuten = z
   .positive()
   .multipleOf(15, { error: "Zeiten in Schritten von 15 Minuten angeben." });
 
+/** Prüft MM-TT gegen das Schaltjahr 2028, damit auch der 29. Februar möglich ist. */
+const istKalendertag = (tag: string) => {
+  const datum = new Date(`2028-${tag}T00:00:00Z`);
+  return !Number.isNaN(datum.getTime()) && datum.toISOString().slice(5, 10) === tag;
+};
+
 export const termineSchema = z.strictObject({
   titel: text,
   intro: text,
@@ -240,8 +246,12 @@ export const termineSchema = z.strictObject({
   maxTageImVoraus: z.number().int().min(1).max(365),
   /** Zusätzliche Schließtage, jedes Jahr am selben Datum. Feiertage sind bereits berücksichtigt. */
   geschlossen: z.array(
-    z.string().regex(/^(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, {
-      error: "Schließtage im Format MM-TT angeben, z. B. 12-24",
+    z.strictObject({
+      tag: z
+        .string()
+        .regex(/^\d{2}-\d{2}$/, { error: "Schließtage im Format MM-TT angeben, z. B. 12-24" })
+        .refine(istKalendertag, { error: "Diesen Kalendertag gibt es nicht." }),
+      name: text,
     }),
   ),
   gruppen: z

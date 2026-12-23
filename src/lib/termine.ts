@@ -41,8 +41,8 @@ export interface Terminregeln {
   rasterMinuten: number;
   vorlaufMinuten: number;
   maxTageImVoraus: number;
-  /** Jährlich wiederkehrende Schließtage im Format MM-TT. */
-  geschlossen: string[];
+  /** Jährlich wiederkehrende Schließtage, `tag` im Format MM-TT. */
+  geschlossen: { tag: string; name: string }[];
   oeffnungszeiten: { tage: Wochentag[]; von: string; bis: string }[];
 }
 
@@ -51,30 +51,45 @@ export interface FreieZeit {
   mitglied: string;
 }
 
+type Oeffnungsregeln = Pick<Terminregeln, "geschlossen" | "oeffnungszeiten">;
+
+const regulaereZeit = (tag: Tag, { oeffnungszeiten }: Oeffnungsregeln) =>
+  oeffnungszeiten.find(({ tage }) => tage.includes(wochentagVon(tag)));
+
+/**
+ * Name des Feier- oder Schließtags, wenn der Salon deshalb ausnahmsweise geschlossen ist.
+ * An einem ohnehin freien Wochentag ist das Ergebnis `undefined`.
+ */
+export function schliesstagAm(tag: Tag, regeln: Oeffnungsregeln): string | undefined {
+  if (!regulaereZeit(tag, regeln)) return undefined;
+  return (
+    feiertagInSachsen(tag) ?? regeln.geschlossen.find((eintrag) => tag.endsWith(eintrag.tag))?.name
+  );
+}
+
 /** Öffnungszeit an einem Kalendertag; `null` bei Ruhetag, Feiertag oder Schließtag. */
-export function oeffnungAm(
-  tag: Tag,
-  regeln: Pick<Terminregeln, "geschlossen" | "oeffnungszeiten">,
-): Zeitraum | null {
-  if (feiertagInSachsen(tag) || regeln.geschlossen.includes(tag.slice(5))) return null;
-  const zeit = regeln.oeffnungszeiten.find(({ tage }) => tage.includes(wochentagVon(tag)));
-  return zeit ? { beginn: zuMinuten(zeit.von), ende: zuMinuten(zeit.bis) } : null;
+export function oeffnungAm(tag: Tag, regeln: Oeffnungsregeln): Zeitraum | null {
+  const zeit = regulaereZeit(tag, regeln);
+  if (!zeit || schliesstagAm(tag, regeln)) return null;
+  return { beginn: zuMinuten(zeit.von), ende: zuMinuten(zeit.bis) };
 }
 
 const ueberschneidet = (a: Zeitraum, b: Zeitraum) => a.beginn < b.ende && b.beginn < a.ende;
 
-/**
- * Freie Anfangszeiten eines Tages. Sind mehrere Personen möglich, bekommt jede Uhrzeit
- * diejenige mit der geringsten Auslastung – so verteilen sich Termine von selbst.
- */
-export function freieZeiten(anfrage: {
+export interface Terminanfrage {
   tag: Tag;
   dauer: number;
   mitglieder: readonly TerminMitglied[];
   belegungen: readonly Belegung[];
   regeln: Terminregeln;
   jetzt: Zeitpunkt;
-}): FreieZeit[] {
+}
+
+/**
+ * Freie Anfangszeiten eines Tages. Sind mehrere Personen möglich, bekommt jede Uhrzeit
+ * diejenige mit der geringsten Auslastung – so verteilen sich Termine von selbst.
+ */
+export function freieZeiten(anfrage: Terminanfrage): FreieZeit[] {
   const { tag, dauer, mitglieder, belegungen, regeln, jetzt } = anfrage;
   const oeffnung = oeffnungAm(tag, regeln);
   if (!oeffnung || tag < jetzt.tag || tag > plusTage(jetzt.tag, regeln.maxTageImVoraus)) return [];
@@ -107,6 +122,20 @@ export function freieZeiten(anfrage: {
     if (person) frei.push({ beginn, mitglied: person.id });
   }
   return frei;
+}
+
+export type Fuellstand = "nichts" | "wenig" | "mittel" | "viel";
+
+/**
+ * Wie viel an einem Tag noch frei ist, gemessen am leeren Kalender für dieselbe Leistung.
+ * Eine lange Behandlung passt seltener in den Tag und gälte sonst immer als „fast voll“.
+ */
+export function fuellstand(anfrage: Terminanfrage, frei = freieZeiten(anfrage).length): Fuellstand {
+  if (frei === 0) return "nichts";
+  const { tag, regeln } = anfrage;
+  const jetzt = { tag, minuten: -regeln.vorlaufMinuten };
+  const anteil = frei / freieZeiten({ ...anfrage, belegungen: [], jetzt }).length;
+  return anteil < 0.34 ? "wenig" : anteil < 0.67 ? "mittel" : "viel";
 }
 
 /** Zufallszahlen aus einem Text: gleicher Text, gleiche Folge (FNV-1a und Mulberry32). */
@@ -155,22 +184,27 @@ export interface Oeffnungsstatus {
   offen: boolean;
   /** Bei geöffnetem Salon das Ende, sonst der Beginn der nächsten Öffnung. */
   wechsel: Zeitpunkt;
+  /** Fällt bis zur nächsten Öffnung ein Feier- oder Schließtag an? */
+  feiertags: boolean;
 }
 
 /** Ist der Salon gerade geöffnet, und wann ändert sich das? */
-export function oeffnungsstatus(
-  jetzt: Zeitpunkt,
-  regeln: Pick<Terminregeln, "geschlossen" | "oeffnungszeiten">,
-): Oeffnungsstatus | null {
+export function oeffnungsstatus(jetzt: Zeitpunkt, regeln: Oeffnungsregeln): Oeffnungsstatus | null {
+  let feiertags = false;
   for (let abstand = 0; abstand < 31; abstand++) {
     const tag = plusTage(jetzt.tag, abstand);
     const oeffnung = oeffnungAm(tag, regeln);
-    if (!oeffnung) continue;
+    if (!oeffnung) {
+      feiertags ||= schliesstagAm(tag, regeln) !== undefined;
+      continue;
+    }
     if (abstand > 0 || jetzt.minuten < oeffnung.beginn) {
-      return { offen: false, wechsel: { tag, minuten: oeffnung.beginn } };
+      return { offen: false, wechsel: { tag, minuten: oeffnung.beginn }, feiertags };
     }
     if (jetzt.minuten < oeffnung.ende) {
-      return { offen: true, wechsel: { tag, minuten: oeffnung.ende } };
+      // Geöffnet, aber morgen ist zu: Das sollte man vor dem Losgehen wissen.
+      feiertags = schliesstagAm(plusTage(tag, 1), regeln) !== undefined;
+      return { offen: true, wechsel: { tag, minuten: oeffnung.ende }, feiertags };
     }
   }
   return null;
