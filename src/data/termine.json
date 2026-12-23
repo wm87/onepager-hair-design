@@ -5,7 +5,10 @@
   "rasterMinuten": 30,
   "vorlaufMinuten": 120,
   "maxTageImVoraus": 60,
-  "geschlossen": ["12-24", "12-31"],
+  "geschlossen": [
+    { "tag": "12-24", "name": "Heiligabend" },
+    { "tag": "12-31", "name": "Silvester" }
+  ],
   "gruppen": [
     {
       "titel": "Damen",

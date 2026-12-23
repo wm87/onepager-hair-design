@@ -15,17 +15,29 @@ export interface GespeicherterTermin {
 
 const SCHLUESSEL = "hair-design-dd:termine";
 
-/** Kommende Termine in zeitlicher Reihenfolge. Vergangene fallen automatisch heraus. */
-export function ladeTermine(jetzt: Zeitpunkt): GespeicherterTermin[] {
+/** Ereignis am Dokument, sobald ein Termin gebucht oder abgesagt wurde. */
+export const TERMINE_GEAENDERT = "termine-geaendert";
+
+/**
+ * Kommende Termine in zeitlicher Reihenfolge. Vergangene fallen automatisch heraus.
+ * `null` heißt: Der Speicher ist gesperrt, die Buchung funktioniert dann ohne Gedächtnis.
+ */
+export function ladeTermine(jetzt: Zeitpunkt): GespeicherterTermin[] | null {
+  let inhalt: string | null;
   try {
-    const termine = JSON.parse(localStorage.getItem(SCHLUESSEL) ?? "[]") as GespeicherterTermin[];
+    inhalt = localStorage.getItem(SCHLUESSEL);
+  } catch {
+    return null;
+  }
+  try {
+    const termine = JSON.parse(inhalt ?? "[]") as GespeicherterTermin[];
     return termine
       .filter(({ tag, beginn, dauer }) =>
         tag === jetzt.tag ? beginn + dauer > jetzt.minuten : tag > jetzt.tag,
       )
       .sort((a, b) => a.tag.localeCompare(b.tag) || a.beginn - b.beginn);
   } catch {
-    // Speicher gesperrt oder Inhalt unlesbar: Die Buchung funktioniert auch ohne Gedächtnis.
+    // Unlesbarer Inhalt, zum Beispiel von einer älteren Fassung der Seite.
     return [];
   }
 }
@@ -35,8 +47,9 @@ export function speichereTermine(termine: readonly GespeicherterTermin[]): void 
     if (termine.length > 0) localStorage.setItem(SCHLUESSEL, JSON.stringify(termine));
     else localStorage.removeItem(SCHLUESSEL);
   } catch {
-    // Siehe oben.
+    // Speicher gesperrt oder voll: Der Termin gilt trotzdem, er wird nur nicht wiedergefunden.
   }
+  document.dispatchEvent(new Event(TERMINE_GEAENDERT));
 }
 
 export const alsBelegung = ({ mitglied, tag, beginn, dauer }: GespeicherterTermin): Belegung => ({

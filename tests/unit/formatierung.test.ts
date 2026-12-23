@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatPreis } from "@/lib/formatPreis";
 import { createMailtoUrl } from "@/lib/mailto";
-import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { formatRuhetage, formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
 import { withBase } from "@/lib/url";
 
 describe("formatPreis", () => {
@@ -35,6 +35,18 @@ describe("formatTage", () => {
     expect(formatTage(["Sa"])).toBe("Sa");
     expect(formatTage(["Mo", "Di"])).toBe("Mo, Di");
     expect(formatTage(["Fr", "Mo", "Di", "Mi"])).toBe("Mo–Mi, Fr");
+  });
+});
+
+describe("formatRuhetage", () => {
+  it("nennt alle Tage ohne Öffnungszeit und die Feiertage", () => {
+    expect(formatRuhetage([{ tage: ["Mo", "Di", "Mi", "Do", "Fr"] }, { tage: ["Sa"] }])).toBe(
+      "So & Feiertage",
+    );
+    expect(formatRuhetage([{ tage: ["Di", "Mi", "Do", "Fr", "Sa"] }])).toBe("Mo, So & Feiertage");
+    expect(formatRuhetage([{ tage: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] }])).toBe(
+      "Feiertage",
+    );
   });
 });
 

@@ -57,8 +57,10 @@ test("Termin buchen, wiederfinden und absagen", async ({ page }) => {
   await expect(
     page.getByRole("radio", { name: /^Freitag, 25\. Dezember, geschlossen/ }),
   ).toBeDisabled();
-  await expect(page.getByRole("radio", { name: /^Montag, 28\. Dezember, \d+ frei/ })).toBeChecked();
-  await expect(buchung(page).getByRole("status")).toHaveText(
+  await expect(
+    page.getByRole("radio", { name: /^Montag, 28\. Dezember, \d+ Zeiten frei/ }),
+  ).toBeChecked();
+  await expect(buchung(page).locator("[data-zeitstatus]")).toHaveText(
     /^Montag, 28\.\sDezember: \d+ freie Zeiten$/,
   );
   await expect(auswahl(page)).toContainText("45,90 €");
@@ -104,6 +106,11 @@ test("Termin buchen, wiederfinden und absagen", async ({ page }) => {
   // … bis der Termin abgesagt ist.
   await page.reload();
   await page.getByRole("button", { name: "Termin absagen" }).click();
+  const rueckfrage = page.getByRole("dialog", { name: "Termin absagen?" });
+  await expect(rueckfrage).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include("[data-rueckfrage]").analyze();
+  expect(violations).toEqual([]);
+  await rueckfrage.getByRole("button", { name: "Ja, absagen" }).click();
   await expect(page.getByRole("heading", { name: "Was dürfen wir für Sie tun?" })).toBeFocused();
   await bisZurZeit(page);
   await expect(page.locator(`input[name="zeit"][value="${wert}"]`)).toHaveCount(1);
@@ -126,9 +133,9 @@ test("führt per Tastatur durch alle Schritte und nennt, was fehlt", async ({ pa
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Wann passt es Ihnen?" })).toBeFocused();
 
-  await expect(buchung(page).getByRole("status")).toContainText("freie Zeiten");
+  await expect(buchung(page).locator("[data-zeitstatus]")).toContainText("freie Zeiten");
   await weiter(page);
-  await expect(meldung).toHaveText("Bitte wählen Sie eine Uhrzeit.");
+  await expect(meldung).toHaveText("Bitte wählen Sie einen Tag und eine Uhrzeit.");
   await buchung(page).locator("[data-zeiten]").getByRole("radio").first().check();
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Termin buchen" }).click();
@@ -153,7 +160,7 @@ test("„Zurück“ und „Termin buchen“ stehen auf jedem Handy in einer Zeil
     const [zurueck, buchen, formular] = await Promise.all([
       page.getByRole("button", { name: "Zurück" }).boundingBox(),
       page.getByRole("button", { name: "Termin buchen" }).boundingBox(),
-      buchung(page).locator("form").boundingBox(),
+      buchung(page).locator("[data-formular]").boundingBox(),
     ]);
     if (!zurueck || !buchen || !formular) throw new Error("Schaltflächen fehlen.");
     expect(buchen.y, `${breite}px`).toBe(zurueck.y);
@@ -207,7 +214,7 @@ test("schlägt im Startbereich den nächsten freien Termin vor und zeigt die Öf
 }) => {
   const karte = page.getByRole("complementary", { name: "Termin und Öffnungszeiten" });
   await expect(karte).toContainText(/Nächster freier Termin\s*Mo\.?, 28\.\sDez\.?, \d+(:30)?\sUhr/);
-  await expect(karte).toContainText(/Zurzeit geschlossen\s*Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr/);
+  await expect(karte).toContainText(/Feiertags geschlossen\s*Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr/);
 
   // Jede der beiden Zeilen passt auf allen Größen in eine Zeile, nichts bricht mitten im Satz um.
   for (const width of [320, 375, 640, 768, 902, 989, 1280]) {

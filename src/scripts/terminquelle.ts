@@ -3,6 +3,8 @@ import { demoBelegungen, type Belegung } from "@/lib/termine";
 import type { Termindaten } from "@/scripts/termindaten";
 
 export interface Buchung {
+  /** Bleibt bei einem erneuten Versuch gleich, damit der Dienst Wiederholungen erkennt. */
+  id: string;
   leistung: string;
   laenge: string | null;
   farbe: string | null;
@@ -18,6 +20,9 @@ export interface Buchung {
 
 /** Der gewünschte Termin wurde in der Zwischenzeit vergeben. */
 export class TerminVergeben extends Error {}
+
+/** Der Dienst hat geantwortet und nicht gebucht. Jeder andere Fehler lässt das Ergebnis offen. */
+export class BuchungAbgelehnt extends Error {}
 
 /** Woher Belegungen kommen und wohin Buchungen gehen. */
 export interface Terminquelle {
@@ -43,6 +48,15 @@ interface BelegungAntwort {
   belegt: { mitglied: string; tag: Tag; beginn: string; ende: string }[];
 }
 
+const FRIST_MS = 15_000;
+const UHRZEIT = /^(?:[01]\d|2[0-4]):[0-5]\d$/;
+
+/** Eine unlesbare Uhrzeit darf nicht als „frei“ durchgehen, sonst gäbe es Doppelbuchungen. */
+function pruefeUhrzeit(uhrzeit: string): number {
+  if (!UHRZEIT.test(uhrzeit)) throw new Error(`Ungültige Uhrzeit vom Buchungsdienst: ${uhrzeit}`);
+  return zuMinuten(uhrzeit);
+}
+
 /** Buchungsdienst mit zwei Aufrufen; die Schnittstelle ist in docs/buchungsdienst.md beschrieben. */
 function httpquelle(endpoint: string): Terminquelle {
   const basis = endpoint.replace(/\/$/, "");
@@ -50,14 +64,18 @@ function httpquelle(endpoint: string): Terminquelle {
   return {
     ladeBelegungen: async (von, bis) => {
       const suche = new URLSearchParams({ von, bis });
-      const antwort = await fetch(`${basis}/belegungen?${suche.toString()}`, { headers: json });
+      const antwort = await fetch(`${basis}/belegungen?${suche.toString()}`, {
+        headers: json,
+        cache: "no-store",
+        signal: AbortSignal.timeout(FRIST_MS),
+      });
       if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
       const { belegt } = (await antwort.json()) as BelegungAntwort;
       return belegt.map(({ mitglied, tag, beginn, ende }) => ({
         mitglied,
         tag,
-        beginn: zuMinuten(beginn),
-        ende: zuMinuten(ende),
+        beginn: pruefeUhrzeit(beginn),
+        ende: pruefeUhrzeit(ende),
       }));
     },
     buche: async (buchung) => {
@@ -65,9 +83,10 @@ function httpquelle(endpoint: string): Terminquelle {
         method: "POST",
         headers: { ...json, "Content-Type": "application/json" },
         body: JSON.stringify({ ...buchung, beginn: zuUhrzeit(buchung.beginn) }),
+        signal: AbortSignal.timeout(FRIST_MS),
       });
       if (antwort.status === 409) throw new TerminVergeben();
-      if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+      if (!antwort.ok) throw new BuchungAbgelehnt(`HTTP ${antwort.status}`);
     },
   };
 }

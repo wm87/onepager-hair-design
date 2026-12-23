@@ -28,7 +28,7 @@
 
 - **Zum Anfassen.** Eine Haarsträhne aus bis zu 1.100 einzelnen Haaren lässt sich mit Maus oder Finger kämmen und umfärben. Die Wunschfarbe geht direkt mit in die Buchung.
 - **In einer Minute gebucht.** Leistung, Person, Zeit, fertig: mit echten Dauern, Feiertagen, Pausen und Kalenderdatei fürs Handy.
-- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 12 KB JavaScript (komprimiert) für die ganze Seite, ohne Framework.
+- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 14 KB JavaScript (komprimiert) für die ganze Seite, ohne Framework.
 - **Privat.** Schriften und Icons werden mit der Website ausgeliefert. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
 - **Für alle bedienbar.** Tastatur, Maus, Touch und Screenreader, vom Handy bis zum großen Bildschirm. Inhalte und Preise funktionieren auch ohne JavaScript.
 - **Einfach zu pflegen.** Alle Texte, Preise und Terminregeln stehen in drei Dateien. Ein Tippfehler stoppt den Build und nennt Datei, Feld und Grund.
@@ -94,9 +94,11 @@ Jeder Bereich hat einen eigenen Direktlink in die Demo.
 
 Die Buchung führt durch vier Schritte und zeigt nur Zeiten, die wirklich passen.
 
-- **Echte Regeln.** Öffnungszeiten, gesetzliche Feiertage in Sachsen, eigene Schließtage, Arbeitstage und Pausen je Person, Vorlauf und Buchungszeitraum.
+- **Echte Regeln.** Öffnungszeiten, gesetzliche Feiertage in Sachsen mit Namen im Kalender, eigene Schließtage, Arbeitstage und Pausen je Person, Vorlauf und Buchungszeitraum.
 - **Echte Dauer.** Ein Schnitt bei langem Haar dauert länger als bei kurzem. Preis und Dauer stehen schon vor der Buchung fest.
 - **Faire Verteilung.** Bei „Egal“ geht jede Uhrzeit an die Person, die am wenigsten zu tun hat.
+- **Bis zuletzt geprüft.** Direkt vor dem Buchen wird noch einmal nachgesehen, ob die Zeit frei ist. So entsteht weder ein Termin in der Vergangenheit noch eine Doppelbuchung aus zwei Tabs.
+- **Nichts geht verloren.** Die Zurück-Geste führt einen Schritt zurück, Störungen lassen Eingaben stehen, und abgesagt wird erst nach einer Rückfrage.
 - **Fürs Handy.** Die Bestätigung liefert eine Kalenderdatei mit Erinnerung, passend zu Sommer- und Winterzeit.
 
 > [!NOTE]
@@ -273,10 +275,10 @@ flowchart LR
 Jede Änderung durchläuft dieselben Prüfungen. `main` ist geschützt: Ohne zwei grüne Prüfläufe lässt sich nichts zusammenführen.
 
 - **Statisch:** TypeScript in Astros strengster Stufe, typbasierte ESLint-Regeln samt Barrierefreiheit und Prettier
-- **Unit-Tests:** Inhalte, Schema, Formate, Feiertage, freie Zeiten, Kalenderdatei, strukturierte Daten
+- **Unit-Tests:** Inhalte, Schema, Formate, Kalenderdatei, strukturierte Daten; Feiertage gegen eine fremde Quelle, freie Zeiten gegen eine zweite, unabhängige Berechnung
 - **Browser-Tests:** Desktop, Tablet und Handy gegen den Produktions-Build; Fehler in der Konsole, fremde Verbindungen und tote Links lassen sie scheitern
-- **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), dazu Menü, Großansicht und jeder Schritt der Buchung
-- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript unkomprimiert unter 30 KB
+- **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), dazu Menü, Großansicht, Absage-Rückfrage und jeder Schritt der Buchung
+- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript unkomprimiert unter 36 KB
 - **Lieferkette:** GitHub Actions auf Commits festgelegt, Dependabot und `npm audit`
 
 ### Messwerte

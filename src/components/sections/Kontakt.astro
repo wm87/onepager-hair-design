@@ -5,7 +5,7 @@ import MapPinned from "@lucide/astro/icons/map-pinned";
 import ConsentEmbed from "@/components/ui/ConsentEmbed.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { salon } from "@/lib/content";
-import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { formatRuhetage, formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
 import { withBase } from "@/lib/url";
 
 const { titel, intro, adresse, telefon, email, oeffnungszeiten, formular, karte } = salon.kontakt;
@@ -53,6 +53,10 @@ routeUrl.searchParams.set(
               <dd>{formatZeitraum(zeit)}</dd>
             </div>
           ))}
+          <div>
+            <dt>{formatRuhetage(oeffnungszeiten)}</dt>
+            <dd>geschlossen</dd>
+          </div>
         </dl>
         <p class="angabe__status wartet" data-oeffnungsstatus>
           <span>Öffnungszeiten</span>

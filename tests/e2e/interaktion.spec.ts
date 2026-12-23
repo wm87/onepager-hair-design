@@ -195,6 +195,20 @@ test.describe("Kontaktformular", () => {
     await expect(formular.getByText(/gültige E-Mail-Adresse/)).toBeVisible();
   });
 
+  test("ein Klick auf Senden geht nie ins Leere, auch wenn Meldungen erscheinen", async ({
+    page,
+  }) => {
+    const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+    const name = formular.getByLabel("Name");
+    await name.fill("   ");
+    await formular.getByLabel("Nachricht").fill("Hallo");
+    await formular.getByLabel("E-Mail").fill("ada@");
+    // Der Fokus steht im fehlerhaften Feld; seine Meldung darf den Klick nicht verschieben.
+    await formular.getByRole("button", { name: "Nachricht senden" }).click();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAccessibleDescription("Bitte geben Sie Ihren Namen ein.");
+  });
+
   test("bereitet ohne Endpunkt eine E-Mail vor und behauptet keinen Versand", async ({ page }) => {
     const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
     // Ein mailto-Ziel meldet Chrome auf HTTPS-Seiten als unsicheres Formular.

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0 – 23. Dezember 2026
+
+Die Online-Terminvergabe wurde von Anfang bis Ende geprüft. Freie Zeiten und Feiertage stimmten mit unabhängigen Gegenproben überein, der Ablauf drumherum hatte Lücken.
+
+### Neu
+
+- Feiertage und Schließtage stehen mit Namen im Kalender. Startkarte, Kontakt und Fußzeile nennen „So & Feiertage geschlossen“, und der Öffnungshinweis warnt am Tag davor.
+- Gebuchte Termine bleiben beim Buchen eines weiteren erreichbar. Überschneiden sich zwei, gibt es einen Hinweis.
+- Die Zurück-Geste des Browsers führt in der Buchung einen Schritt zurück.
+- Die Auswahl ist auch im Kontrastmodus des Betriebssystems erkennbar.
+
+### Behoben
+
+- Bei lange offener Seite ließ sich eine bereits vergangene Uhrzeit buchen.
+- Zwei offene Tabs konnten dieselbe Zeit buchen, und der erste Termin ging dabei verloren.
+- Die Zurück-Geste verließ die Seite und verwarf alle Eingaben.
+- „Termin absagen“ löschte ohne Rückfrage.
+- Ein Klick auf „Termin buchen“ oder „Nachricht senden“ ging ins Leere, wenn im selben Moment eine Fehlermeldung erschien.
+- Ein Name aus Leerzeichen und Adressen wie `a@b` wurden angenommen.
+- Lange Behandlungen galten an jedem Tag als „fast voll“.
+- Die Startkarte zeigte nach dem Buchen weiter die eben vergebene Zeit.
+- Über den Direktlink `#farbe` blieb die Haarsträhne manchmal unsichtbar.
+- Unlesbare Antworten eines Buchungsdienstes hätten als „frei“ gegolten. Ausfälle lassen sich jetzt mit einem Klick erneut versuchen.
+
 ## 1.1.0 – 23. Dezember 2026
 
 ### Neu

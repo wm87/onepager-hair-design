@@ -25,7 +25,7 @@ GET {endpoint}/belegungen?von=2026-12-23&bis=2027-02-21
 
 `mitglied` ist die `id` aus `termine.json`. Alle Zeiten gelten in der Ortszeit des Salons (`Europe/Berlin`). Die Antwort enthält bewusst keine Angaben zu Kundinnen und Kunden.
 
-Abgerufen wird erst, wenn jemand die Zeitauswahl öffnet, nicht schon beim Seitenaufruf.
+Abgerufen wird erst, wenn jemand die Zeitauswahl öffnet, nicht schon beim Seitenaufruf. Uhrzeiten haben immer die Form `HH:MM`. Fehlt etwas, ist eine Uhrzeit unlesbar oder dauert die Antwort länger als 15 Sekunden, zeigt die Website keine Zeiten, sondern eine Meldung mit Telefonnummer und „Erneut versuchen“.
 
 ## Termin buchen
 
@@ -36,6 +36,7 @@ Content-Type: application/json
 
 ```json
 {
+  "id": "7b0f6a52-3f0e-4a55-9d0c-2f6f0c1f9a11",
   "leistung": "farbe",
   "laenge": null,
   "farbe": "Kupfer",
@@ -50,15 +51,17 @@ Content-Type: application/json
 }
 ```
 
-| Antwort | Verhalten der Website                                                |
-| ------- | -------------------------------------------------------------------- |
-| `2xx`   | Bestätigung mit Kalenderdatei                                        |
-| `409`   | „Dieser Termin wurde gerade vergeben“, Belegungen werden neu geladen |
-| sonst   | Fehlermeldung mit Telefonnummer; alle Eingaben bleiben erhalten      |
+| Antwort | Verhalten der Website                                                    |
+| ------- | ------------------------------------------------------------------------ |
+| `2xx`   | Bestätigung mit Kalenderdatei                                            |
+| `409`   | „Dieser Termin wurde gerade vergeben“, Belegungen werden neu geladen     |
+| sonst   | Fehlermeldung mit Telefonnummer; alle Eingaben bleiben erhalten          |
+| keine   | Hinweis, dass der Stand offen ist; ein neuer Versuch trägt dieselbe `id` |
 
 ## Pflichten des Dienstes
 
 - **Jede Buchung selbst prüfen.** Die Berechnung im Browser ist Komfort, keine Sicherheit: Leistung, Dauer, Person und Verfügbarkeit müssen serverseitig stimmen, und gleichzeitige Buchungen dürfen sich nicht überschneiden.
+- **Wiederholungen erkennen.** Bleibt eine Antwort aus, kann dieselbe Buchung noch einmal kommen. Sie trägt dann dieselbe `id`. Ist diese schon gebucht, mit `200` antworten, nicht mit `409`, und nichts neu anlegen.
 - **CORS** für die Adresse der Website erlauben, für `GET` und `POST` mit `Content-Type: application/json`.
 - **Missbrauch begrenzen**, zum Beispiel mit einer Obergrenze je IP-Adresse und einer Bestätigung per E-Mail.
 - **Absagen** laufen über den Dienst oder per Telefon. Die Schaltfläche „Termin absagen“ gibt es nur in der Demo.

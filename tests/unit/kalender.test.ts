@@ -70,6 +70,27 @@ describe("Feiertage in Sachsen", () => {
     expect(feiertagInSachsen(tag)).toBe(name);
   });
 
+  // Unabhängige Quelle: feiertage-api.de, Land Sachsen, abgerufen am 23. Dezember 2026.
+  it.each(
+    Object.entries({
+      "2024": "01-01 03-29 04-01 05-01 05-09 05-20 10-03 10-31 11-20 12-25 12-26",
+      "2025": "01-01 04-18 04-21 05-01 05-29 06-09 10-03 10-31 11-19 12-25 12-26",
+      "2026": "01-01 04-03 04-06 05-01 05-14 05-25 10-03 10-31 11-18 12-25 12-26",
+      "2027": "01-01 03-26 03-29 05-01 05-06 05-17 10-03 10-31 11-17 12-25 12-26",
+      "2028": "01-01 04-14 04-17 05-01 05-25 06-05 10-03 10-31 11-22 12-25 12-26",
+      "2029": "01-01 03-30 04-02 05-01 05-10 05-21 10-03 10-31 11-21 12-25 12-26",
+      "2030": "01-01 04-19 04-22 05-01 05-30 06-10 10-03 10-31 11-20 12-25 12-26",
+      "2031": "01-01 04-11 04-14 05-01 05-22 06-02 10-03 10-31 11-19 12-25 12-26",
+      "2032": "01-01 03-26 03-29 05-01 05-06 05-17 10-03 10-31 11-17 12-25 12-26",
+    }),
+  )("stimmt %s mit der Vergleichsquelle überein", (jahr, erwartet) => {
+    const gefunden: string[] = [];
+    for (let tag = `${jahr}-01-01`; tag.startsWith(jahr); tag = plusTage(tag, 1)) {
+      if (feiertagInSachsen(tag)) gefunden.push(tag.slice(5));
+    }
+    expect(gefunden.join(" ")).toBe(erwartet);
+  });
+
   it("hält normale Tage und Feiertage anderer Länder frei", () => {
     for (const tag of ["2026-12-28", "2027-01-06", "2026-11-01", "2026-11-25", "2027-06-03"]) {
       expect(feiertagInSachsen(tag), tag).toBeUndefined();

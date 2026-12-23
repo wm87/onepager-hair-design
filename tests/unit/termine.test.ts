@@ -12,8 +12,10 @@ import { erstelleTerminangebot } from "@/lib/terminangebot";
 import {
   demoBelegungen,
   freieZeiten,
+  fuellstand,
   oeffnungAm,
   oeffnungsstatus,
+  schliesstagAm,
   type Belegung,
   type TerminMitglied,
   type Terminregeln,
@@ -23,7 +25,7 @@ const regeln: Terminregeln = {
   rasterMinuten: 30,
   vorlaufMinuten: 120,
   maxTageImVoraus: 60,
-  geschlossen: ["12-24"],
+  geschlossen: [{ tag: "12-24", name: "Heiligabend" }],
   oeffnungszeiten: [
     { tage: ["Mo", "Di", "Mi", "Do", "Fr"], von: "09:00", bis: "12:00" },
     { tage: ["Sa"], von: "09:00", bis: "10:00" },
@@ -152,6 +154,7 @@ describe("Öffnungsstatus", () => {
     expect(oeffnungsstatus({ tag: MONTAG, minuten: 600 }, regeln)).toEqual({
       offen: true,
       wechsel: { tag: MONTAG, minuten: 720 },
+      feiertags: false,
     });
   });
 
@@ -160,7 +163,79 @@ describe("Öffnungsstatus", () => {
     expect(oeffnungsstatus({ tag: "2026-12-23", minuten: 1100 }, regeln)).toEqual({
       offen: false,
       wechsel: { tag: MONTAG, minuten: 540 },
+      feiertags: true,
     });
+  });
+
+  it("nennt keinen Feiertag, wenn nur Feierabend oder Sonntag ist", () => {
+    for (const jetzt of [
+      { tag: MONTAG, minuten: 1100 },
+      { tag: "2027-01-09", minuten: 1100 },
+      { tag: MONTAG, minuten: 300 },
+    ]) {
+      expect(oeffnungsstatus(jetzt, regeln), jetzt.tag).toMatchObject({
+        offen: false,
+        feiertags: false,
+      });
+    }
+  });
+
+  it("warnt während der Öffnung, wenn der nächste Tag ein Feiertag ist", () => {
+    expect(oeffnungsstatus({ tag: "2026-12-23", minuten: 600 }, regeln)).toMatchObject({
+      offen: true,
+      feiertags: true,
+    });
+    expect(oeffnungsstatus({ tag: "2027-01-09", minuten: 550 }, regeln)?.feiertags).toBe(false);
+  });
+});
+
+describe("Schließtage", () => {
+  it("nennt Feiertage und eigene Schließtage beim Namen", () => {
+    expect(schliesstagAm("2026-12-24", regeln)).toBe("Heiligabend");
+    expect(schliesstagAm("2026-12-25", regeln)).toBe("1. Weihnachtstag");
+    expect(schliesstagAm("2027-03-29", regeln)).toBe("Ostermontag");
+    expect(schliesstagAm(MONTAG, regeln)).toBeUndefined();
+  });
+
+  it("erwähnt Feiertage nicht, die auf einen Ruhetag fallen", () => {
+    // Der Tag der Deutschen Einheit 2027 ist ein Sonntag, da ist ohnehin zu.
+    expect(schliesstagAm("2027-10-03", regeln)).toBeUndefined();
+    expect(oeffnungAm("2027-10-03", regeln)).toBeNull();
+  });
+
+  it.each(["02-30", "13-01", "00-10", "12-32", "1-1"])("lehnt den Schließtag %s ab", (tag) => {
+    const daten = { ...termineJson, geschlossen: [{ tag, name: "Test" }] };
+    expect(termineSchema.safeParse(daten).success).toBe(false);
+  });
+
+  it("erlaubt den 29. Februar", () => {
+    const daten = { ...termineJson, geschlossen: [{ tag: "02-29", name: "Test" }] };
+    expect(termineSchema.safeParse(daten).success).toBe(true);
+  });
+});
+
+describe("Füllstand", () => {
+  const anfrage = {
+    tag: MONTAG,
+    dauer: 30,
+    mitglieder: [person("a")],
+    belegungen: [] as Belegung[],
+    regeln,
+    jetzt,
+  };
+
+  it("misst am leeren Kalender derselben Leistung", () => {
+    expect(fuellstand(anfrage)).toBe("viel");
+    // Eine lange Behandlung passt nur einmal in den leeren Tag und ist trotzdem „viel frei“.
+    expect(freieZeiten({ ...anfrage, dauer: 90 })).toHaveLength(1);
+    expect(fuellstand({ ...anfrage, dauer: 90 })).toBe("viel");
+  });
+
+  it("sinkt mit jeder Belegung bis auf null", () => {
+    const belegt = (ende: number) => [{ mitglied: "a", tag: MONTAG, beginn: 540, ende }];
+    expect(fuellstand({ ...anfrage, belegungen: belegt(600) })).toBe("mittel");
+    expect(fuellstand({ ...anfrage, belegungen: belegt(690) })).toBe("wenig");
+    expect(fuellstand({ ...anfrage, belegungen: belegt(720) })).toBe("nichts");
   });
 });
 
