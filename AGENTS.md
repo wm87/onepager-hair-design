@@ -25,6 +25,8 @@ It runs formatting, linting, type checks, unit tests and browser tests. Browser 
 - Domain terms and UI text are German, technical terms English.
 - No third-party requests before consent. New embeds use `ConsentEmbed.astro`, and their origin must be added to `frame-src` in `astro.config.mjs`.
 - No inline `style` attributes; the CSP blocks them.
+- Internal links and files from `public/` go through `withBase()`, because the demo runs in a subfolder on GitHub Pages.
+- Job names in `.github/workflows/ci.yml` are required checks on `main`. Renaming one blocks merging until the ruleset is updated.
 - Component styles are scoped in the `.astro` file. `src/styles/global.css` holds tokens and shared building blocks only.
 
 ## Documentation

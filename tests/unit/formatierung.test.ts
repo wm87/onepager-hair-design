@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { formatPreis } from "@/lib/formatPreis";
 import { createMailtoUrl } from "@/lib/mailto";
 import { formatTage, formatZeitraum } from "@/lib/oeffnungszeiten";
+import { withBase } from "@/lib/url";
 
 describe("formatPreis", () => {
   it.each([
@@ -11,6 +12,17 @@ describe("formatPreis", () => {
     [1234.5, "1.234,50\u00a0€"],
   ])("formatiert %d als %s", (betrag, erwartet) => {
     expect(formatPreis(betrag)).toBe(erwartet);
+  });
+});
+
+describe("withBase", () => {
+  it.each([
+    ["/", "/impressum/", "/impressum/"],
+    ["/demo", "/impressum/", "/demo/impressum/"],
+    ["/demo/", "/#team", "/demo/#team"],
+    ["/demo/", "/", "/demo/"],
+  ] as const)("setzt %s vor %s", (basis, pfad, erwartet) => {
+    expect(withBase(pfad, basis)).toBe(erwartet);
   });
 });
 

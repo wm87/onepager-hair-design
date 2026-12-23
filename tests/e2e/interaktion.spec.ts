@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 });
 
 test("Sprunglink führt per Tastatur zum Inhalt", async ({ page }) => {
@@ -23,7 +23,7 @@ test.describe("Navigation", () => {
     await expect(navigation.locator("[aria-current]")).toHaveText("Preise");
   });
 
-  for (const pfad of ["/", "/impressum/"]) {
+  for (const pfad of ["./", "./impressum/"]) {
     test(`mobiles Menü funktioniert auf ${pfad}`, async ({ page, isMobile }) => {
       test.skip(!isMobile, "Das Menü erscheint nur auf schmalen Bildschirmen.");
       await page.goto(pfad);
@@ -51,12 +51,14 @@ test.describe("Navigation", () => {
 });
 
 test("Sprungziele landen genau unter der Kopfzeile", async ({ page }) => {
+  // Ohne Animation: Ein Adressaufruf mitten im sanften Scrollen ginge sonst verloren.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const kopfhoehe = await page
     .locator("header")
     .first()
     .evaluate((kopf) => kopf.clientHeight);
   for (const id of ["kontakt", "team", "galerie", "leistungen", "preise"]) {
-    await page.goto(`/#${id}`);
+    await page.goto(`./#${id}`);
     await expect
       .poll(async () => {
         const box = await page.locator(`#${id}`).boundingBox();

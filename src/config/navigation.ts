@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/url";
+
 /** Sektionen der Startseite in Reihenfolge der Navigation. Die `id` ist zugleich der Sprunganker. */
 export const SEKTIONEN = [
   { id: "team", label: "Team" },
@@ -8,6 +10,6 @@ export const SEKTIONEN = [
 ] as const;
 
 export const RECHTLICHES = [
-  { href: "/impressum/", label: "Impressum" },
-  { href: "/datenschutz/", label: "Datenschutz" },
+  { href: withBase("/impressum/"), label: "Impressum" },
+  { href: withBase("/datenschutz/"), label: "Datenschutz" },
 ] as const;

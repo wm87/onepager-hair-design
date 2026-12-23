@@ -4,10 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
 import salon from "../../src/data/salon.json" with { type: "json" };
 
 const SEITEN = [
-  { pfad: "/", titel: "Hair Design DD | Friseursalon Dresden", status: 200 },
-  { pfad: "/impressum/", titel: "Impressum | Hair Design DD", status: 200 },
-  { pfad: "/datenschutz/", titel: "Datenschutz | Hair Design DD", status: 200 },
-  { pfad: "/gibt-es-nicht/", titel: "Seite nicht gefunden | Hair Design DD", status: 404 },
+  { pfad: "./", titel: "Hair Design DD | Friseursalon Dresden", status: 200 },
+  { pfad: "./impressum/", titel: "Impressum | Hair Design DD", status: 200 },
+  { pfad: "./datenschutz/", titel: "Datenschutz | Hair Design DD", status: 200 },
+  { pfad: "./gibt-es-nicht/", titel: "Seite nicht gefunden | Hair Design DD", status: 404 },
 ];
 
 /** Scrollt einmal durch die Seite, damit auch alle Lazy-Loading-Bilder angefordert werden. */
@@ -73,13 +73,13 @@ test("Startseite bleibt im Größenbudget", async ({ page }) => {
     groessen.gesamt += length;
     if (antwort.request().resourceType() === "script") groessen.script += length;
   });
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto("./", { waitUntil: "networkidle" });
   expect(groessen.script).toBeLessThan(15_000);
   expect(groessen.gesamt).toBeLessThan(700_000);
 });
 
 test("Vorschaubild für geteilte Links ist erreichbar", async ({ page, request }) => {
-  await page.goto("/");
+  await page.goto("./");
   const bild = await page.locator("meta[property='og:image']").getAttribute("content");
   expect((await request.get(new URL(bild ?? "").pathname)).ok()).toBe(true);
 });
@@ -94,7 +94,7 @@ test("alle internen Links und Sprungziele existieren", async ({ page, request })
     for (const link of new Set(links)) {
       const { pathname, hash } = new URL(link);
       const antwort = await request.get(pathname);
-      expect(antwort.status(), link).toBe(pathname === "/gibt-es-nicht/" ? 404 : 200);
+      expect(antwort.status(), link).toBe(pathname.endsWith("/gibt-es-nicht/") ? 404 : 200);
       if (hash) expect(await antwort.text(), link).toContain(`id="${hash.slice(1)}"`);
     }
   }
@@ -111,10 +111,10 @@ test("Demo sperrt Suchmaschinen aus und weist sich als Demo aus", async ({ page,
   }
 
   // Crawler müssen die Seiten lesen dürfen, sonst sehen sie die noindex-Angabe nicht.
-  const robots = await (await request.get("/robots.txt")).text();
+  const robots = await (await request.get("./robots.txt")).text();
   expect(robots).toContain("Allow: /");
   expect(robots).not.toMatch(/Disallow|Sitemap/);
-  expect((await request.get("/sitemap-index.xml")).status()).toBe(404);
+  expect((await request.get("./sitemap-index.xml")).status()).toBe(404);
 });
 
 test("Suchmaschinen erhalten Canonical, strukturierte Daten, Sitemap und robots.txt", async ({
@@ -123,13 +123,13 @@ test("Suchmaschinen erhalten Canonical, strukturierte Daten, Sitemap und robots.
 }) => {
   test.skip(salon.demo, "Im Demo-Modus sind Suchmaschinen ausgesperrt.");
   await expect(page.getByText("Demo-Website")).toHaveCount(0);
-  await page.goto("/");
-  await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /^https:\/\/[^/]+\/$/);
+  await page.goto("./");
+  await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /^https:\/\/\S+\/$/);
   const jsonLd = await page.locator("script[type='application/ld+json']").textContent();
   expect(JSON.parse(jsonLd ?? "")).toMatchObject({ "@type": "HairSalon" });
 
-  expect(await (await request.get("/robots.txt")).text()).toContain("sitemap-index.xml");
-  const sitemap = await (await request.get("/sitemap-0.xml")).text();
+  expect(await (await request.get("./robots.txt")).text()).toContain("sitemap-index.xml");
+  const sitemap = await (await request.get("./sitemap-0.xml")).text();
   expect(sitemap).toContain("/impressum/");
   expect(sitemap).not.toContain("404");
 });

@@ -4,15 +4,19 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import salon from "./src/data/salon.json" with { type: "json" };
 
-/** Öffentliche Adresse der Website. Beim Deployment über SITE_URL überschreibbar. */
-const site = process.env.SITE_URL ?? "https://hair-design-dd.de";
+/**
+ * Öffentliche Adresse der Website, beim Deployment über SITE_URL gesetzt. Ein Unterordner
+ * (z. B. https://wm87.github.io/onepager-hair-design/) wird automatisch zum Basispfad.
+ */
+const siteUrl = new URL(process.env.SITE_URL ?? "https://hair-design-dd.de");
 
 const formEndpoint = salon.kontakt.formular.endpoint;
 const formOrigin = formEndpoint ? ` ${new URL(formEndpoint).origin}` : "";
 const mapOrigin = new URL(salon.kontakt.karte.src).origin;
 
 export default defineConfig({
-  site,
+  site: siteUrl.origin,
+  base: siteUrl.pathname,
   trailingSlash: "ignore",
   // Eine Demo soll nicht gefunden werden und bekommt deshalb keine Sitemap.
   integrations: salon.demo ? [] : [sitemap()],
