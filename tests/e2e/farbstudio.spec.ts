@@ -90,7 +90,9 @@ test("die Strähne kommt zur Ruhe und verbraucht dann keine Rechenzeit", async (
 });
 
 test("die Überschrift steht auf dem Tablet in zwei Zeilen", async ({ page }) => {
-  await page.goto("./#farbe");
+  // Ohne Grafikkarte bremst die laufende Strähne die Seite aus. Für den Umbruch zählt nur das Layout.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
   await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [768, 1024],
