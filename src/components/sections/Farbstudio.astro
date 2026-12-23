@@ -213,6 +213,21 @@ const [start] = toene;
     }
   }
 
+  /* Auf dem Tablet reicht die Überschrift über beide Spalten und bleibt so über der Strähne. */
+  @media (width >= 48rem) and ((width < 64rem) or (orientation: portrait)) {
+    .studio__text {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+
+    .studio__wahl {
+      grid-area: 1 / 2 / 2 / 3;
+    }
+
+    h2 {
+      max-width: 18ch;
+    }
+  }
+
   @media (width < 48rem) {
     /* Auch auf kleinen Handys bleibt genug Platz für die Strähne. */
     .studio__inhalt {
