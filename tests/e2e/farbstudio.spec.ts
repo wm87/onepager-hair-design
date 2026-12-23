@@ -51,8 +51,8 @@ test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meld
         super((eintraege, beobachter) => {
           const [erster] = eintraege;
           if (!erster) return;
-          const vorher = { ...erster, target: erster.target, isIntersecting: false };
-          rueckruf([vorher, ...eintraege], beobachter);
+          const vorher = { target: erster.target, isIntersecting: false };
+          rueckruf([vorher as IntersectionObserverEntry, ...eintraege], beobachter);
         }, optionen);
       }
     };
