@@ -63,3 +63,90 @@ test("die Strähne kommt zur Ruhe und verbraucht dann keine Rechenzeit", async (
     )
     .toBe(0);
 });
+
+test("kein Text liegt auf der Strähne", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const groessen = [
+    [320, 640],
+    [360, 740],
+    [375, 667],
+    [375, 812],
+    [412, 915],
+    [600, 900],
+    [768, 1024],
+    [902, 859],
+    [1024, 768],
+    [1366, 680],
+    [1440, 900],
+  ] as const;
+  await page.goto("./#farbe");
+  const mitWebgl = await page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl2")),
+  );
+  test.skip(!mitWebgl, "Diese Umgebung hat kein WebGL 2.");
+  await expect(page.locator("#farbe canvas")).toHaveAttribute("data-bereit");
+  // Die Kopfzeile läge bei Bereichen, die höher als das Fenster sind, mit im Bild.
+  await page.locator("header.kopf").evaluate((kopf) => (kopf.style.visibility = "hidden"));
+
+  for (const [width, height] of groessen) {
+    await page.setViewportSize({ width, height });
+    // Drei Bilder abwarten, bis die Strähne für die neue Größe gezeichnet und zu sehen ist.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await new Promise((weiter) => requestAnimationFrame(weiter));
+    });
+    // Alle Textzeilen vermessen, dann den Text ausblenden: Übrig bleiben Hintergrund und Haare.
+    const zeilen = await page.locator("#farbe").evaluate((studio) => {
+      const rand = studio.getBoundingClientRect();
+      const texte = studio.querySelectorAll(
+        "h2, .studio__text p, [data-ton-name], [data-ton-text]",
+      );
+      return [...texte].flatMap((element) => {
+        const bereich = document.createRange();
+        bereich.selectNodeContents(element);
+        return [...bereich.getClientRects()].map(({ left, top, width, height }) => ({
+          text: element.textContent,
+          x: Math.round(left - rand.left),
+          y: Math.round(top - rand.top),
+          breite: Math.round(width),
+          hoehe: Math.round(height),
+        }));
+      });
+    });
+    await page.locator("#farbe .studio__inhalt").evaluate((inhalt) => {
+      inhalt.style.visibility = "hidden";
+      for (const kind of inhalt.querySelectorAll<HTMLElement>("*"))
+        kind.style.visibility = "hidden";
+    });
+    const foto = (await page.locator("#farbe").screenshot({ scale: "css" })).toString("base64");
+    await page.locator("#farbe .studio__inhalt").evaluate((inhalt) => {
+      for (const teil of [inhalt, ...inhalt.querySelectorAll<HTMLElement>("*")]) {
+        (teil as HTMLElement).style.removeProperty("visibility");
+      }
+    });
+
+    const anteile = await page.evaluate(
+      async ({ foto, zeilen }) => {
+        const bild = new Image();
+        bild.src = `data:image/png;base64,${foto}`;
+        await bild.decode();
+        const flaeche = document.createElement("canvas");
+        flaeche.width = bild.width;
+        flaeche.height = bild.height;
+        const stift = flaeche.getContext("2d");
+        stift?.drawImage(bild, 0, 0);
+        return zeilen.map(({ text, x, y, breite, hoehe }) => {
+          const punkte = stift?.getImageData(x, y, breite, hoehe).data ?? [];
+          let haar = 0;
+          for (let i = 0; i < punkte.length; i += 4) if ((punkte[i] ?? 0) > 90) haar++;
+          return { text, anteil: haar / (breite * hoehe) };
+        });
+      },
+      { foto, zeilen },
+    );
+    expect(anteile.length).toBeGreaterThan(4);
+    for (const { text, anteil } of anteile) {
+      // Einzelne abstehende Haare dürfen kreuzen, die Strähne selbst nicht.
+      expect.soft(anteil, `${width}×${height}: ${text}`).toBeLessThan(0.04);
+    }
+  }
+});

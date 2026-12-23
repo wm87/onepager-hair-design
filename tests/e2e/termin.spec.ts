@@ -206,12 +206,26 @@ test("schlägt im Startbereich den nächsten freien Termin vor und zeigt die Öf
   page,
 }) => {
   const karte = page.getByRole("complementary", { name: "Termin und Öffnungszeiten" });
-  await expect(karte).toContainText(/Nächster freier Termin\s*Mo\.?, 28\.\sDez\.?, \d+(:30)? Uhr/);
-  await expect(karte).toContainText(/Geschlossen, öffnet Mo\.?, 28\.\sDez\.? um 9 Uhr/);
+  await expect(karte).toContainText(/Nächster freier Termin\s*Mo\.?, 28\.\sDez\.?, \d+(:30)?\sUhr/);
+  await expect(karte).toContainText(/Zurzeit geschlossen\s*Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr/);
+
+  // Jede der beiden Zeilen passt auf allen Größen in eine Zeile, nichts bricht mitten im Satz um.
+  for (const width of [320, 375, 640, 768, 902, 989, 1280]) {
+    await page.setViewportSize({ width, height: 860 });
+    const zeilen = () =>
+      karte.locator("[data-oeffnungsstatus] span").evaluateAll((spans) =>
+        spans.map((span) => {
+          const bereich = document.createRange();
+          bereich.selectNodeContents(span);
+          return new Set([...bereich.getClientRects()].map(({ top }) => Math.round(top))).size;
+        }),
+      );
+    await expect.poll(zeilen, { message: `${width}px` }).toEqual([1, 1]);
+  }
 
   await page.clock.setFixedTime(new Date("2026-12-28T10:00:00Z"));
   await page.reload();
-  await expect(karte).toContainText("Jetzt geöffnet bis 18 Uhr");
+  await expect(karte).toContainText(/Jetzt geöffnet\s*bis 18\sUhr/);
 });
 
 test.describe("mit Buchungsdienst", () => {

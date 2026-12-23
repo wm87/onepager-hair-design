@@ -86,7 +86,8 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
         ))}
       </dl>
       <p class="karte__status wartet" data-oeffnungsstatus>
-        Öffnungszeiten werden geprüft
+        <span>Öffnungszeiten</span>
+        <span>werden geprüft</span>
       </p>
     </aside>
   </div>
@@ -257,12 +258,21 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
   }
 
   .karte__status {
-    margin-top: 0.75rem;
+    display: grid;
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid rgb(245 242 238 / 0.1);
     font-size: 0.88rem;
     color: var(--text-hell-gedaempft);
   }
 
-  .karte__status::before {
+  .karte__status span:first-child {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text-hell);
+  }
+
+  .karte__status span:first-child::before {
     content: "";
     display: inline-block;
     width: 0.5rem;
@@ -272,7 +282,7 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
     background-color: var(--fehler);
   }
 
-  .karte__status[data-offen="true"]::before {
+  .karte__status[data-offen="true"] span:first-child::before {
     background-color: var(--erfolg);
   }
 

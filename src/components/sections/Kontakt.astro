@@ -55,7 +55,8 @@ routeUrl.searchParams.set(
           ))}
         </dl>
         <p class="angabe__status wartet" data-oeffnungsstatus>
-          Öffnungszeiten werden geprüft
+          <span>Öffnungszeiten</span>
+          <span>werden geprüft</span>
         </p>
       </div>
     </div>
@@ -197,7 +198,14 @@ routeUrl.searchParams.set(
   }
 
   .angabe__status {
+    display: grid;
+    margin-top: 0.375rem;
     font-size: 0.94rem;
+  }
+
+  .angabe__status span:first-child {
+    font-weight: 600;
+    color: var(--weiss);
   }
 
   .angabe a {
