@@ -27,7 +27,7 @@
 ## Warum Hair Design DD?
 
 - **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und nur rund 5 KB JavaScript für die ganze Seite.
-- **Privat.** Schriften und Icons liegen auf dem eigenen Server. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
+- **Privat.** Schriften und Icons werden mit der Website ausgeliefert. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
 - **Für alle bedienbar.** Tastatur, Maus, Touch und Screenreader, vom Handy bis zum großen Bildschirm. Inhalte und Preise funktionieren auch ohne JavaScript.
 - **Einfach zu pflegen.** Alle Texte und Preise stehen in zwei Dateien. Ein Tippfehler stoppt den Build und nennt Datei, Feld und Grund.
 

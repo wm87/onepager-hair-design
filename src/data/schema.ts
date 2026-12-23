@@ -167,9 +167,14 @@ export const salonSchema = z.strictObject({
       hinweis: text.optional(),
     }),
     datenschutz: z.strictObject({
-      hosting: text,
+      hosting: z.strictObject({
+        text,
+        /** Link zur Datenschutzerklärung des Hosters. */
+        link: z.strictObject({ text, url: httpsUrl }).optional(),
+      }),
       kontaktaufnahme: text,
       externeDienste: text,
+      hinweis: text.optional(),
     }),
   }),
 });

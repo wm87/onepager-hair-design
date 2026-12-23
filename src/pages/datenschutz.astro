@@ -23,12 +23,19 @@ const { datenschutz, impressum } = rechtliches;
     </p>
 
     <h2>2. Hosting und Server-Logfiles</h2>
-    <p>{datenschutz.hosting}</p>
+    <p>{datenschutz.hosting.text}</p>
+    {datenschutz.hosting.link && (
+      <p>
+        Mehr dazu: <a href={datenschutz.hosting.link.url}>{datenschutz.hosting.link.text}</a>
+      </p>
+    )}
 
     <h2>3. Kontaktaufnahme</h2>
     <p>{datenschutz.kontaktaufnahme}</p>
 
     <h2>4. Externe Dienste und Medien</h2>
     <p>{datenschutz.externeDienste}</p>
+
+    {datenschutz.hinweis && <p class="anmerkung">{datenschutz.hinweis}</p>}
   </TextSeite>
 </BaseLayout>

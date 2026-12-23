@@ -126,9 +126,16 @@
       "hinweis": "Mustertext einer Demo-Website. Der Salon und alle Angaben sind frei erfunden."
     },
     "datenschutz": {
-      "hosting": "Beim Aufruf dieser Website werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser) durch den Webserver verarbeitet.",
+      "hosting": {
+        "text": "Diese Website wird über GitHub Pages bereitgestellt, einen Dienst von GitHub (GitHub, Inc., USA, und GitHub B.V., Niederlande). Beim Aufruf verarbeitet GitHub technisch erforderliche Verbindungsdaten und speichert Ihre IP-Adresse aus Sicherheitsgründen.",
+        "link": {
+          "text": "Datenschutzerklärung von GitHub",
+          "url": "https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement"
+        }
+      },
       "kontaktaufnahme": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
-      "externeDienste": "Schriftarten und Symbole werden von unserem eigenen Webserver geladen. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt."
+      "externeDienste": "Schriftarten und Symbole werden zusammen mit der Website ausgeliefert. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt.",
+      "hinweis": "Mustertext einer Demo-Website. Salon und Kontaktdaten sind frei erfunden, die Angaben zum Hosting treffen zu."
     }
   }
 }

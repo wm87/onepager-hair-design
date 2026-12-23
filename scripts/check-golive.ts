@@ -29,6 +29,9 @@ if (istLeer(salon.kontakt.formular.endpoint)) {
 if (istLeer(leistungen.bereich.video.videoId)) {
   hinweise.push("Keine YouTube-ID hinterlegt: Der Videobereich ist ausgeblendet.");
 }
+if (salon.rechtliches.datenschutz.hosting.text.includes("GitHub Pages")) {
+  hinweise.push("Im Datenschutz ist GitHub Pages als Hoster genannt: bei anderem Hoster anpassen.");
+}
 
 for (const hinweis of hinweise) console.info(`Hinweis  ${hinweis}`);
 for (const punkt of offen) console.error(`Offen    ${punkt}`);
