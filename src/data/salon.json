@@ -1,29 +1,45 @@
 {
+  "name": "Hair Design DD",
+  "beschreibung": "Hair Design DD in Dresden – Ihr Friseursalon für Haarschnitte, Colorationen, Balayage, Brautfrisuren und Bartpflege.",
+  "hero": {
+    "eyebrow": "Friseursalon in Dresden",
+    "titel": "Individuelles Haarstyling mit Charakter",
+    "text": "Präzise Schnitte, moderne Colorationen, Balayage und entspannte Pflege – abgestimmt auf Ihre Persönlichkeit und Ihren Alltag.",
+    "bild": "hero/hero.jpg",
+    "schwerpunkte": [
+      { "icon": "schere", "text": "Meisterhandwerk & Balayage" },
+      { "icon": "beratung", "text": "Individuelle Typberatung" },
+      { "icon": "standort", "text": "Direkt in Dresden" }
+    ],
+    "karte": {
+      "eyebrow": "Atelier · Dresden",
+      "text": "Persönliche Beratung & direkte Terminvereinbarung"
+    }
+  },
   "team": {
     "eyebrow": "Persönlich & erfahren",
     "titel": "Unser Team",
-    "trennerSrc": "/img/trenner_braun.svg",
     "intro": "Auf die Bedürfnisse unserer Kunden, die Qualität, Leistung und den Kundenservice legen wir sehr viel Wert. Bei uns können Sie sich zurücklehnen und es sich gut gehen lassen. Ihre Individualität steht für unser Team im Mittelpunkt!",
     "mitglieder": [
       {
         "id": "sandy",
         "name": "Haarstylistin Sandy",
         "rolle": "Coloration ist ihre Leidenschaft.",
-        "bildSrc": "/img/Sandy.png",
+        "bild": "team/sandy.jpg",
         "bildAlt": "Haarstylistin Sandy"
       },
       {
         "id": "lisa",
         "name": "Saloninhaberin Lisa",
         "rolle": "Blick für Ästhetik.",
-        "bildSrc": "/img/Lu.png",
+        "bild": "team/lu.jpg",
         "bildAlt": "Saloninhaberin Lisa"
       },
       {
         "id": "lu",
         "name": "Friseurmeisterin Lu",
         "rolle": "Kreativität spornt uns an.",
-        "bildSrc": "/img/Lisa.png",
+        "bild": "team/lisa.jpg",
         "bildAlt": "Friseurmeisterin Lu"
       }
     ]
@@ -31,43 +47,41 @@
   "galerie": {
     "eyebrow": "Einblicke",
     "titel": "Galerie",
-    "trennerSrc": "/img/trenner_beige.svg",
-    "lightboxLabel": "Bildergalerie Lightbox",
     "bilder": [
       {
         "id": "gal-01",
-        "src": "/img/galerie/b-01-min.png",
-        "alt": "Styling-Ergebnis bei Kundin 1",
+        "bild": "galerie/galerie-01.jpg",
+        "alt": "Blonder Kurzhaarschnitt mit kurzen Seiten und voluminös gestyltem Deckhaar",
         "beschriftung": "Kundin 1"
       },
       {
         "id": "gal-02",
-        "src": "/img/galerie/b-02-min.png",
-        "alt": "Styling-Ergebnis bei Kundin 2",
+        "bild": "galerie/galerie-02.jpg",
+        "alt": "Kupferroter Pixie-Cut mit seitlich gelegtem Pony",
         "beschriftung": "Kundin 2"
       },
       {
         "id": "gal-03",
-        "src": "/img/galerie/b-03-min-1.png",
-        "alt": "Haarschnitt und Styling bei Kunde 3",
+        "bild": "galerie/galerie-03.jpg",
+        "alt": "Klassischer Herrenhaarschnitt mit nach hinten gestyltem braunem Deckhaar",
         "beschriftung": "Kunde 3"
       },
       {
         "id": "gal-04",
-        "src": "/img/galerie/b-04-min.png",
-        "alt": "Haarschnitt und Styling bei Kunde 4",
+        "bild": "galerie/galerie-04.jpg",
+        "alt": "Dunkler Herrenhaarschnitt mit Volumen und gepflegtem Vollbart",
         "beschriftung": "Kunde 4"
       },
       {
         "id": "gal-05",
-        "src": "/img/galerie/b-05-min.png",
-        "alt": "Haarschnitt und Styling bei Kunde 5",
+        "bild": "galerie/galerie-05.jpg",
+        "alt": "Barbier schneidet einem Kunden im Salon die Haare",
         "beschriftung": "Kunde 5"
       },
       {
         "id": "gal-06",
-        "src": "/img/galerie/b-06-min.png",
-        "alt": "Styling-Ergebnis bei Kundin 6",
+        "bild": "galerie/galerie-06.jpg",
+        "alt": "Elegante Hochsteckfrisur mit tief sitzendem Dutt",
         "beschriftung": "Kundin 6"
       }
     ]
@@ -75,44 +89,23 @@
   "kontakt": {
     "eyebrow": "Besuchen Sie uns",
     "titel": "Kontakt",
-    "trennerSrc": "/img/trenner_beige.svg",
     "adresse": {
-      "label": "Adresse",
       "strasse": "Musterstraße 1",
       "plz": "01067",
       "ort": "Dresden"
     },
     "telefon": {
-      "label": "Telefon",
       "anzeige": "0351 / 123 456",
-      "href": "tel:+49351123456"
+      "international": "+49351123456"
     },
-    "oeffnungszeiten": {
-      "label": "Öffnungszeiten",
-      "eintraege": [
-        {
-          "tage": "Mo–Fr",
-          "zeiten": "9–18 Uhr"
-        },
-        {
-          "tage": "Sa",
-          "zeiten": "9–13 Uhr"
-        }
-      ]
-    },
+    "email": "kontakt@hair-design-dd.de",
+    "oeffnungszeiten": [
+      { "tage": ["Mo", "Di", "Mi", "Do", "Fr"], "von": "09:00", "bis": "18:00" },
+      { "tage": ["Sa"], "von": "09:00", "bis": "13:00" }
+    ],
     "formular": {
-      "einleitung": "Schreiben Sie uns",
-      "action": "#",
-      "method": "post",
-      "nameLabel": "Name",
-      "namePlaceholder": "Ihr Name",
-      "emailLabel": "E-Mail",
-      "emailPlaceholder": "ihre@email.de",
-      "betreffLabel": "Betreff",
-      "betreffPlaceholder": "z. B. Beratung Balayage oder Terminanfrage",
-      "nachrichtLabel": "Nachricht",
-      "nachrichtPlaceholder": "Wie dürfen wir Ihnen weiterhelfen?",
-      "submitLabel": "Nachricht senden"
+      "titel": "Schreiben Sie uns",
+      "endpoint": null
     },
     "karte": {
       "src": "https://maps.google.com/maps?width=720&height=600&hl=de&q=Dresden+(Hair%20Design%20DD)&t=&z=14&ie=UTF8&iwloc=B&output=embed",
@@ -125,30 +118,16 @@
   },
   "rechtliches": {
     "impressum": {
-      "eyebrow": "Rechtliches",
-      "titel": "Impressum",
-      "trennerSrc": "/img/trenner_braun.svg",
       "anbieter": "Hair Design DD – Salon für Haarstyling",
       "inhaber": "Lisa Musterfrau",
-      "strasse": "Musterstraße 1",
-      "plz": "01067",
-      "ort": "Dresden",
-      "telefonAnzeige": "0351 / 123 456",
-      "telefonHref": "tel:+49351123456",
-      "email": "kontakt@hair-design-dd.de",
       "berufsbezeichnung": "Friseurmeisterin / Friseursalon (verliehen in der Bundesrepublik Deutschland)",
       "kammer": "Handwerkskammer Dresden",
       "hinweis": "Platzhalterangaben – bitte vor Veröffentlichung mit den vollständigen, rechtlich erforderlichen Angaben des Salons prüfen."
     },
     "datenschutz": {
-      "eyebrow": "Rechtliches",
-      "titel": "Datenschutzerklärung",
-      "trennerSrc": "/img/trenner_braun.svg",
-      "verantwortlicher": "Hair Design DD – Lisa Musterfrau, Musterstraße 1, 01067 Dresden",
-      "kontaktEmail": "kontakt@hair-design-dd.de",
-      "hostingHinweis": "Beim Aufruf dieser Website werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser) durch den Webserver verarbeitet.",
-      "kontaktformularHinweis": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
-      "externeDiensteHinweis": "Externe Inhalte wie Schriftarten, Karten (Google Maps) oder eingebettete Videos (YouTube) werden erst geladen oder verbunden, wenn Sie diese aktivieren bzw. abrufen."
+      "hosting": "Beim Aufruf dieser Website werden technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browser) durch den Webserver verarbeitet.",
+      "kontaktaufnahme": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
+      "externeDienste": "Schriftarten und Symbole werden von unserem eigenen Webserver geladen. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt."
     }
   }
 }

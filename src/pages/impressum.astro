@@ -1,69 +1,49 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import LegalPageView from "../components/LegalPageView.astro";
-import rawSalon from "../data/salon.json";
-import { salonPageDataSchema } from "../data/schema";
+import TextSeite from "@/components/layout/TextSeite.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { salon } from "@/lib/content";
 
-const parsedSalon = salonPageDataSchema.safeParse(rawSalon);
-if (!parsedSalon.success) {
-  throw new Error(
-    `Ungültige Daten in src/data/salon.json:\n${parsedSalon.error.message}`
-  );
-}
-
-const impressum = parsedSalon.data.rechtliches?.impressum;
-const eyebrow = impressum?.eyebrow ?? "Rechtliches";
-const titel = impressum?.titel ?? "Impressum";
-const trennerSrc = impressum?.trennerSrc ?? "/img/trenner_braun.svg";
+const { kontakt, rechtliches, name } = salon;
+const { impressum } = rechtliches;
 ---
 
 <BaseLayout
-  title="Impressum | Hair Design DD"
-  description="Impressum von Hair Design DD in Dresden."
-  telefonAnzeige={impressum?.telefonAnzeige}
-  telefonHref={impressum?.telefonHref}
-  showMobileNav={false}
-  includeFontAwesome={false}
+  title={`Impressum | ${name}`}
+  description={`Impressum von ${name} in ${kontakt.adresse.ort}.`}
 >
-  <LegalPageView eyebrow={eyebrow} titel={titel} trennerSrc={trennerSrc}>
-    {impressum ? (
-      <>
-        <h2>Angaben gemäß § 5 DDG</h2>
-        <p>
-          <strong>{impressum.anbieter}</strong><br />
-          Inhaber/in: {impressum.inhaber}
-        </p>
-        <address>
-          {impressum.strasse}<br />
-          {impressum.plz} {impressum.ort}
-        </address>
+  <TextSeite eyebrow="Rechtliches" titel="Impressum">
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+      <strong>{impressum.anbieter}</strong>
+      <br />
+      Inhaber/in: {impressum.inhaber}
+    </p>
+    <address>
+      {kontakt.adresse.strasse}
+      <br />
+      {kontakt.adresse.plz}
+      {kontakt.adresse.ort}
+    </address>
 
-        <h2>Kontakt</h2>
-        <p>
-          Telefon: <a href={impressum.telefonHref}>{impressum.telefonAnzeige}</a><br />
-          E-Mail: <a href={`mailto:${impressum.email}`}>{impressum.email}</a>
-        </p>
+    <h2>Kontakt</h2>
+    <p>
+      Telefon: <a href={`tel:${kontakt.telefon.international}`}>{kontakt.telefon.anzeige}</a>
+      <br />
+      E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a>
+    </p>
 
-        {impressum.berufsbezeichnung && (
-          <>
-            <h2>Berufsrechtliche Angaben</h2>
-            <p>{impressum.berufsbezeichnung}</p>
-          </>
-        )}
-
-        {impressum.kammer && (
-          <>
-            <h2>Zuständige Kammer</h2>
-            <p>{impressum.kammer}</p>
-          </>
-        )}
-
-        {impressum.hinweis && (
-          <p class="legal-note">{impressum.hinweis}</p>
-        )}
-      </>
-    ) : (
-      <p>Die Impressumsdaten sind in <code>src/data/salon.json</code> noch nicht hinterlegt.</p>
+    {impressum.berufsbezeichnung && (
+      <Fragment>
+        <h2>Berufsrechtliche Angaben</h2>
+        <p>{impressum.berufsbezeichnung}</p>
+      </Fragment>
     )}
-  </LegalPageView>
+    {impressum.kammer && (
+      <Fragment>
+        <h2>Zuständige Kammer</h2>
+        <p>{impressum.kammer}</p>
+      </Fragment>
+    )}
+    {impressum.hinweis && <p class="anmerkung">{impressum.hinweis}</p>}
+  </TextSeite>
 </BaseLayout>

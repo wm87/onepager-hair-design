@@ -1,0 +1,84 @@
+---
+/**
+ * Zwei-Klick-Lösung für externe Inhalte: Erst nach ausdrücklicher Aktivierung
+ * wird ein iframe erzeugt und damit eine Verbindung zum Anbieter aufgebaut.
+ */
+interface Props {
+  src: string;
+  titel: string;
+  eyebrow: string;
+  heading: string;
+  hinweis: string;
+  buttonLabel: string;
+  allow?: string;
+}
+
+const { src, titel, eyebrow, heading, hinweis, buttonLabel, allow } = Astro.props;
+---
+
+<div class="embed karte-dunkel" data-embed data-src={src} data-titel={titel} data-allow={allow}>
+  <div class="embed__inhalt">
+    <span class="embed__symbol" aria-hidden="true">
+      <slot name="symbol" />
+    </span>
+    <p class="eyebrow">{eyebrow}</p>
+    <h3>{heading}</h3>
+    <p class="embed__hinweis">{hinweis}</p>
+    <button class="btn btn--primaer" type="button" data-embed-laden>
+      {buttonLabel}
+    </button>
+  </div>
+</div>
+
+<script>
+  import { initConsentEmbeds } from "@/scripts/consentEmbed";
+
+  initConsentEmbeds();
+</script>
+
+<style>
+  .embed {
+    display: grid;
+    place-items: center;
+    min-height: 24rem;
+    overflow: hidden;
+  }
+
+  .embed__inhalt {
+    display: grid;
+    justify-items: center;
+    max-width: 42ch;
+    padding: 1.75rem;
+    text-align: center;
+  }
+
+  .embed__symbol {
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin-bottom: 0.875rem;
+    border: 1px solid rgb(231 198 117 / 0.45);
+    border-radius: 50%;
+    color: var(--gold);
+    background-color: rgb(231 198 117 / 0.14);
+  }
+
+  .embed h3 {
+    margin-block: 0.375rem 0.625rem;
+    font-size: 1.7rem;
+  }
+
+  .embed__hinweis {
+    margin-bottom: 1.25rem;
+    font-size: 0.94rem;
+    color: var(--text-hell-gedaempft);
+  }
+
+  .embed :global(iframe) {
+    width: 100%;
+    height: 100%;
+    min-height: 24rem;
+    border: 0;
+  }
+</style>

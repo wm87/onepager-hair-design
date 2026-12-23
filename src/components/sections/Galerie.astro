@@ -1,0 +1,307 @@
+---
+import { getImage, Picture } from "astro:assets";
+import ChevronLeft from "@lucide/astro/icons/chevron-left";
+import ChevronRight from "@lucide/astro/icons/chevron-right";
+import X from "@lucide/astro/icons/x";
+
+import SectionHeader from "@/components/ui/SectionHeader.astro";
+import { salon } from "@/lib/content";
+import { getBild } from "@/lib/images";
+
+const { eyebrow, titel } = salon.galerie;
+
+const bilder = await Promise.all(
+  salon.galerie.bilder.map(async (eintrag) => {
+    const quelle = getBild(eintrag.bild);
+    const gross = await getImage({
+      src: quelle,
+      width: Math.min(quelle.width, 1280),
+      format: "webp",
+    });
+    return { ...eintrag, quelle, grossUrl: gross.src };
+  }),
+);
+---
+
+<section id="galerie" class="sektion sektion--dunkel" aria-labelledby="galerie-titel">
+  <div class="wrapper">
+    <SectionHeader id="galerie-titel" eyebrow={eyebrow} titel={titel} />
+
+    <ul role="list" class="raster">
+      {bilder.map(({ quelle, grossUrl, alt, beschriftung }, index) => (
+        <li>
+          {/* Ohne JavaScript öffnet der Link das große Bild direkt. */}
+          <a class="kachel" href={grossUrl} aria-haspopup="dialog" data-lightbox-index={index}>
+            <Picture
+              src={quelle}
+              alt={alt}
+              formats={["avif", "webp"]}
+              widths={[240, 360, 424, 640, 800]}
+              sizes="(width < 56rem) 46vw, 25rem"
+              class="kachel__bild"
+            />
+            <span class="kachel__text">{beschriftung}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Bildergalerie">
+    <div class="folien" role="region" aria-label="Bilder" tabindex="0" data-lightbox-folien>
+      {bilder.map(({ quelle, alt, beschriftung }) => (
+        <figure class="folie" data-lightbox-folie>
+          <Picture
+            src={quelle}
+            alt={alt}
+            formats={["avif", "webp"]}
+            widths={[424, 640, 960, 1280]}
+            sizes="(width < 40rem) 92vw, 60vh"
+            class="folie__bild"
+          />
+          <figcaption>{beschriftung}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <p class="zaehler" aria-live="polite" data-lightbox-zaehler></p>
+
+    <button class="taste taste--zurueck" type="button" data-lightbox-schritt="-1">
+      <ChevronLeft size={26} aria-hidden="true" />
+      <span class="nur-vorlesen">Vorheriges Bild</span>
+    </button>
+    <button class="taste taste--weiter" type="button" data-lightbox-schritt="1">
+      <ChevronRight size={26} aria-hidden="true" />
+      <span class="nur-vorlesen">Nächstes Bild</span>
+    </button>
+    <button
+      class="taste taste--schliessen"
+      type="button"
+      command="close"
+      commandfor="lightbox"
+      autofocus
+    >
+      <X size={24} aria-hidden="true" />
+      <span class="nur-vorlesen">Galerie schließen</span>
+    </button>
+
+    <div class="vorschau" role="group" aria-label="Bildauswahl">
+      {bilder.map(({ quelle, beschriftung }, index) => (
+        <button type="button" data-lightbox-ziel={index}>
+          <Picture
+            src={quelle}
+            alt={`${beschriftung} anzeigen`}
+            formats={["avif", "webp"]}
+            widths={[240]}
+            sizes="4rem"
+          />
+        </button>
+      ))}
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import { initLightbox } from "@/scripts/lightbox";
+
+  initLightbox();
+</script>
+
+<style>
+  .raster {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .kachel {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--linie-gold);
+    border-radius: var(--radius-lg);
+    color: inherit;
+    text-decoration: none;
+    background-color: var(--espresso);
+    box-shadow: var(--schatten-dunkel);
+    transition: border-color var(--uebergang);
+  }
+
+  .kachel:hover {
+    border-color: var(--gold);
+  }
+
+  .kachel :global(.kachel__bild) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 20%;
+    transition: scale 400ms ease;
+  }
+
+  .kachel :global(picture) {
+    overflow: hidden;
+  }
+
+  .kachel:hover :global(.kachel__bild) {
+    scale: 1.03;
+  }
+
+  .kachel__text {
+    display: block;
+    padding: 0.75rem 1rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .lightbox {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    color: var(--text-hell);
+    background-color: #120f0d;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .zaehler {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    min-height: 4.25rem;
+    padding-inline: 1.25rem 5rem;
+    font-size: 0.94rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Natives Wischen: Jede Folie rastet ein, ganz ohne eigenes Touch-Handling. */
+  .folien {
+    grid-row: 2;
+    display: flex;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+
+  .folien:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .folie {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .folie :global(picture) {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .folie :global(.folie__bild) {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    max-height: 100%;
+    margin: auto;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+  }
+
+  .taste {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 50%;
+    background-color: rgb(28 25 23 / 0.88);
+    transition:
+      color var(--uebergang),
+      background-color var(--uebergang);
+  }
+
+  .taste:hover {
+    color: var(--espresso);
+    background-color: var(--weiss);
+  }
+
+  .taste--zurueck,
+  .taste--weiter {
+    top: calc(50% - 1.5rem);
+  }
+
+  .taste--zurueck {
+    left: 1rem;
+  }
+
+  .taste--weiter {
+    right: 1rem;
+  }
+
+  .taste--schliessen {
+    top: 0.625rem;
+    right: 1rem;
+  }
+
+  .vorschau {
+    grid-row: 3;
+    display: flex;
+    justify-content: safe center;
+    gap: 0.625rem;
+    padding: 1rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .vorschau button {
+    flex: none;
+    width: 4rem;
+    height: 5rem;
+    overflow: hidden;
+    border: 2px solid rgb(255 255 255 / 0.3);
+    border-radius: var(--radius-sm);
+    background: none;
+    opacity: 0.65;
+    transition: opacity var(--uebergang);
+  }
+
+  .vorschau button:hover,
+  .vorschau button[aria-current] {
+    opacity: 1;
+  }
+
+  .vorschau button[aria-current] {
+    border-color: var(--gold);
+  }
+
+  .vorschau :global(img) {
+    width: 100%;
+    height: 4.75rem;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (width < 56rem) {
+    .raster {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.875rem;
+    }
+
+    .kachel__text {
+      padding: 0.625rem 0.75rem;
+    }
+  }
+</style>

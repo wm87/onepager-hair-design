@@ -1,0 +1,18 @@
+---
+import TextSeite from "@/components/layout/TextSeite.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { salon } from "@/lib/content";
+---
+
+<BaseLayout
+  title={`Seite nicht gefunden | ${salon.name}`}
+  description="Die angeforderte Seite existiert nicht."
+  noindex
+>
+  <TextSeite eyebrow="Fehler 404" titel="Seite nicht gefunden">
+    <p>
+      Diese Seite gibt es nicht oder nicht mehr. Über die Startseite finden Sie Leistungen, Preise
+      und unsere Kontaktdaten.
+    </p>
+  </TextSeite>
+</BaseLayout>

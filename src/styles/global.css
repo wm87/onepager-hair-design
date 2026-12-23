@@ -1,0 +1,256 @@
+/*
+ * Globale Styles: Reset, Design-Tokens, Grundtypografie und wenige geteilte Bausteine.
+ * Alles Komponentenspezifische steht als Scoped Style direkt in der jeweiligen .astro-Datei.
+ */
+@layer reset, tokens, base, bausteine, hilfsklassen;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  img,
+  picture,
+  svg,
+  iframe {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ul[role="list"] {
+    list-style: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer tokens {
+  :root {
+    --alabaster: #faf8f5;
+    --stein: #f2ece4;
+    --weiss: #ffffff;
+    --espresso: #1c1917;
+    --espresso-tief: #141210;
+
+    --text: #1c1917;
+    --text-gedaempft: #5c554f;
+    --text-hell: #f5f2ee;
+    --text-hell-gedaempft: #d6cfc7;
+
+    --rose: #8c5a52;
+    --rose-dunkel: #73463f;
+    --rose-hauch: #eadbd8;
+    --gold: #e7c675;
+    --fehler: #ffb4a9;
+    --erfolg: #9fdca2;
+
+    --linie: rgb(28 25 23 / 0.12);
+    --linie-hell: rgb(245 242 238 / 0.14);
+    --linie-gold: rgb(231 198 117 / 0.22);
+
+    --flaeche-dunkel: linear-gradient(165deg, rgb(36 31 28 / 0.9), rgb(22 19 17 / 0.95));
+
+    --schatten-sm: 0 2px 10px rgb(28 25 23 / 0.06);
+    --schatten-md: 0 12px 30px rgb(28 25 23 / 0.1);
+    --schatten-dunkel: 0 16px 36px rgb(0 0 0 / 0.3);
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1.125rem;
+    --radius-voll: 999px;
+
+    --kopfhoehe: 4.25rem;
+    --breite: 77.5rem;
+    --abstand-sektion: clamp(4rem, 9vw, 6rem);
+
+    --uebergang: 200ms ease;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    color: var(--text);
+    background-color: var(--alabaster);
+    scroll-padding-top: calc(var(--kopfhoehe) + 0.75rem);
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 3px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer bausteine {
+  .wrapper {
+    width: min(var(--breite), 100% - 2 * clamp(1rem, 4vw, 3rem));
+    margin-inline: auto;
+  }
+
+  .sektion {
+    padding-block: var(--abstand-sektion);
+  }
+
+  .sektion--dunkel {
+    color: var(--text-hell);
+    background:
+      linear-gradient(rgb(24 20 18 / 0.78), rgb(24 20 18 / 0.82)),
+      url("../assets/images/textur-dunkel.webp") center / cover var(--espresso);
+  }
+
+  .sektion--dunkel :focus-visible {
+    outline-color: var(--gold);
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rose);
+  }
+
+  .sektion--dunkel .eyebrow {
+    color: var(--gold);
+  }
+
+  .karte-dunkel {
+    border: 1px solid var(--linie-gold);
+    border-radius: var(--radius-lg);
+    background: var(--flaeche-dunkel);
+    box-shadow: var(--schatten-dunkel);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.875rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-voll);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--uebergang),
+      border-color var(--uebergang),
+      color var(--uebergang);
+  }
+
+  .btn--primaer {
+    color: var(--weiss);
+    background-color: var(--rose);
+  }
+
+  .btn--primaer:hover {
+    background-color: var(--rose-dunkel);
+  }
+
+  .btn--umriss {
+    color: var(--weiss);
+    border-color: rgb(255 255 255 / 0.45);
+    background-color: rgb(255 255 255 / 0.06);
+  }
+
+  .btn--umriss:hover {
+    background-color: rgb(255 255 255 / 0.16);
+  }
+
+  .btn--gold {
+    color: var(--espresso);
+    background-color: var(--gold);
+  }
+
+  .btn--gold:hover {
+    background-color: #f2d68d;
+  }
+
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+@layer hilfsklassen {
+  .nur-vorlesen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

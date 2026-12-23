@@ -1,0 +1,203 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+test("Sprunglink führt per Tastatur zum Inhalt", async ({ page }) => {
+  await page.keyboard.press("Tab");
+  const link = page.getByRole("link", { name: "Zum Inhalt springen" });
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
+
+test.describe("Navigation", () => {
+  test("markiert die sichtbare Sektion", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Die Leiste ist nur auf breiten Bildschirmen sichtbar.");
+    const navigation = page.getByRole("navigation", { name: "Hauptnavigation" });
+    await navigation.getByRole("link", { name: "Preise" }).click();
+    await expect(page.getByRole("heading", { name: "Preise" })).toBeInViewport();
+    await expect(navigation.locator("[aria-current]")).toHaveText("Preise");
+  });
+
+  for (const pfad of ["/", "/impressum/"]) {
+    test(`mobiles Menü funktioniert auf ${pfad}`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, "Das Menü erscheint nur auf schmalen Bildschirmen.");
+      await page.goto(pfad);
+      const oeffnen = page.getByRole("button", { name: "Menü öffnen" });
+      const menue = page.getByRole("dialog", { name: "Menü" });
+
+      await expect(menue).toBeHidden();
+      await oeffnen.click();
+      await expect(menue).toBeVisible();
+      await expect(page.getByRole("button", { name: "Menü schließen" })).toBeFocused();
+      const { violations } = await new AxeBuilder({ page }).include("#mobile-menu").analyze();
+      expect(violations).toEqual([]);
+
+      await page.keyboard.press("Escape");
+      await expect(menue).toBeHidden();
+      await expect(oeffnen).toBeFocused();
+
+      await oeffnen.click();
+      await menue.getByRole("link", { name: "Kontakt" }).click();
+      await expect(menue).toBeHidden();
+      await expect(page).toHaveURL(/\/#kontakt$/);
+      await expect(page.getByRole("heading", { name: "Kontakt", exact: true })).toBeInViewport();
+    });
+  }
+});
+
+test("Sprungziele landen genau unter der Kopfzeile", async ({ page }) => {
+  const kopfhoehe = await page
+    .locator("header")
+    .first()
+    .evaluate((kopf) => kopf.clientHeight);
+  for (const id of ["kontakt", "team", "galerie", "leistungen", "preise"]) {
+    await page.goto(`/#${id}`);
+    await expect
+      .poll(async () => {
+        const box = await page.locator(`#${id}`).boundingBox();
+        return Math.abs((box?.y ?? Infinity) - kopfhoehe);
+      })
+      .toBeLessThanOrEqual(20);
+  }
+});
+
+test("Preisfilter zeigt nur die gewählte Haarlänge", async ({ page }) => {
+  const zeile = page.getByRole("row", { name: /Dauerwelle/ });
+  const zellen = zeile.locator("td:visible");
+  await expect(zellen).toHaveText(["35,00 €", "39,00 €", "48,00 €", "57,00 €"]);
+
+  // Kein Preis darf rechts aus der Karte herausragen (Fehler der alten Version).
+  const [karte, letzte] = await Promise.all([
+    page.locator("[data-preisfilter]").boundingBox(),
+    zellen.last().boundingBox(),
+  ]);
+  expect((letzte?.x ?? 0) + (letzte?.width ?? 0)).toBeLessThanOrEqual(
+    (karte?.x ?? 0) + (karte?.width ?? 0),
+  );
+
+  const lang = page.getByRole("button", { name: "lang", exact: true });
+  await lang.click();
+  await expect(lang).toHaveAttribute("aria-pressed", "true");
+  await expect(zellen).toHaveText(["48,00 €"]);
+
+  await page.getByRole("button", { name: "Alle Längen" }).click();
+  await expect(zellen).toHaveCount(4);
+});
+
+test.describe("Galerie", () => {
+  test("öffnet, blättert und schließt mit Tastatur und Maus", async ({ page }) => {
+    const bild = page.getByRole("link", { name: /Kundin 2/ });
+    const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
+    const zaehler = galerie.getByText(/^Bild \d von \d$/);
+
+    await bild.click();
+    await expect(zaehler).toHaveText("Bild 2 von 6");
+    await expect(galerie.getByRole("img", { name: /Pixie-Cut/ })).toBeInViewport();
+    const { violations } = await new AxeBuilder({ page }).include("#lightbox").analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+
+    const [foto, text] = await Promise.all([
+      galerie.getByRole("img", { name: /Pixie-Cut/ }).boundingBox(),
+      galerie.getByText("Kundin 2", { exact: true }).boundingBox(),
+    ]);
+    expect((foto?.y ?? 0) + (foto?.height ?? 0)).toBeLessThanOrEqual(text?.y ?? 0);
+
+    await page.keyboard.press("ArrowRight");
+    await expect(zaehler).toHaveText("Bild 3 von 6");
+    await galerie.getByRole("button", { name: "Vorheriges Bild" }).click();
+    await expect(zaehler).toHaveText("Bild 2 von 6");
+
+    await galerie.getByRole("button", { name: "Kundin 1 anzeigen" }).click();
+    await page.keyboard.press("ArrowLeft");
+    await expect(zaehler).toHaveText("Bild 6 von 6");
+    await expect(galerie.getByRole("img", { name: /Hochsteckfrisur/ })).toBeInViewport();
+
+    await page.keyboard.press("Escape");
+    await expect(galerie).toBeHidden();
+    await expect(bild).toBeFocused();
+  });
+
+  test("Wischen aktualisiert den Bildzähler", async ({ page }) => {
+    await page.getByRole("link", { name: /Kundin 1/ }).click();
+    const galerie = page.getByRole("dialog", { name: "Bildergalerie" });
+    await galerie.getByRole("region", { name: "Bilder" }).evaluate((leiste) => {
+      leiste.scrollBy({ left: leiste.clientWidth, behavior: "smooth" });
+    });
+    await expect(galerie.getByText("Bild 2 von 6")).toBeVisible();
+  });
+});
+
+test("Karte wird erst nach Einwilligung geladen", async ({ page }) => {
+  await page.route(/google\.com/, (route) =>
+    route.fulfill({ contentType: "text/html", body: "Karte" }),
+  );
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.getByRole("button", { name: "Karte jetzt laden" }).click();
+  await expect(page.locator("iframe")).toHaveAttribute("title", /Standort von Hair Design DD/);
+  await expect(page.frameLocator("iframe").getByText("Karte")).toBeVisible();
+});
+
+test.describe("Kontaktformular", () => {
+  test("zeigt verständliche Fehler und setzt den Fokus", async ({ page }) => {
+    const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+    const name = formular.getByLabel("Name");
+    const email = formular.getByLabel("E-Mail");
+
+    await formular.getByRole("button", { name: "Nachricht senden" }).click();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAccessibleDescription("Bitte geben Sie Ihren Namen ein.");
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+
+    await name.fill("Ada");
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await email.fill("keine-adresse");
+    await email.blur();
+    await expect(formular.getByText(/gültige E-Mail-Adresse/)).toBeVisible();
+  });
+
+  test("bereitet ohne Endpunkt eine E-Mail vor und behauptet keinen Versand", async ({ page }) => {
+    const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+    await formular.getByLabel("Name").fill("Ada");
+    await formular.getByLabel("E-Mail").fill("ada@example.com");
+    await formular.getByLabel("Nachricht").fill("Ich hätte gern einen Termin.");
+    await formular.getByRole("button", { name: "Nachricht senden" }).click();
+    await expect(formular.getByRole("status")).toContainText("E-Mail-Programm");
+    await expect(formular.getByRole("status")).not.toContainText("Vielen Dank");
+  });
+
+  for (const { status, text } of [
+    { status: 200, text: "Ihre Nachricht wurde gesendet" },
+    { status: 500, text: "konnte nicht gesendet werden" },
+  ]) {
+    test(`meldet das Ergebnis des Formulardienstes (HTTP ${status})`, async ({ page }) => {
+      await page.route("**/test-endpunkt", (route) => route.fulfill({ status, json: {} }));
+      const formular = page.getByRole("form", { name: "Schreiben Sie uns" });
+      await formular.evaluate((form: HTMLFormElement) => {
+        form.action = "/test-endpunkt";
+        form.dataset["kontaktformular"] = "endpoint";
+      });
+      await formular.getByLabel("Name").fill("Ada");
+      await formular.getByLabel("E-Mail").fill("ada@example.com");
+      await formular.getByLabel("Nachricht").fill("Hallo");
+      await formular.getByRole("button", { name: "Nachricht senden" }).click();
+      await expect(formular.getByRole("status")).toContainText(text);
+      await expect(formular.getByLabel("Name")).toHaveValue(status === 200 ? "" : "Ada");
+    });
+  }
+});
+
+test.describe("ohne JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("bleiben Inhalte, Preise und Galeriebilder erreichbar", async ({ page, request }) => {
+    await expect(page.getByRole("button", { name: "Alle Längen" })).toBeHidden();
+    await expect(page.getByText("35,00 €").first()).toBeVisible();
+    const bild = await page.getByRole("link", { name: /Kundin 1/ }).getAttribute("href");
+    expect((await request.get(bild ?? "")).headers()["content-type"]).toBe("image/webp");
+  });
+});
