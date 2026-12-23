@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import salon from "../../src/data/salon.json" with { type: "json" };
+
 const SEITEN = [
   { pfad: "/", titel: "Hair Design DD | Friseursalon Dresden", status: 200 },
   { pfad: "/impressum/", titel: "Impressum | Hair Design DD", status: 200 },
@@ -76,6 +78,12 @@ test("Startseite bleibt im Größenbudget", async ({ page }) => {
   expect(groessen.gesamt).toBeLessThan(700_000);
 });
 
+test("Vorschaubild für geteilte Links ist erreichbar", async ({ page, request }) => {
+  await page.goto("/");
+  const bild = await page.locator("meta[property='og:image']").getAttribute("content");
+  expect((await request.get(new URL(bild ?? "").pathname)).ok()).toBe(true);
+});
+
 test("alle internen Links und Sprungziele existieren", async ({ page, request }) => {
   for (const { pfad } of SEITEN) {
     await page.goto(pfad);
@@ -92,17 +100,33 @@ test("alle internen Links und Sprungziele existieren", async ({ page, request })
   }
 });
 
+test("Demo sperrt Suchmaschinen aus und weist sich als Demo aus", async ({ page, request }) => {
+  test.skip(!salon.demo, "Gilt nur im Demo-Modus.");
+  for (const { pfad } of SEITEN) {
+    await page.goto(pfad);
+    await expect(page.locator("meta[name=robots]"), pfad).toHaveAttribute("content", "noindex");
+    await expect(page.locator("link[rel=canonical], link[rel=sitemap]"), pfad).toHaveCount(0);
+    await expect(page.locator("script[type='application/ld+json']"), pfad).toHaveCount(0);
+    await expect(page.getByText("Demo-Website"), pfad).toBeVisible();
+  }
+
+  // Crawler müssen die Seiten lesen dürfen, sonst sehen sie die noindex-Angabe nicht.
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).not.toMatch(/Disallow|Sitemap/);
+  expect((await request.get("/sitemap-index.xml")).status()).toBe(404);
+});
+
 test("Suchmaschinen erhalten Canonical, strukturierte Daten, Sitemap und robots.txt", async ({
   page,
   request,
 }) => {
+  test.skip(salon.demo, "Im Demo-Modus sind Suchmaschinen ausgesperrt.");
+  await expect(page.getByText("Demo-Website")).toHaveCount(0);
   await page.goto("/");
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /^https:\/\/[^/]+\/$/);
   const jsonLd = await page.locator("script[type='application/ld+json']").textContent();
   expect(JSON.parse(jsonLd ?? "")).toMatchObject({ "@type": "HairSalon" });
-
-  const vorschaubild = await page.locator("meta[property='og:image']").getAttribute("content");
-  expect((await request.get(new URL(vorschaubild ?? "").pathname)).ok()).toBe(true);
 
   expect(await (await request.get("/robots.txt")).text()).toContain("sitemap-index.xml");
   const sitemap = await (await request.get("/sitemap-0.xml")).text();

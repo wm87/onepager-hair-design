@@ -10,6 +10,7 @@ const jahr = new Date().getFullYear();
     <p>
       © {jahr} {salon.name} – Alle Rechte vorbehalten
     </p>
+    {salon.demo && <p>Demo-Website: Salon, Kontaktdaten und Preise sind frei erfunden.</p>}
     <nav aria-label="Rechtliches">
       <ul role="list">
         {RECHTLICHES.map(({ href, label }) => (

@@ -14,7 +14,8 @@ const mapOrigin = new URL(salon.kontakt.karte.src).origin;
 export default defineConfig({
   site,
   trailingSlash: "ignore",
-  integrations: [sitemap()],
+  // Eine Demo soll nicht gefunden werden und bekommt deshalb keine Sitemap.
+  integrations: salon.demo ? [] : [sitemap()],
   // Verlustfrei: Der Astro-Standard "jsx" verschluckt Leerzeichen an Zeilenumbrüchen im Fließtext.
   compressHTML: true,
   // Das gesamte CSS ist klein genug, um den blockierenden Zusatzabruf zu sparen.

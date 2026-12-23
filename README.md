@@ -1,6 +1,9 @@
 # Hair Design DD
 
-Onepager für einen Friseursalon in Dresden, gebaut mit **Astro 7** als vollständig statische Website: schnell, barrierearm, ohne externe Dienste beim Seitenaufruf.
+Muster-Onepager für einen Friseursalon, gebaut mit **Astro 7** als vollständig statische Website: schnell, barrierearm, ohne externe Dienste beim Seitenaufruf.
+
+> [!NOTE]
+> **Dies ist ein Demo-Projekt.** Der Salon, die Kontaktdaten und die Preise sind frei erfunden, die Personenfotos sind Stockfotos. Suchmaschinen sind ausgesperrt, siehe [Demo-Modus](#demo-modus).
 
 [![Startseite von Hair Design DD](./docs/showcase/00-startseite.jpg)](./docs/showcase/00-startseite.jpg)
 
@@ -98,11 +101,24 @@ Grundsätze:
 - Eine strikte Content Security Policy wird beim Build als `<meta>`-Element erzeugt.
 - Empfohlen als HTTP-Header beim Hoster, weil sie sich nicht im HTML setzen lassen: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Content-Security-Policy: frame-ancestors 'none'`.
 
-## Veröffentlichung
+## Demo-Modus
 
-1. `npm run check:golive` ausführen und alle offenen Punkte erledigen.
-2. `SITE_URL` in der Build-Umgebung setzen (siehe `.env.example`).
-3. `npm run build` ausführen und `dist/` auf einen statischen Webhost legen.
+Der Schalter `demo` am Anfang von `src/data/salon.json` steuert alles gemeinsam:
+
+|                                 | `"demo": true` (Standard)               | `"demo": false`              |
+| ------------------------------- | --------------------------------------- | ---------------------------- |
+| Suchmaschinen                   | ausgesperrt (`noindex` auf jeder Seite) | erlaubt, mit Canonical-Links |
+| Sitemap und strukturierte Daten | keine                                   | vorhanden                    |
+| Hinweis in der Fußzeile         | sichtbar                                | keiner                       |
+
+`robots.txt` erlaubt das Lesen auch im Demo-Modus. Das ist Absicht: Nur wenn Suchmaschinen die Seite lesen dürfen, sehen sie die `noindex`-Angabe.
+
+## Veröffentlichung für einen echten Salon
+
+1. In `src/data/salon.json` den Schalter `demo` auf `false` setzen.
+2. `npm run check:golive` ausführen und alle offenen Punkte erledigen.
+3. `SITE_URL` in der Build-Umgebung setzen (siehe `.env.example`).
+4. `npm run build` ausführen und `dist/` auf einen statischen Webhost legen.
 
 Nicht automatisch prüfbar sind die rechtliche Vollständigkeit von Impressum und Datenschutzerklärung, die Bildrechte sowie die fachliche Richtigkeit der Preise.
 
