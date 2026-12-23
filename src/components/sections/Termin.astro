@@ -947,6 +947,25 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     outline-color: var(--gold);
   }
 
+  /* Handys: „Zurück“ und „Termin buchen“ bleiben in einer Zeile, notfalls ohne Pfeile. */
+  @media (width < 30rem) {
+    .tasten:not(.tasten--mitte) {
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+
+    .tasten:not(.tasten--mitte) .btn {
+      padding-inline: 1rem;
+      white-space: nowrap;
+    }
+  }
+
+  @media (width < 23rem) {
+    .tasten:not(.tasten--mitte) :global(svg) {
+      display: none;
+    }
+  }
+
   @media (width >= 40rem) {
     .felder {
       grid-template-columns: repeat(2, minmax(0, 1fr));
