@@ -144,7 +144,7 @@ Nicht automatisch prüfbar sind die rechtliche Vollständigkeit von Impressum un
 
 ## Lizenz
 
-Der Code steht unter der [MIT-Lizenz](./LICENSE) und darf frei verwendet, verändert und weitergegeben werden.
+Der Code steht unter der [MIT-Lizenz](./LICENSE) und darf frei verwendet, verändert und weitergegeben werden. Das gilt auch für Logo und Zierlinie, die eigens für dieses Projekt gezeichnet wurden.
 
 **Ausgenommen sind die Bilder:** Die Stockfotos in `src/assets/images/` und die Screenshots in `docs/showcase/`, auf denen sie zu sehen sind, gehören nicht zur MIT-Lizenz. Für sie gelten die Bedingungen des jeweiligen Anbieters. Bei einer Weiterverwendung bitte durch eigene Bilder ersetzen.
 
