@@ -122,7 +122,7 @@ test("Demo sperrt Suchmaschinen aus und weist sich als Demo aus", async ({ page,
     await expect(page.locator("meta[name=robots]"), pfad).toHaveAttribute("content", "noindex");
     await expect(page.locator("link[rel=canonical], link[rel=sitemap]"), pfad).toHaveCount(0);
     await expect(page.locator("script[type='application/ld+json']"), pfad).toHaveCount(0);
-    await expect(page.getByText("Demo-Website"), pfad).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByText("Demo-Website"), pfad).toBeVisible();
   }
 
   // Crawler müssen die Seiten lesen dürfen, sonst sehen sie die noindex-Angabe nicht.
@@ -137,7 +137,7 @@ test("Suchmaschinen erhalten Canonical, strukturierte Daten, Sitemap und robots.
   request,
 }) => {
   test.skip(salon.demo, "Im Demo-Modus sind Suchmaschinen ausgesperrt.");
-  await expect(page.getByText("Demo-Website")).toHaveCount(0);
+  await expect(page.getByRole("contentinfo").getByText("Demo-Website")).toHaveCount(0);
   await page.goto("./");
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute("href", /^https:\/\/\S+\/$/);
   const jsonLd = await page.locator("script[type='application/ld+json']").textContent();
