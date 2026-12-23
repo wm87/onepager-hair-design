@@ -28,6 +28,9 @@ export function initKontaktformular(): void {
   const button = form?.querySelector<HTMLButtonElement>("[type='submit']");
   if (!form || !status || !button) return;
 
+  // Ohne Endpunkt ist die Schaltfläche gesperrt, bis dieses Skript den Versand übernimmt.
+  button.disabled = false;
+
   const felder = [...form.querySelectorAll<Feld>("[required]")];
   const zeigeStatus = (text: string, art: "erfolg" | "fehler") => {
     status.dataset["art"] = art;

@@ -59,8 +59,7 @@ routeUrl.searchParams.set(
       <form
         class="formular"
         method="post"
-        action={formular.endpoint ?? `mailto:${email}`}
-        enctype={formular.endpoint ? undefined : "text/plain"}
+        action={formular.endpoint}
         aria-labelledby="formular-titel"
         data-kontaktformular={formular.endpoint ? "endpoint" : "mailto"}
         data-email={email}
@@ -120,7 +119,17 @@ routeUrl.searchParams.set(
           <a href={withBase("/datenschutz/")}>Datenschutzerklärung</a>.
         </p>
 
-        <button class="btn btn--primaer" type="submit">
+        {/* Ohne Endpunkt übernimmt das Skript den Versand. Ein mailto-Ziel im Formular stuft Chrome als unsicher ein. */}
+        {!formular.endpoint && (
+          <noscript>
+            <p>
+              Das Formular benötigt JavaScript. Schreiben Sie uns gern direkt an{" "}
+              <a href={`mailto:${email}`}>{email}</a>.
+            </p>
+          </noscript>
+        )}
+
+        <button class="btn btn--primaer" type="submit" disabled={!formular.endpoint}>
           Nachricht senden
           <ArrowRight size={18} aria-hidden="true" />
         </button>
@@ -271,7 +280,7 @@ routeUrl.searchParams.set(
     color: var(--text-hell-gedaempft);
   }
 
-  .datenschutz a {
+  :is(.datenschutz, noscript) a {
     color: var(--gold);
   }
 
