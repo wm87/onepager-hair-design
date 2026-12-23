@@ -184,27 +184,26 @@ export interface Oeffnungsstatus {
   offen: boolean;
   /** Bei geöffnetem Salon das Ende, sonst der Beginn der nächsten Öffnung. */
   wechsel: Zeitpunkt;
-  /** Fällt bis zur nächsten Öffnung ein Feier- oder Schließtag an? */
-  feiertags: boolean;
+  /** Geöffnet, aber morgen ist Feier- oder Schließtag: Das sollte man vor dem Losgehen wissen. */
+  morgenGeschlossen: boolean;
 }
 
 /** Ist der Salon gerade geöffnet, und wann ändert sich das? */
 export function oeffnungsstatus(jetzt: Zeitpunkt, regeln: Oeffnungsregeln): Oeffnungsstatus | null {
-  let feiertags = false;
   for (let abstand = 0; abstand < 31; abstand++) {
     const tag = plusTage(jetzt.tag, abstand);
     const oeffnung = oeffnungAm(tag, regeln);
-    if (!oeffnung) {
-      feiertags ||= schliesstagAm(tag, regeln) !== undefined;
-      continue;
-    }
+    if (!oeffnung) continue;
     if (abstand > 0 || jetzt.minuten < oeffnung.beginn) {
-      return { offen: false, wechsel: { tag, minuten: oeffnung.beginn }, feiertags };
+      return {
+        offen: false,
+        wechsel: { tag, minuten: oeffnung.beginn },
+        morgenGeschlossen: false,
+      };
     }
     if (jetzt.minuten < oeffnung.ende) {
-      // Geöffnet, aber morgen ist zu: Das sollte man vor dem Losgehen wissen.
-      feiertags = schliesstagAm(plusTage(tag, 1), regeln) !== undefined;
-      return { offen: true, wechsel: { tag, minuten: oeffnung.ende }, feiertags };
+      const morgenGeschlossen = schliesstagAm(plusTage(tag, 1), regeln) !== undefined;
+      return { offen: true, wechsel: { tag, minuten: oeffnung.ende }, morgenGeschlossen };
     }
   }
   return null;

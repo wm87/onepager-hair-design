@@ -15,18 +15,17 @@ function zeigeOeffnung(daten: Termindaten, jetzt: Zeitpunkt): void {
   const wann = formatTagRelativ(tag, jetzt.tag).replace(/^(?:Heute|Morgen)$/, (wort) =>
     wort.toLowerCase(),
   );
+  // Dass sonntags und an Feiertagen zu ist, steht schon bei den Öffnungszeiten darüber.
   const zeilen = status.offen
     ? [
-        "Jetzt geöffnet",
-        `bis ${kurzeUhrzeit(minuten)}${status.feiertags ? ", morgen geschlossen" : ""}`,
+        `Jetzt geöffnet bis ${kurzeUhrzeit(minuten)}`,
+        status.morgenGeschlossen ? "Morgen haben wir zu" : "",
       ]
-    : [
-        status.feiertags ? "Feiertags geschlossen" : "Zurzeit geschlossen",
-        `Öffnet ${wann} um ${kurzeUhrzeit(minuten)}`,
-      ];
+    : [`Öffnet ${wann} um ${kurzeUhrzeit(minuten)}`, ""];
   for (const element of document.querySelectorAll<HTMLElement>("[data-oeffnungsstatus]")) {
     element.querySelectorAll("span").forEach((zeile, index) => {
       zeile.textContent = zeilen[index] ?? "";
+      zeile.hidden = !zeilen[index];
     });
     element.dataset["offen"] = String(status.offen);
     element.classList.remove("wartet");

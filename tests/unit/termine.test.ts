@@ -154,7 +154,7 @@ describe("Öffnungsstatus", () => {
     expect(oeffnungsstatus({ tag: MONTAG, minuten: 600 }, regeln)).toEqual({
       offen: true,
       wechsel: { tag: MONTAG, minuten: 720 },
-      feiertags: false,
+      morgenGeschlossen: false,
     });
   });
 
@@ -163,29 +163,18 @@ describe("Öffnungsstatus", () => {
     expect(oeffnungsstatus({ tag: "2026-12-23", minuten: 1100 }, regeln)).toEqual({
       offen: false,
       wechsel: { tag: MONTAG, minuten: 540 },
-      feiertags: true,
+      morgenGeschlossen: false,
     });
-  });
-
-  it("nennt keinen Feiertag, wenn nur Feierabend oder Sonntag ist", () => {
-    for (const jetzt of [
-      { tag: MONTAG, minuten: 1100 },
-      { tag: "2027-01-09", minuten: 1100 },
-      { tag: MONTAG, minuten: 300 },
-    ]) {
-      expect(oeffnungsstatus(jetzt, regeln), jetzt.tag).toMatchObject({
-        offen: false,
-        feiertags: false,
-      });
-    }
   });
 
   it("warnt während der Öffnung, wenn der nächste Tag ein Feiertag ist", () => {
     expect(oeffnungsstatus({ tag: "2026-12-23", minuten: 600 }, regeln)).toMatchObject({
       offen: true,
-      feiertags: true,
+      morgenGeschlossen: true,
     });
-    expect(oeffnungsstatus({ tag: "2027-01-09", minuten: 550 }, regeln)?.feiertags).toBe(false);
+    expect(oeffnungsstatus({ tag: "2027-01-09", minuten: 550 }, regeln)?.morgenGeschlossen).toBe(
+      false,
+    );
   });
 });
 

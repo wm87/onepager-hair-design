@@ -296,16 +296,16 @@ test.describe("Feiertage", () => {
     const karte = page.getByRole("complementary", { name: "Termin und Öffnungszeiten" });
     const status = karte.locator("[data-oeffnungsstatus]");
     const faelle = [
-      ["2026-12-23T09:00:00Z", /Jetzt geöffnet\s*bis 18\sUhr, morgen geschlossen/],
-      ["2026-12-23T17:30:00Z", /Feiertags geschlossen\s*Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr/],
-      ["2026-12-25T10:00:00Z", /Feiertags geschlossen/],
-      ["2026-12-28T17:30:00Z", /Zurzeit geschlossen\s*Öffnet morgen um 9\sUhr/],
-      ["2027-05-05T20:00:00Z", /Feiertags geschlossen\s*Öffnet Fr\.?, 7\.\sMai um 9\sUhr/],
+      ["2026-12-23T09:00:00Z", /^\s*Jetzt geöffnet bis 18\sUhr\s*Morgen haben wir zu\s*$/],
+      ["2026-12-23T17:30:00Z", /^\s*Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr\s*$/],
+      ["2026-12-28T10:00:00Z", /^\s*Jetzt geöffnet bis 18\sUhr\s*$/],
+      ["2026-12-28T17:30:00Z", /^\s*Öffnet morgen um 9\sUhr\s*$/],
+      ["2027-05-05T20:00:00Z", /^\s*Öffnet Fr\.?, 7\.\sMai um 9\sUhr\s*$/],
     ] as const;
     for (const [zeitpunkt, text] of faelle) {
       await page.clock.setFixedTime(new Date(zeitpunkt));
       await page.goto("./");
-      await expect(status, zeitpunkt).toContainText(text);
+      await expect(status, zeitpunkt).toHaveText(text);
     }
     for (const bereich of [karte, page.locator("#kontakt"), page.getByRole("contentinfo")]) {
       await expect(bereich).toContainText(/So & Feiertage\s*geschlossen/);

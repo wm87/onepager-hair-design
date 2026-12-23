@@ -89,8 +89,8 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
         {formatRuhetage(kontakt.oeffnungszeiten)} <strong>geschlossen</strong>
       </p>
       <p class="karte__status wartet" data-oeffnungsstatus>
-        <span>Öffnungszeiten</span>
-        <span>werden geprüft</span>
+        <span>Öffnungszeiten werden geprüft</span>
+        <span hidden></span>
       </p>
     </aside>
   </div>
@@ -279,7 +279,6 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
   }
 
   .karte__status span:first-child {
-    font-size: 0.94rem;
     font-weight: 600;
     color: var(--text-hell);
   }
