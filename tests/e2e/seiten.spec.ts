@@ -81,6 +81,14 @@ test("Kontaktkarte steht ab Tabletbreite neben dem Text, auf Handys darunter", a
   else expect(karte.y).toBeGreaterThan(text.y + text.height);
 });
 
+test("Fußzeile sitzt auch auf kurzen Seiten am unteren Rand", async ({ page, viewport }) => {
+  const hoehe = 1400;
+  await page.setViewportSize({ width: viewport?.width ?? 1280, height: hoehe });
+  await page.goto("./gibt-es-nicht/");
+  const fusszeile = await page.getByRole("contentinfo").boundingBox();
+  expect(Math.round((fusszeile?.y ?? 0) + (fusszeile?.height ?? 0))).toBe(hoehe);
+});
+
 test("Startseite bleibt im Größenbudget", async ({ page }) => {
   const groessen = { script: 0, gesamt: 0 };
   page.on("response", async (antwort) => {
