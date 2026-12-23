@@ -50,21 +50,20 @@ test.describe("Navigation", () => {
   }
 });
 
-test("Sprungziele landen genau unter der Kopfzeile", async ({ page }) => {
+test("Sprungziele landen ohne Spalt unter der Kopfzeile", async ({ page }) => {
   // Ohne Animation: Ein Adressaufruf mitten im sanften Scrollen ginge sonst verloren.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const kopfhoehe = await page
-    .locator("header")
-    .first()
-    .evaluate((kopf) => kopf.clientHeight);
   for (const id of ["kontakt", "team", "galerie", "leistungen", "preise"]) {
     await page.goto(`./#${id}`);
-    await expect
-      .poll(async () => {
-        const box = await page.locator(`#${id}`).boundingBox();
-        return Math.abs((box?.y ?? Infinity) - kopfhoehe);
-      })
-      .toBeLessThanOrEqual(20);
+    // Positiv hieße: Unter der Kopfzeile ist noch ein Streifen der vorherigen Sektion zu sehen.
+    const spalt = () =>
+      page.evaluate((ziel) => {
+        const kopf = document.querySelector("header")?.getBoundingClientRect();
+        const sektion = document.getElementById(ziel)?.getBoundingClientRect();
+        return kopf && sektion ? sektion.top - kopf.bottom : Infinity;
+      }, id);
+    await expect.poll(spalt, { message: id }).toBeLessThanOrEqual(0);
+    expect(await spalt(), id).toBeGreaterThan(-3);
   }
 });
 
