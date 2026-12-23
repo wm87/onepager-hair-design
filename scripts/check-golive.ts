@@ -5,7 +5,7 @@
 import leistungen from "../src/data/leistungen.json" with { type: "json" };
 import salon from "../src/data/salon.json" with { type: "json" };
 
-const PLATZHALTER = /muster(?:stra|frau|mann)|platzhalter|123 ?456|deine_/i;
+const PLATZHALTER = /muster(?:stra|frau|mann|text)|platzhalter|123 ?456|deine_/i;
 
 function findePlatzhalter(wert: unknown, pfad: string): string[] {
   if (typeof wert === "string") return PLATZHALTER.test(wert) ? [`${pfad}: „${wert}“`] : [];
