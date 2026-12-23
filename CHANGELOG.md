@@ -6,7 +6,7 @@ Die Online-Terminvergabe wurde von Anfang bis Ende geprüft. Freie Zeiten und Fe
 
 ### Neu
 
-- Feiertage und Schließtage stehen mit Namen im Kalender. Startkarte, Kontakt und Fußzeile nennen „So & Feiertage geschlossen“, und der Öffnungshinweis warnt am Tag davor.
+- Feiertage und Schließtage stehen mit Namen im Kalender. Startkarte, Kontakt und Fußzeile nennen „So & Feiertage geschlossen“, und am Tag davor steht dort „Morgen haben wir zu“.
 - Gebuchte Termine bleiben beim Buchen eines weiteren erreichbar. Überschneiden sich zwei, gibt es einen Hinweis.
 - Die Zurück-Geste des Browsers führt in der Buchung einen Schritt zurück.
 - Nach „Termin bei …“ steht die Wunschperson gleich über den Leistungen. Was sie nicht anbietet, ist gekennzeichnet.
