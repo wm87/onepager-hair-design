@@ -66,6 +66,21 @@ for (const { pfad, titel, status } of SEITEN) {
   });
 }
 
+test("Kontaktkarte steht ab Tabletbreite neben dem Text, auf Handys darunter", async ({
+  page,
+  viewport,
+}) => {
+  await page.goto("./");
+  const [text, karte] = await Promise.all([
+    page.getByRole("heading", { level: 1 }).boundingBox(),
+    page.getByRole("complementary", { name: "Termin und Öffnungszeiten" }).boundingBox(),
+  ]);
+  if (!text || !karte) throw new Error("Hero ist nicht sichtbar.");
+
+  if ((viewport?.width ?? 0) >= 640) expect(karte.x).toBeGreaterThanOrEqual(text.x + text.width);
+  else expect(karte.y).toBeGreaterThan(text.y + text.height);
+});
+
 test("Startseite bleibt im Größenbudget", async ({ page }) => {
   const groessen = { script: 0, gesamt: 0 };
   page.on("response", async (antwort) => {
