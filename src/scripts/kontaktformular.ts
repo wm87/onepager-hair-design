@@ -91,12 +91,14 @@ export function initKontaktformular(): void {
       return typeof eintrag === "string" ? eintrag.trim() : "";
     };
     const empfaenger = form.dataset["email"] ?? "";
-    window.location.href = createMailtoUrl(empfaenger, {
+    const link = document.createElement("a");
+    link.href = createMailtoUrl(empfaenger, {
       name: wert("name"),
       email: wert("email"),
       betreff: wert("betreff"),
       nachricht: wert("nachricht"),
     });
+    link.click();
     zeigeStatus(
       `Ihr E-Mail-Programm öffnet sich mit der vorbereiteten Nachricht – bitte dort noch absenden. Falls sich nichts öffnet, schreiben Sie uns an ${empfaenger}.`,
       "erfolg",

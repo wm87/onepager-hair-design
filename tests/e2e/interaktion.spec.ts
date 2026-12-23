@@ -2,6 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
+  // E-Mail-Links abfangen: Sonst öffnet jeder Testlauf das echte Mailprogramm des Rechners.
+  await page.addInitScript(() => {
+    const klick = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "click")
+      ?.value as () => void;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.protocol === "mailto:") document.documentElement.dataset["mailto"] = this.href;
+      else klick.call(this);
+    };
+  });
   await page.goto("./");
 });
 
@@ -169,6 +178,10 @@ test.describe("Kontaktformular", () => {
     await formular.getByLabel("E-Mail").fill("ada@example.com");
     await formular.getByLabel("Nachricht").fill("Ich hätte gern einen Termin.");
     await formular.getByRole("button", { name: "Nachricht senden" }).click();
+    const mail = new URL((await page.locator("html").getAttribute("data-mailto")) ?? "");
+    expect(mail.pathname).toBe("kontakt@hair-design-dd.de");
+    expect(mail.searchParams.get("subject")).toBe("Anfrage von Ada");
+    expect(mail.searchParams.get("body")).toContain("Ich hätte gern einen Termin.");
     await expect(formular.getByRole("status")).toContainText("E-Mail-Programm");
     await expect(formular.getByRole("status")).not.toContainText("Vielen Dank");
   });
