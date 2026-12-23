@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist/", ".astro/", ".claude/", "backup/", "playwright-report/", "test-results/"]),
+  globalIgnores(["dist/", ".astro/", ".claude/", "playwright-report/", "test-results/"]),
   {
     files: ["**/*.ts"],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],

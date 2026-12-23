@@ -1,7 +1,6 @@
 dist/
 .astro/
 .claude/
-backup/
 playwright-report/
 test-results/
 package-lock.json
