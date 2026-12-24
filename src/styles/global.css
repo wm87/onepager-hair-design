@@ -289,6 +289,26 @@
   }
 }
 
+/* In der Galerie wächst nur das Bild; alles andere wechselt sofort. */
+[data-uebergang="galerie"] {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+  }
+
+  &::view-transition-group(galeriebild) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &::view-transition-old(galeriebild),
+  &::view-transition-new(galeriebild) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 /*
  * Elemente gleiten beim Hereinscrollen an ihren Platz. Bewusst ohne Ausblenden:
  * Der Text bleibt immer lesbar, auch in Browsern ohne scrollgesteuerte Animationen.

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { WOCHENTAGE } from "@/lib/kalender";
+import { FORMEN } from "@/lib/look";
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
@@ -8,6 +9,16 @@ const httpsUrl = z.url({ protocol: /^https$/ });
 /** Pfad relativ zu `src/assets/images/`, z. B. `galerie/galerie-01.jpg`. */
 const bildPfad = z.string().regex(/^[\w-]+(?:\/[\w-]+)*\.(?:jpe?g|png|webp|avif)$/, {
   error: "Erwartet wird ein Pfad relativ zu src/assets/images/, z. B. galerie/galerie-01.jpg",
+});
+
+const farbwert = z.string().regex(/^#[\da-f]{6}$/, {
+  error: "Erwartet wird eine Farbe wie #deaa54.",
+});
+const farbton = z.strictObject({
+  id: text,
+  name: text,
+  /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
+  farben: z.tuple([farbwert, farbwert, farbwert, farbwert]),
 });
 
 const eindeutigeIds = (eintraege: readonly { id: string }[]) =>
@@ -125,23 +136,32 @@ export const salonSchema = z.strictObject({
       .min(1),
     karte: z.strictObject({ eyebrow: text, text }),
   }),
-  farbstudio: z.strictObject({
+  atelier: z.strictObject({
     titel: text,
     intro: text,
+    /** Im ersten Ton hängt die Strähne, bis jemand eine Farbe wählt. */
     toene: z
+      .tuple([farbton], farbton)
+      .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
+    formen: z
       .array(
         z.strictObject({
-          id: text,
+          id: z.enum(FORMEN),
           name: text,
-          text,
-          /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
-          farben: z.array(z.string().regex(/^#[\da-f]{6}$/)).length(4),
+          /** Handgriff, der nach Farbe oder Schnitt extra dazukommt. */
+          styling: text.optional(),
         }),
       )
-      .min(2)
-      .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
-    /** `id` der buchbaren Leistung in `termine.json`, zu der die Wunschfarbe führt. */
-    termin: text,
+      .min(1),
+    /** Haarlänge beim Öffnen der Seite, `key` einer Spalte der Damenpreise. */
+    startlaenge: text,
+    /** Welche buchbare Leistung in `termine.json` zu welchem Wunsch gehört. */
+    termine: z.strictObject({
+      schnitt: text,
+      farbe: text,
+      farbeUndSchnitt: text,
+      formen: z.partialRecord(z.enum(FORMEN), text),
+    }),
   }),
   team: z.strictObject({
     titel: text,
@@ -263,8 +283,8 @@ export const termineSchema = z.strictObject({
             z.strictObject({
               id: text,
               titel: text,
-              /** Name der Position in der Preisliste, von dort kommt der Preis. */
-              preisVon: text,
+              /** Name der Position in der Preisliste, von dort kommt der Preis. Mehrere werden addiert. */
+              preisVon: z.union([text, z.array(text).min(2)]),
               /** Minuten, bei Bedarf je Haarlänge. */
               dauer: z.union([minuten, z.record(z.string(), minuten)]),
               /** Fragt bei der Buchung nach einer Wunschfarbe. */

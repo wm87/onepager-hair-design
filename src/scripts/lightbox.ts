@@ -1,3 +1,37 @@
+/** Lässt das Vorschaubild zur Großansicht heranwachsen, wo der Browser das kann. */
+function wachseZu(vorschaubild: HTMLElement, oeffne: () => HTMLElement | null): void {
+  const { startViewTransition } = document as { startViewTransition?: unknown };
+  if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    oeffne();
+    return;
+  }
+  const seite = document.documentElement;
+  const NAME = "galeriebild";
+  let gross: HTMLElement | null = null;
+  seite.dataset["uebergang"] = "galerie";
+  vorschaubild.style.viewTransitionName = NAME;
+  const uebergang = document.startViewTransition(() => {
+    vorschaubild.style.viewTransitionName = "";
+    gross = oeffne();
+    if (gross) gross.style.viewTransitionName = NAME;
+  });
+  void uebergang.finished.finally(() => {
+    if (gross) gross.style.viewTransitionName = "";
+    delete seite.dataset["uebergang"];
+  });
+}
+
+/** Wartet kurz auf die Großansicht; `true`, wenn sie beim Öffnen schon zu sehen wäre. */
+async function ladeVor(bild: HTMLImageElement): Promise<boolean> {
+  // Im geschlossenen Dialog lädt der Browser sonst nichts.
+  bild.loading = "eager";
+  await Promise.race([
+    bild.decode().catch(() => undefined),
+    new Promise((weiter) => setTimeout(weiter, 300)),
+  ]);
+  return bild.complete && bild.naturalWidth > 0;
+}
+
 /** Bildergalerie als nativer Dialog: Öffnen, Blättern, Tastatursteuerung und Bildzähler. */
 export function initLightbox(): void {
   const dialog = document.querySelector<HTMLDialogElement>("#lightbox");
@@ -50,13 +84,27 @@ export function initLightbox(): void {
     if (dialog.open) zeige(aktuell, "instant");
   });
 
+  let oeffnetGerade = false;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-lightbox-index]")) {
     link.addEventListener("click", (event) => {
       // Neuer Tab, Download usw. sollen wie bei jedem normalen Link funktionieren.
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      dialog.showModal();
-      zeige(Number(link.dataset["lightboxIndex"]), "instant");
+      const index = Number(link.dataset["lightboxIndex"]);
+      const gross = folien[index]?.querySelector("img");
+      if (!gross || oeffnetGerade) return;
+      const oeffne = () => {
+        oeffnetGerade = false;
+        dialog.showModal();
+        zeige(index, "instant");
+        return gross;
+      };
+      oeffnetGerade = true;
+      void ladeVor(gross).then((bereit) => {
+        // Ein Bild, das noch lädt, kann nicht heranwachsen: Dann öffnet sich die Ansicht ohne Übergang.
+        if (bereit) wachseZu(link.querySelector("img") ?? link, oeffne);
+        else oeffne();
+      });
     });
   }
 

@@ -26,7 +26,7 @@ async function pruefeBarrierefreiheit(page: Page) {
 /** Geht mit Haarschnitt für langes Haar bis zur Zeitauswahl. */
 async function bisZurZeit(page: Page, person = "Egal") {
   await page.getByRole("radio", { name: /^Waschen, Schneiden, Föhnen/ }).check();
-  await page.getByRole("radio", { name: /^lang/ }).check();
+  await buchung(page).getByRole("radio", { name: /^lang/ }).check();
   await weiter(page);
   await page.getByRole("radio", { name: new RegExp(`^${person}`) }).check();
   await weiter(page);
@@ -103,16 +103,19 @@ test("Termin buchen, wiederfinden und absagen", async ({ page }) => {
   await bisZurZeit(page);
   await expect(page.locator(`input[name="zeit"][value="${wert}"]`)).toHaveCount(0);
 
-  // … bis der Termin abgesagt ist.
-  await page.reload();
+  // … bis der Termin abgesagt ist. Die angefangene Buchung wartet so lange.
+  await buchung(page)
+    .locator("[data-eigene]")
+    .getByRole("button", { name: /Waschen, Schneiden, Föhnen/ })
+    .click();
+  await expect(page.getByRole("button", { name: "Buchung fortsetzen" })).toBeVisible();
   await page.getByRole("button", { name: "Termin absagen" }).click();
   const rueckfrage = page.getByRole("dialog", { name: "Termin absagen?" });
   await expect(rueckfrage).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include("[data-rueckfrage]").analyze();
   expect(violations).toEqual([]);
   await rueckfrage.getByRole("button", { name: "Ja, absagen" }).click();
-  await expect(page.getByRole("heading", { name: "Was dürfen wir für Sie tun?" })).toBeFocused();
-  await bisZurZeit(page);
+  await expect(page.getByRole("heading", { name: "Wann passt es Ihnen?" })).toBeFocused();
   await expect(page.locator(`input[name="zeit"][value="${wert}"]`)).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
@@ -204,7 +207,7 @@ test("Einstiege übernehmen Leistung, Person und Wunschfarbe", async ({ page }) 
     .getByRole("link", { name: /Schneiden & Föhnen/ })
     .click();
   await expect(page.getByRole("group", { name: "Wie lang ist Ihr Haar?" })).toBeInViewport();
-  await expect(page.getByRole("radio", { name: /^mittellang/ })).toBeFocused();
+  await expect(buchung(page).getByRole("radio", { name: /^mittellang/ })).toBeFocused();
 });
 
 test("Wunschperson ist sofort sichtbar und gilt über mehrere Leistungen", async ({ page }) => {
@@ -245,7 +248,9 @@ test("schlägt im Startbereich den nächsten freien Termin vor und zeigt die Öf
   page,
 }) => {
   const karte = page.getByRole("complementary", { name: "Termin und Öffnungszeiten" });
-  await expect(karte).toContainText(/Nächster freier Termin\s*Mo\.?, 28\.\sDez\.?, \d+(:30)?\sUhr/);
+  await expect(karte).toContainText(
+    /Nächster freier Termin\s*ab Mo\.?, 28\.\sDez\.?, \d+(:30)?\sUhr/,
+  );
   await expect(karte).toContainText(/Öffnet Mo\.?, 28\.\sDez\.? um 9\sUhr/);
 
   // Der Hinweis passt auf allen Größen in eine Zeile und wiederholt nicht, was darüber steht.

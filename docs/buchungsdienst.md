@@ -25,7 +25,7 @@ GET {endpoint}/belegungen?von=2026-12-23&bis=2027-02-21
 
 `mitglied` ist die `id` aus `termine.json`. Alle Zeiten gelten in der Ortszeit des Salons (`Europe/Berlin`). Die Antwort enthält bewusst keine Angaben zu Kundinnen und Kunden.
 
-Abgerufen wird erst, wenn jemand die Zeitauswahl öffnet, nicht schon beim Seitenaufruf. Uhrzeiten haben immer die Form `HH:MM`. Fehlt etwas, ist eine Uhrzeit unlesbar oder dauert die Antwort länger als 15 Sekunden, zeigt die Website keine Zeiten, sondern eine Meldung mit Telefonnummer und „Erneut versuchen“.
+Abgerufen wird erst, wenn jemand im Atelier einen Look wählt oder die Zeitauswahl öffnet, nicht schon beim Seitenaufruf. Uhrzeiten haben immer die Form `HH:MM`. Fehlt etwas, ist eine Uhrzeit unlesbar oder dauert die Antwort länger als 15 Sekunden, zeigt die Website keine Zeiten, sondern eine Meldung mit Telefonnummer und „Erneut versuchen“.
 
 ## Termin buchen
 

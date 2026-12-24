@@ -2,7 +2,7 @@
 import Menu from "@lucide/astro/icons/menu";
 import Phone from "@lucide/astro/icons/phone";
 
-import logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo.svg";
 import MobileMenu from "@/components/layout/MobileMenu.astro";
 import { SEKTIONEN } from "@/config/navigation";
 import { onlineTermine, salon } from "@/lib/content";
@@ -14,7 +14,7 @@ const { telefon } = salon.kontakt;
 <header class="kopf">
   <div class="wrapper kopf__zeile">
     <a class="marke" href={withBase("/")}>
-      <img src={logo.src} alt="" width="38" height="38" />
+      <Logo width="38" height="38" aria-hidden="true" />
       <span>{salon.name}</span>
       <span class="nur-vorlesen">– Startseite</span>
     </a>
@@ -83,6 +83,10 @@ const { telefon } = salon.kontakt;
     align-items: center;
     gap: 0.75rem;
     height: 100%;
+  }
+
+  .marke :global(svg path:last-child) {
+    transition: fill 900ms ease;
   }
 
   .marke {

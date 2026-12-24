@@ -1,100 +1,51 @@
+import type { Form } from "@/lib/look";
+import { legeStraehne, PUNKTE, type Rechteck } from "@/lib/straehnenverlauf";
+import {
+  alsFarbwerte,
+  ANTEILE,
+  erstelleHaarzeichner,
+  type Farbton,
+  type Schnittrest,
+} from "@/scripts/haarzeichner";
+
 /**
- * Bewegliche Haarsträhne: Jedes Haar ist ein schmales Band entlang einer gemeinsamen Kurve.
- * Die Grafikkarte berechnet alle Haare; hier bewegen sich nur die wenigen Kurvenpunkte an Federn.
- * Gezeichnet wird ausschließlich, solange sich etwas bewegt.
+ * Die große Strähne im Atelier: Man kann sie kämmen, färben, formen und schneiden. Es bewegen sich
+ * nur die wenigen Kurvenpunkte an Federn, und gezeichnet wird nur, solange sich etwas bewegt.
  */
-
-import { PUNKTE, legeStraehne, type Rechteck } from "@/lib/straehnenverlauf";
-
-type Farbton = readonly [string, string, string, string];
-
-const ABSCHNITTE = 72;
-
-const VERTEX = `#version 300 es
-precision highp float;
-in vec2 ecke;
-in vec4 zufall;
-uniform vec2 punkte[${PUNKTE}];
-uniform vec2 traege[${PUNKTE}];
-uniform vec2 groesse;
-uniform vec3 kamm;
-uniform float breite, pixel, wuchs, welle;
-uniform vec3 alt[4], neu[4];
-out vec4 farbe;
-out float seite;
-
-vec2 rom(vec2 a, vec2 b, vec2 c, vec2 d, float u) {
-  return .5 * (2. * b + (c - a) * u + (2. * a - 5. * b + 4. * c - d) * u * u
-    + (3. * b - a - 3. * c + d) * u * u * u);
+export interface Haarstraehne {
+  /** Färbt die Strähne vom Ansatz zu den Spitzen um. */
+  faerbe(ton: Farbton): void;
+  /** Legt dieselben Haare fließend in eine andere Form. */
+  forme(form: Form): void;
+  /** Schneidet auf den Anteil `laenge` (0 bis 1); das Ende fällt zu Boden. */
+  schneide(laenge: number): void;
+  /** Lässt das Haar auf den Anteil `laenge` wachsen oder ohne Schere kürzer werden. */
+  wachse(laenge: number): void;
+  /** Stelle (0 bis 1) unter einem Punkt des Fensters, auch hinter der Schnittkante; sonst `null`. */
+  stelleUnter(x: number, y: number): number | null;
+  /** Zeigt mit einer feinen Lichtlinie, wo geschnitten würde. */
+  zeigeSchnitt(stelle: number | null): void;
 }
-vec2 kurve(float t, float nachlauf) {
-  float s = clamp(t, 0., 1.) * float(${PUNKTE - 1});
-  int i = min(int(s), ${PUNKTE - 2});
-  int a = max(i - 1, 0), d = min(i + 2, ${PUNKTE - 1});
-  float u = s - float(i);
-  return mix(rom(punkte[a], punkte[i], punkte[i + 1], punkte[d], u),
-    rom(traege[a], traege[i], traege[i + 1], traege[d], u), nachlauf);
-}
-vec2 haar(float t) {
-  float n = zufall.w * .9;
-  vec2 mitte = kurve(t, n);
-  vec2 r = normalize(kurve(t + .01, n) - kurve(t - .01, n));
-  float dreh = t * 5.2 + .35;
-  float strang = floor(zufall.x * 4.5) / 4.5;
-  float lage = mix(zufall.x, strang, .3) * cos(dreh) * .8 + (zufall.y - .5) * sin(dreh) * 1.15;
-  float flug = zufall.z > .965 ? 1.7 : 1.;
-  float profil = (.42 + .58 * sin(3.1416 * min(1., t * .86 + .1))) * (1. - .18 * t);
-  float locke = sin(t * 11. + zufall.w * 6.283) * .05 + sin(t * 27. + zufall.z * 6.283) * .012;
-  vec2 p = mitte + vec2(-r.y, r.x) * (lage + locke * flug) * breite * profil * flug;
-  vec2 ab = p - kamm.xy;
-  float weite = breite * .9;
-  float naehe = exp(-dot(ab, ab) / (weite * weite)) * kamm.z;
-  return p + normalize(ab + .001) * naehe * breite * (.22 + .4 * zufall.w);
-}
-vec3 ton(vec3 t[4], float h) {
-  h = clamp(h, 0., 1.) * 3.;
-  return h < 1. ? mix(t[0], t[1], h) : h < 2. ? mix(t[1], t[2], h - 1.) : mix(t[2], t[3], h - 2.);
-}
-void main() {
-  float t = ecke.x;
-  vec2 p = haar(t);
-  vec2 r = normalize(haar(t + .008) - haar(t - .008));
-  float dicke = (.55 + zufall.z * .85) * pixel;
-  p += vec2(-r.y, r.x) * ecke.y * (dicke * .5 + 1.);
 
-  float dreh = t * 5.2 + .35;
-  float woelbung = cos(zufall.x * 1.25 + sin(dreh) * .7);
-  float reflex = abs(dot(r, normalize(vec2(.86, .5))));
-  float glanz = pow(max(0., 1. - reflex * reflex), 7.) * .3
-    + pow(max(0., cos((t * 2.1 - .72 + zufall.x * .1 + (zufall.w - .5) * .12) * 3.1416)), 9.) * .52;
-  float hell = .06 + .5 * zufall.y * woelbung + .16 * zufall.w + glanz * (.25 + .75 * zufall.w);
+/** So lange fällt Haar höchstens, in Sekunden; danach liegt es still. */
+const FALLZEIT = 1.6;
 
-  float front = welle * 1.5 - .25;
-  float gewechselt = smoothstep(-.12, .12, front - t + (zufall.w - .5) * .22);
-  vec3 grund = mix(ton(alt, hell), ton(neu, hell), gewechselt);
-  float grenze = wuchs * 1.35 - zufall.w * .3;
-  farbe = vec4(grund, (.5 + .5 * zufall.y) * smoothstep(0., .06, grenze - t));
-  seite = ecke.y * (dicke * .5 + 1.);
-  gl_Position = vec4(p / groesse * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
-}`;
+/** Feinheit in Stufen: Ist ein Gerät zu langsam, geht es eine Stufe weiter. */
+const STUFEN = [
+  { jedes: 1, pixel: 2 },
+  { jedes: 1, pixel: 1.25 },
+  { jedes: 2, pixel: 1 },
+  { jedes: 4, pixel: 1 },
+] as const;
+/** Länger darf ein Bild gewöhnlich nicht dauern, in Millisekunden. */
+const ZU_LANGSAM = 24;
+const VIEL_ZU_LANGSAM = 90;
+/** So viele Bilder genügen für ein Urteil über das Tempo. */
+const MESSUNG = 24;
 
-const FRAGMENT = `#version 300 es
-precision highp float;
-in vec4 farbe;
-in float seite;
-uniform float pixel;
-out vec4 ausgabe;
-void main() {
-  float deckung = farbe.a * clamp(1.4 - abs(seite) / (.55 * pixel), 0., 1.);
-  ausgabe = vec4(farbe.rgb * deckung, deckung);
-}`;
-
-const alsFarbwerte = (ton: Farbton) =>
-  new Float32Array(
-    ton.flatMap((hex) =>
-      [1, 3, 5].map((stelle) => parseInt(hex.slice(stelle, stelle + 2), 16) / 255),
-    ),
-  );
+/** Der mittlere Wert der Reihe nach: Ein einzelner Aussetzer verfälscht ihn nicht. */
+const mittlere = (werte: readonly number[]) =>
+  [...werte].sort((a, b) => a - b)[Math.floor((werte.length - 1) / 2)] ?? 0;
 
 /** Umriss, gemessen ab der linken oberen Ecke von `flaeche`. */
 const umrissIn = ({ left, top, right, bottom }: DOMRect, flaeche: DOMRect): Rechteck => ({
@@ -113,132 +64,95 @@ const absaetzeIn = (element: Element, flaeche: DOMRect): Rechteck[] =>
     return { ...umrissIn(absatz.getBoundingClientRect(), flaeche), right };
   });
 
-/** Feste Zufallsfolge, damit die Strähne bei jedem Aufruf gleich aussieht. */
-const zufall = (nummer: number) => {
-  const wert = Math.sin(nummer * 127.1 + 311.7) * 43758.5453;
-  return wert - Math.floor(wert);
-};
-
-/**
- * Übersetzt die Shader. Wo der Browser es anbietet, geschieht das im Hintergrund:
- * Erst wenn er fertig ist, wird das Ergebnis abgefragt, sonst stünde die Seite so lange still.
- */
-async function erstelleProgramm(gl: WebGL2RenderingContext): Promise<WebGLProgram | null> {
-  const programm = gl.createProgram();
-  for (const [art, quelltext] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(art);
-    if (!shader) return null;
-    gl.shaderSource(shader, quelltext);
-    gl.compileShader(shader);
-    gl.attachShader(programm, shader);
-  }
-  gl.linkProgram(programm);
-  const hintergrund = gl.getExtension("KHR_parallel_shader_compile");
-  while (hintergrund && !gl.getProgramParameter(programm, hintergrund.COMPLETION_STATUS_KHR)) {
-    if (gl.isContextLost()) return null;
-    await new Promise((weiter) => setTimeout(weiter, 16));
-  }
-  return gl.getProgramParameter(programm, gl.LINK_STATUS) ? programm : null;
-}
-
-export interface Haarstraehne {
-  /** Färbt die Strähne vom Ansatz zu den Spitzen um. */
-  faerbe(ton: Farbton): void;
-}
-
 /**
  * Startet die Strähne auf `canvas`. Ohne WebGL 2 ist das Ergebnis `null`.
  * `text` und `auswahl` bleiben frei, damit die Haare nicht über Text liegen.
  */
 export async function starteHaarstraehne(
   canvas: HTMLCanvasElement,
-  ton: Farbton,
+  start: { ton: Farbton; form: Form; laenge: number },
   { text, auswahl }: { text: Element; auswahl: Element },
 ): Promise<Haarstraehne | null> {
-  const gl = canvas.getContext("webgl2", {
-    premultipliedAlpha: true,
-    powerPreference: "low-power",
+  const klein = window.matchMedia("(width < 48rem)").matches;
+  const zeichner = await erstelleHaarzeichner(canvas, {
+    haare: klein ? 760 : 2200,
+    abschnitte: klein ? 96 : 180,
   });
-  const programm = gl && (await erstelleProgramm(gl));
-  if (!gl || !programm) return null;
+  if (!zeichner) return null;
 
-  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const anzahl = window.matchMedia("(width < 48rem)").matches ? 620 : 1100;
-  gl.useProgram(programm);
-
-  const belege = (name: string, werte: number[], groesse: number, proHaar: 0 | 1) => {
-    const stelle = gl.getAttribLocation(programm, name);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(werte), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(stelle);
-    gl.vertexAttribPointer(stelle, groesse, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(stelle, proHaar);
-  };
-  const ecken = Array.from({ length: ABSCHNITTE + 1 }, (_, i) => i / ABSCHNITTE);
-  belege(
-    "ecke",
-    ecken.flatMap((t) => [t, -1, t, 1]),
-    2,
-    0,
-  );
-  // Von hinten nach vorn sortiert, damit helle Haare über dunklen liegen.
-  const haare = Array.from({ length: anzahl }, (_, i) => [
-    zufall(i) * 2 - 1,
-    i / anzahl,
-    zufall(i + 5000),
-    zufall(i + 9000),
-  ]);
-  belege("zufall", haare.flat(), 4, 1);
-
-  const uniform = (name: string) => gl.getUniformLocation(programm, name);
-  const orte = {
-    punkte: uniform("punkte"),
-    traege: uniform("traege"),
-    groesse: uniform("groesse"),
-    kamm: uniform("kamm"),
-    breite: uniform("breite"),
-    pixel: uniform("pixel"),
-    wuchs: uniform("wuchs"),
-    welle: uniform("welle"),
-    alt: uniform("alt"),
-    neu: uniform("neu"),
-  };
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
+  const wenigerBewegung = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /** Dann steht jede Änderung sofort da, statt sich zu bewegen. */
+  const istStill = () => zeichner.still || wenigerBewegung.matches;
   const ruhe = new Float32Array(PUNKTE * 2);
   const versatz = new Float32Array(PUNKTE * 2);
   const tempo = new Float32Array(PUNKTE * 2);
   const nachlauf = new Float32Array(PUNKTE * 2);
+  const formen = new Float32Array(PUNKTE * 3);
   const kamm = { x: 0, y: 0, kraft: 0, ziel: 0 };
-  let farben = { alt: alsFarbwerte(ton), neu: alsFarbwerte(ton) };
+  const laenge = { ist: start.laenge, ziel: start.laenge };
+  /** Was am Boden liegt oder noch fällt; Älteres wird weggekehrt. */
+  let reste: Schnittrest[] = [];
+  let farben = { alt: alsFarbwerte(start.ton), neu: alsFarbwerte(start.ton) };
+  let { form } = start;
+  /** Ein Zopf wird von oben geflochten, aber von unten gelöst. */
+  let vonUnten = true;
+  /** Zum Auftritt kommt die Strähne geflochten ins Bild und öffnet sich dann. */
+  let auftritt = istStill() ? 0 : 0.6;
+  /** Danach wandert einmal eine Lichtlinie durchs Haar: Hier lässt es sich schneiden. */
+  let einladung = istStill() ? 0 : 2.6;
   let breite = 0;
+  let flaechenbreite = 0;
   let pixel = 1;
-  let wuchs = ruhig.matches ? 1 : 0;
+  let wuchs = istStill() ? 1 : 0;
   let welle = 1;
+  let schnitt = -1;
   let sichtbar = false;
   let bild = 0;
   let zuletzt = 0;
 
+  const setzeFormen = (ziel: Form) => {
+    for (let i = 0; i < PUNKTE; i++) formen.set(ANTEILE[ziel], i * 3);
+  };
+  setzeFormen(auftritt ? "zopf" : form);
+
   const zeichne = () => {
     const mit = (abweichung: Float32Array) =>
       ruhe.map((wert, index) => (wert + (abweichung[index] ?? 0)) * pixel);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2fv(orte.punkte, mit(versatz));
-    gl.uniform2fv(orte.traege, mit(nachlauf));
-    gl.uniform2f(orte.groesse, canvas.width, canvas.height);
-    gl.uniform3f(orte.kamm, kamm.x * pixel, kamm.y * pixel, kamm.kraft);
-    gl.uniform1f(orte.breite, breite * pixel);
-    gl.uniform1f(orte.pixel, pixel);
-    gl.uniform1f(orte.wuchs, wuchs);
-    gl.uniform1f(orte.welle, welle);
-    gl.uniform3fv(orte.alt, farben.alt);
-    gl.uniform3fv(orte.neu, farben.neu);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, ecken.length * 2, anzahl);
+    zeichner.zeichne({
+      punkte: mit(versatz),
+      traege: mit(nachlauf),
+      formen,
+      breite: breite * pixel,
+      pixel,
+      laenge: laenge.ist,
+      farbeAlt: farben.alt,
+      farbeNeu: farben.neu,
+      wuchs,
+      welle,
+      schnitt,
+      kamm: [kamm.x * pixel, kamm.y * pixel, kamm.kraft],
+      reste,
+    });
+  };
+
+  /* ---------- Bewegen ---------- */
+
+  /** Die neue Form wandert durchs Haar: Jeder Punkt folgt seinem Nachbarn. */
+  const bewegeFormen = (sekunden: number): number => {
+    const ziel = ANTEILE[auftritt > 0 ? "zopf" : form];
+    let unruhe = 0;
+    for (let schritt = 0; schritt < PUNKTE; schritt++) {
+      const i = vonUnten ? PUNKTE - 1 - schritt : schritt;
+      const nachbar = vonUnten ? i + 1 : i - 1;
+      for (let k = 0; k < 3; k++) {
+        const ist = formen[i * 3 + k] ?? 0;
+        const folgt = schritt === 0 ? (ziel[k] ?? 0) : (formen[nachbar * 3 + k] ?? 0);
+        const abstand = folgt - ist;
+        formen[i * 3 + k] = ist + abstand * Math.min(1, sekunden * 9);
+        unruhe = Math.max(unruhe, Math.abs(abstand));
+      }
+    }
+    return unruhe;
   };
 
   /** Rechnet einen Zeitschritt; `true`, solange noch Bewegung da ist. */
@@ -259,34 +173,52 @@ export async function starteHaarstraehne(
       unruhe = Math.max(unruhe, Math.abs(schnell) * 0.1, Math.abs(neu), Math.abs(folgt));
     }
     kamm.kraft += (kamm.ziel - kamm.kraft) * Math.min(1, sekunden * 7);
-    wuchs = Math.min(1, wuchs + sekunden / 2.2);
+    wuchs = Math.min(1, wuchs + sekunden / 1.6);
     welle = Math.min(1, welle + sekunden / 1.1);
-    return unruhe > 0.08 || Math.abs(kamm.ziel - kamm.kraft) > 0.004 || wuchs < 1 || welle < 1;
+    if (wuchs === 1 && auftritt > 0) auftritt = Math.max(0, auftritt - sekunden);
+    laenge.ist += (laenge.ziel - laenge.ist) * Math.min(1, sekunden * 3.5);
+    if (Math.abs(laenge.ziel - laenge.ist) < 0.0005) laenge.ist = laenge.ziel;
+    for (const rest of reste) rest.seit = Math.min(FALLZEIT, rest.seit + sekunden);
+    const formt = bewegeFormen(sekunden) > 0.002;
+    if (einladung > 0 && auftritt === 0 && !formt) {
+      einladung = Math.max(0, einladung - sekunden);
+      // Von den Spitzen bis zur Mitte, dann kurz verweilen.
+      const weg = Math.max(0, (einladung - 1) / 1.6) ** 2;
+      schnitt = einladung > 0 ? laenge.ist * (0.7 + 0.3 * weg) : -1;
+    }
+    return (
+      formt ||
+      unruhe > 0.08 ||
+      Math.abs(kamm.ziel - kamm.kraft) > 0.004 ||
+      wuchs < 1 ||
+      welle < 1 ||
+      auftritt > 0 ||
+      einladung > 0 ||
+      laenge.ist !== laenge.ziel ||
+      reste.some(({ seit }) => seit < FALLZEIT)
+    );
   };
 
-  const schleife = (zeit: number) => {
-    const sekunden = Math.min(0.032, (zeit - zuletzt) / 1000);
-    zuletzt = zeit;
-    const weiter = bewege(sekunden);
-    zeichne();
-    bild = weiter && sichtbar ? requestAnimationFrame(schleife) : 0;
-  };
-  const wecke = () => {
-    if (bild || !sichtbar) return;
-    if (ruhig.matches) {
-      wuchs = 1;
-      welle = 1;
-      zeichne();
-      return;
-    }
-    zuletzt = performance.now();
-    bild = requestAnimationFrame(schleife);
+  /** Bringt alles ohne Bewegung ans Ziel. */
+  const springeAnsZiel = () => {
+    wuchs = 1;
+    welle = 1;
+    auftritt = 0;
+    einladung = 0;
+    laenge.ist = laenge.ziel;
+    kamm.kraft = 0;
+    kamm.ziel = 0;
+    for (const werte of [versatz, tempo, nachlauf]) werte.fill(0);
+    setzeFormen(form);
   };
 
   const passeAn = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
-    pixel = Math.min(window.devicePixelRatio, 2);
+    pixel = feinheit(stufe).pixel;
+    // In einem anders breiten Fenster hängt das Haar woanders; was am Boden lag, passt nicht mehr.
+    if (clientWidth !== flaechenbreite) reste = [];
+    flaechenbreite = clientWidth;
     canvas.width = Math.round(clientWidth * pixel);
     canvas.height = Math.round(clientHeight * pixel);
     const flaeche = canvas.getBoundingClientRect();
@@ -302,8 +234,104 @@ export async function starteHaarstraehne(
     zeichne();
   };
 
+  /* ---------- Tempo ---------- */
+
+  let stufe = 0;
+  let bilder = 0;
+  /** Dauer der letzten Bilder und das Urteil je Stufe, beides in Millisekunden. */
+  let dauern: number[] = [];
+  const gemessen = new Map<number, number>();
+  let tempoSteht = false;
+
+  const beginneMessung = () => {
+    // Die ersten Bilder nach dem Aufwachen sagen noch nichts über das Tempo.
+    bilder = -5;
+    dauern = [];
+  };
+  const feinheit = (nummer: number) => {
+    const { jedes, pixel: hoechstens } = STUFEN[nummer] ?? STUFEN[0];
+    return { jedes, pixel: Math.min(window.devicePixelRatio, hoechstens) };
+  };
+  /** Die nächste Stufe, auf der wirklich weniger zu zeichnen ist; -1, wenn es keine mehr gibt. */
+  const naechsteStufe = () => {
+    const jetzt = feinheit(stufe);
+    return STUFEN.findIndex((_, nummer) => {
+      const dann = feinheit(nummer);
+      return nummer > stufe && (dann.jedes > jetzt.jedes || dann.pixel < jetzt.pixel);
+    });
+  };
+  const setzeStufe = (neu: number) => {
+    if (neu === stufe) return;
+    stufe = neu;
+    zeichner.lichte(feinheit(stufe).jedes);
+    passeAn();
+    beginneMessung();
+  };
+  /** Wird das Haar zu langsam gezeichnet, genügen weniger Bildpunkte und weniger Haare. */
+  const pruefeTempo = (dauer: number) => {
+    if (tempoSteht || ++bilder <= 0) return;
+    dauern = [...dauern.slice(1 - MESSUNG), dauer];
+    const bildzeit = mittlere(dauern);
+    // Ruckelt es schon bei den ersten Bildern deutlich, hilft nur die gröbste Stufe.
+    if (bilder === 4 && bildzeit > VIEL_ZU_LANGSAM && stufe === 0) {
+      tempoSteht = true;
+      setzeStufe(STUFEN.length - 1);
+      return;
+    }
+    if (bilder < MESSUNG) return;
+    if (bildzeit <= ZU_LANGSAM) {
+      tempoSteht = bilder > 90;
+      return;
+    }
+    const naechste = naechsteStufe();
+    const ohneGewinn = bildzeit > Math.min(...gemessen.values()) * 0.85;
+    gemessen.set(stufe, bildzeit);
+    if (naechste > 0 && !(ohneGewinn && feinheit(stufe).jedes > 1)) {
+      setzeStufe(naechste);
+      return;
+    }
+    // Auch mit weniger Haaren wird es nicht schneller: Das Gerät bremst aus einem anderen Grund,
+    // zum Beispiel im Stromsparmodus. Dann bleibt es bei der schönsten Stufe, die mithält.
+    tempoSteht = true;
+    const schnellste = Math.min(...gemessen.values());
+    setzeStufe([...gemessen].find(([, zeit]) => zeit * 0.85 <= schnellste)?.[0] ?? stufe);
+  };
+
+  const schleife = (zeit: number) => {
+    const dauer = zeit - zuletzt;
+    zuletzt = zeit;
+    pruefeTempo(dauer);
+    const weiter = bewege(Math.min(0.032, dauer / 1000));
+    zeichne();
+    bild = weiter && sichtbar ? requestAnimationFrame(schleife) : 0;
+  };
+  const wecke = () => {
+    if (bild || !sichtbar) return;
+    if (istStill()) {
+      springeAnsZiel();
+      zeichne();
+      return;
+    }
+    zuletzt = performance.now();
+    beginneMessung();
+    bild = requestAnimationFrame(schleife);
+  };
+
+  /* ---------- Anfassen ---------- */
+
+  /** Wer selbst Hand anlegt, braucht keine Einladung mehr. */
+  const nimmEinladungAn = () => {
+    if (einladung > 0) schnitt = -1;
+    einladung = 0;
+  };
+
   const kaemme = (event: PointerEvent) => {
-    if (ruhig.matches) return;
+    if (istStill()) return;
+    // Wer etwas auswählt, will das Ergebnis sehen und nicht nebenbei kämmen.
+    if (event.target instanceof Node && auswahl.contains(event.target)) {
+      if (kamm.ziel) lasseLos();
+      return;
+    }
     const { left, top } = canvas.getBoundingClientRect();
     const x = event.clientX - left;
     const y = event.clientY - top;
@@ -344,7 +372,7 @@ export async function starteHaarstraehne(
     () => {
       const weg = Math.max(-90, Math.min(90, window.scrollY - scrollstand));
       scrollstand = window.scrollY;
-      if (!sichtbar || ruhig.matches) return;
+      if (!sichtbar || istStill()) return;
       for (let i = 1; i < PUNKTE; i++) {
         tempo[i * 2 + 1] = (tempo[i * 2 + 1] ?? 0) - weg * 0.45 * (i / PUNKTE);
       }
@@ -355,25 +383,115 @@ export async function starteHaarstraehne(
 
   const groessen = new ResizeObserver(passeAn);
   for (const element of [canvas, text, auswahl]) groessen.observe(element);
+  /** Auf einem Bildschirm mit anderer Dichte bleibt die Größe gleich, die Bildpunkte aber nicht. */
+  const beachteDichte = () => {
+    window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+      "change",
+      () => {
+        passeAn();
+        beachteDichte();
+      },
+      { once: true },
+    );
+  };
+  beachteDichte();
   new IntersectionObserver(
     (eintraege) => {
       // Bei gebündelten Meldungen gilt die letzte.
       sichtbar = eintraege.at(-1)?.isIntersecting ?? false;
+      // Bis zum nächsten Besuch ist gekehrt.
+      if (!sichtbar) reste = [];
       wecke();
     },
     { rootMargin: "0px 0px -15% 0px" },
   ).observe(canvas);
-  canvas.addEventListener("webglcontextlost", () => {
-    canvas.hidden = true;
-  });
+  /** Ein kleiner Schwung zeigt, dass sich etwas getan hat. */
+  const stosseAn = (kraft: number, abPunkt = PUNKTE / 2) => {
+    for (let i = Math.max(1, Math.round(abPunkt)); i < PUNKTE; i++) {
+      tempo[i * 2] = (tempo[i * 2] ?? 0) + kraft;
+      tempo[i * 2 + 1] = (tempo[i * 2 + 1] ?? 0) - kraft * 0.6;
+    }
+  };
+
+  /** Ort der Kurve auf der Zeichenfläche an der Stelle `t` von 0 bis 1. */
+  const ortAn = (t: number): [x: number, y: number] => {
+    const i = Math.min(Math.floor(t * (PUNKTE - 1)), PUNKTE - 2);
+    const u = t * (PUNKTE - 1) - i;
+    const an = (achse: 0 | 1) => {
+      const a = (ruhe[i * 2 + achse] ?? 0) + (versatz[i * 2 + achse] ?? 0);
+      const b = (ruhe[i * 2 + 2 + achse] ?? 0) + (versatz[i * 2 + 2 + achse] ?? 0);
+      return a + (b - a) * u;
+    };
+    return [an(0), an(1)];
+  };
 
   return {
     faerbe: (neu) => {
-      farben = { alt: farben.neu, neu: alsFarbwerte(neu) };
-      welle = 0;
-      // Ein kleiner Schwung zeigt, dass sich etwas getan hat.
-      tempo[PUNKTE] = (tempo[PUNKTE] ?? 0) + 120;
+      // Ist die vorige Farbe kaum angekommen, läuft gleich die neue weiter; sonst blitzte sie auf.
+      const unterwegs = welle < 0.5;
+      farben = { alt: unterwegs ? farben.alt : farben.neu, neu: alsFarbwerte(neu) };
+      if (!unterwegs) welle = 0;
+      stosseAn(30);
       wecke();
+    },
+    forme: (neu) => {
+      vonUnten = (auftritt > 0 ? "zopf" : form) === "zopf" && neu !== "zopf";
+      auftritt = 0;
+      form = neu;
+      stosseAn(24);
+      wecke();
+    },
+    schneide: (neu) => {
+      nimmEinladungAn();
+      schnitt = -1;
+      if (neu < laenge.ist) {
+        // Solange das Haar noch ins Bild wächst, ist an dieser Stelle nichts zum Abschneiden.
+        if (!istStill() && wuchs === 1) {
+          const rest: Schnittrest = {
+            punkte: ruhe.map((wert, index) => wert + (versatz[index] ?? 0)),
+            von: neu,
+            bis: laenge.ist,
+            seit: 0,
+            formen: formen.slice(),
+            farben: farben.neu,
+          };
+          reste = klein ? [rest] : [...reste.slice(-1), rest];
+        }
+        laenge.ist = neu;
+        // Ohne das Gewicht der Enden federt der Rest nach oben.
+        stosseAn(90, neu * PUNKTE - 3);
+      }
+      laenge.ziel = neu;
+      wecke();
+    },
+    wachse: (neu) => {
+      nimmEinladungAn();
+      laenge.ziel = neu;
+      stosseAn(20);
+      wecke();
+    },
+    stelleUnter: (x, y) => {
+      const { left, top } = canvas.getBoundingClientRect();
+      let naechste: number | null = null;
+      let abstand = Math.max(breite, 24);
+      for (let schritt = 0; schritt <= 80; schritt++) {
+        const [ortX, ortY] = ortAn(schritt / 80);
+        const hier = Math.hypot(ortX - (x - left), ortY - (y - top));
+        if (hier < abstand) {
+          abstand = hier;
+          naechste = schritt / 80;
+        }
+      }
+      return naechste;
+    },
+    zeigeSchnitt: (stelle) => {
+      // Ohne Stelle unter dem Zeiger darf die Einladung weiterlaufen.
+      if (einladung > 0 && stelle === null) return;
+      nimmEinladungAn();
+      const neu = stelle ?? -1;
+      if (neu === schnitt) return;
+      schnitt = neu;
+      if (!bild) zeichne();
     },
   };
 }

@@ -1,5 +1,41 @@
 # Changelog
 
+## 2.0.0 – 24. Dezember 2026
+
+Aus der Haarsträhne ist ein Haaratelier geworden: Was man mit dem Haar macht, wird zum Look, zum Preis und zum Termin.
+
+### Neu
+
+- Die Strähne lässt sich schneiden: Ein Tipp genügt, die Enden fallen zu Boden, der Rest federt nach. Auf Knopfdruck wächst sie wieder.
+- Dieselben Haare gehen fließend von glatt zu gewellt, gelockt und geflochten über. Zum Auftritt öffnet sich ein Zopf.
+- Das Atelier nennt sofort Leistung, Preis, Dauer und den nächsten freien Termin. „Diesen Termin nehmen“ führt direkt zu den Kontaktdaten. Der Preis richtet sich nach der Haarlänge von heute, nicht nach dem Schnitt.
+- „Farbe, Schneiden, Föhnen“ ist als ein gemeinsamer Termin buchbar.
+- Die eigene Strähne begleitet die Buchung und hängt an der Bestätigung. „Als Bild sichern“ macht daraus eine Terminkarte für den Sperrbildschirm.
+- Logo und Zierlinien tragen den gewählten Ton. In der Galerie wächst das angetippte Bild zur Großansicht heran.
+- Die Haarlänge gilt für die ganze Seite: Atelier, Preisliste und Buchung fragen nur einmal. Look und Haarlänge überstehen auch das Neuladen.
+- Auf dem Handy stehen Tag, Uhrzeit, Person und Preis noch einmal über den Kontaktdaten.
+
+### Geändert
+
+- Haarmaschine, Zeichnung und Terminkarte laden erst, wenn sie gebraucht werden. Auf langsamen Geräten passt sich die Strähne an.
+- „lang“ heißt jetzt „bis 40 cm“ und „x-lang“ „über 40 cm“. Vorher trafen auf langes Haar beide Angaben zu.
+- Die Startkarte nennt den nächsten freien Termin mit „ab“, weil nicht jede Leistung in die erste Lücke passt.
+
+### Behoben
+
+- Nach dem Neuladen war eine angefangene Buchung weg, und man landete ganz oben auf der Seite.
+- Die Zurück-Geste blieb wirkungslos, wenn man zwischendurch woanders auf der Seite war oder einen gebuchten Termin ansah.
+- Fehlermeldungen und die Bestätigung einer Absage standen außerhalb des Bildschirms.
+- Der eben gewählte Tag war unter dem Zeiger kaum lesbar.
+- Nach einem Wechsel der Person oder Leistung blieb der Kalender auf einem späteren Tag stehen, obwohl ein früherer frei war.
+- Ein Doppelklick auf „Termin buchen“ öffnete sofort die Frage nach einer Absage.
+- „Zurück“ reagierte bei unvollständiger E-Mail-Adresse erst auf den zweiten Klick.
+- Die Rückfrage zum Absagen war auf schmalen Handys rechts abgeschnitten.
+- „Termin bei …“ öffnete manchmal den Kalender der vorigen Leistung statt der Auswahl.
+- Der Hinweis auf zwei Termine zur selben Zeit fehlte im letzten Schritt.
+- Im Atelier ließ sich die Seite nicht mit zwei Fingern vergrößern.
+- Bei starker Vergrößerung war das große Bild der Galerie kleiner als seine Vorschau.
+
 ## 1.2.0 – 23. Dezember 2026
 
 Die Online-Terminvergabe wurde von Anfang bis Ende geprüft. Freie Zeiten und Feiertage stimmten mit unabhängigen Gegenproben überein, der Ablauf drumherum hatte Lücken.

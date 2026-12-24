@@ -147,7 +147,8 @@ test.describe("Verfügbarkeit im letzten Moment", () => {
     await zweiter.getByRole("button", { name: "Termin buchen" }).click();
     await expect(ueberschrift(zweiter)).toHaveText("Ihr Termin steht");
     // Beide Termine sind da, keiner hat den anderen überschrieben – auch im ersten Tab.
-    expect(await gespeicherte(page)).toHaveLength(2);
+    // Der Browser gleicht den Speicher zwischen Tabs erst mit kurzer Verzögerung ab.
+    await expect.poll(() => gespeicherte(page)).toHaveLength(2);
     await expect(buchung(page).locator("[data-eigene] li")).toHaveCount(1);
   });
 });
@@ -204,6 +205,13 @@ test.describe("Gebuchte Termine", () => {
     }
     expect(gewarnt).toBeGreaterThan(0);
     expect(gewarnt).toBeLessThan(await zeiten(page).count());
+
+    // Auch im letzten Schritt steht der Hinweis noch da, gleich über „Termin buchen“.
+    await zeiten(page).first().check();
+    await expect(hinweis).toContainText("Zur selben Zeit haben Sie schon einen Termin");
+    await weiter(page);
+    await expect(ueberschrift(page)).toHaveText("Wie erreichen wir Sie?");
+    await expect(hinweis).toBeVisible();
   });
 
   test("aktualisieren den nächsten freien Termin auf der Startkarte", async ({ page }) => {
@@ -230,13 +238,249 @@ test.describe("Gebuchte Termine", () => {
   });
 });
 
+test.describe("Nichts geht verloren", () => {
+  test("eine angefangene Buchung übersteht das Neuladen", async ({ page }) => {
+    await page.goto("./#termin");
+    const zeit = await bisZumKontakt(page, "Bart und Konturen", "Lu");
+    await page.reload();
+    await expect(ueberschrift(page)).toHaveText("Wie erreichen wir Sie?");
+    await expect(ueberschrift(page)).toBeInViewport();
+    const auswahl = page.getByRole("complementary", { name: "Ihre Auswahl" });
+    await expect(auswahl).toContainText("Bart und Konturen");
+    await expect(auswahl).toContainText("Lu");
+    await page.getByRole("button", { name: "Zurück", exact: true }).click();
+    await expect(zeiten(page).and(page.locator(":checked"))).toHaveValue(zeit);
+
+    // Gemerkt wird nur die Auswahl, nichts zur Person.
+    const gemerkt = await page.evaluate(() => JSON.stringify(sessionStorage));
+    expect(gemerkt).toContain("bart");
+    expect(gemerkt).not.toMatch(/Ada|example\.com/);
+  });
+
+  test("was beim Neuladen nicht mehr frei ist, wird erklärt", async ({ page }) => {
+    await page.goto("./#termin");
+    await bisZumKontakt(page);
+    await page.clock.setFixedTime(ABENDS);
+    await page.reload();
+    await expect(ueberschrift(page)).toHaveText("Wann passt es Ihnen?");
+    await expect(buchung(page).getByRole("alert")).toContainText("nicht mehr frei");
+    await expect(ueberschrift(page)).toBeInViewport();
+  });
+
+  test("ein selbst gewählter Tag bleibt es auch nach dem Neuladen", async ({ page }) => {
+    await page.goto("./#termin");
+    await bisZurZeit(page);
+    const spaeter = buchung(page).locator("[data-tage] input:enabled").last();
+    const tag = await spaeter.inputValue();
+    await spaeter.check();
+    await page.reload();
+    await page.getByRole("button", { name: "Zurück", exact: true }).click();
+    // Auch wer erst beim Schritt davor neu lädt, verliert ihn nicht.
+    await page.reload();
+    await weiter(page);
+    await expect(buchung(page).locator("[data-tage] input:checked")).toHaveValue(tag);
+  });
+
+  test("die Haarlänge gilt auch für den nächsten Termin", async ({ page }) => {
+    await page.goto("./#termin");
+    await page.getByRole("radio", { name: /^Waschen, Schneiden, Föhnen/ }).check();
+    await buchung(page)
+      .getByRole("radio", { name: /^x-lang/ })
+      .check();
+    await buche(page, "Waschen, Schneiden, Föhnen");
+    await page.getByRole("button", { name: "Weiteren Termin buchen" }).click();
+    await expect(buchung(page).locator("input[name='laenge'][value='xlang']")).toBeChecked();
+  });
+
+  test("nach dem Neuladen steht die Bestätigung im Bild", async ({ page }) => {
+    await page.goto("./#termin");
+    await buche(page);
+    await expect
+      .poll(() => page.evaluate(() => history.state as unknown))
+      .toMatchObject({
+        terminSchritt: 0,
+      });
+    await page.reload();
+    await expect(ueberschrift(page)).toHaveText("Ihr Termin steht");
+    await expect(ueberschrift(page)).toBeInViewport();
+  });
+
+  test("wer zwischendurch woanders liest, kommt mit „Zurück“ wieder zur Buchung", async ({
+    page,
+  }) => {
+    await page.goto("./#termin");
+    await bisZurZeit(page);
+    await page.evaluate(() => {
+      location.hash = "preise";
+    });
+    await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
+    await page.goBack();
+    await expect(ueberschrift(page)).toHaveText("Wann passt es Ihnen?");
+    await expect(ueberschrift(page)).toBeInViewport();
+  });
+
+  test("ein Blick auf einen gebuchten Termin unterbricht nur", async ({ page }) => {
+    await page.goto("./#termin");
+    await buche(page, "Bart und Konturen", "Lu");
+    await page.getByRole("button", { name: "Weiteren Termin buchen" }).click();
+    await bisZurZeit(page, "Trockenhaarschnitt", "Lu");
+    const liste = buchung(page).locator("[data-eigene]");
+    await liste.getByRole("button", { name: /Bart und Konturen/ }).click();
+    await page.getByRole("button", { name: "Buchung fortsetzen" }).click();
+    await expect(ueberschrift(page)).toHaveText("Wann passt es Ihnen?");
+
+    // Auch die Zurück-Geste führt aus der Ansicht zurück in die Buchung.
+    await liste.getByRole("button", { name: /Bart und Konturen/ }).click();
+    await expect(ueberschrift(page)).toHaveText("Ihr Termin steht");
+    await page.goBack();
+    await expect(ueberschrift(page)).toHaveText("Zu wem möchten Sie?");
+    await expect(page.getByRole("radio", { name: /^Lu/ })).toBeChecked();
+  });
+});
+
+test.describe("Meldungen und Klicks", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("./#termin");
+  });
+
+  test("jede Meldung ist dort zu sehen, wo man gerade hinschaut", async ({ page }) => {
+    const meldung = buchung(page).getByRole("alert");
+    await page.getByRole("button", { name: "Weiter", exact: true }).scrollIntoViewIfNeeded();
+    await weiter(page);
+    await expect(meldung).toHaveText("Bitte wählen Sie eine Leistung.");
+    await expect(meldung).toBeInViewport({ ratio: 0.9 });
+
+    await bisZurZeit(page);
+    await weiter(page);
+    await expect(meldung).toBeInViewport({ ratio: 0.9 });
+    await zeiten(page).first().check();
+    await weiter(page);
+    await buchung(page).getByLabel("Name").fill("Ada Beispiel");
+    await buchung(page).getByLabel("E-Mail").fill("ada@example.com");
+    await page.clock.setFixedTime(ABENDS);
+    await page.getByRole("button", { name: "Termin buchen" }).click();
+    await expect(meldung).toContainText(/Diese Zeit ist bei \w+ nicht mehr frei/);
+    await expect(meldung).toBeInViewport({ ratio: 0.9 });
+  });
+
+  test("nach dem Absagen steht die Rückmeldung unter der Kopfzeile", async ({ page }) => {
+    await buche(page);
+    await page.getByRole("button", { name: "Termin absagen" }).click();
+    await page.getByRole("button", { name: "Ja, absagen" }).click();
+    const meldung = buchung(page).locator("[data-meldung]");
+    await expect(meldung).toContainText("Abgesagt");
+    const [text, kopf] = await Promise.all([
+      meldung.boundingBox(),
+      page.locator("header.kopf").boundingBox(),
+    ]);
+    expect(text?.y ?? 0).toBeGreaterThanOrEqual((kopf?.y ?? 0) + (kopf?.height ?? 0));
+  });
+
+  test("ein Doppelklick auf „Termin buchen“ fragt nicht gleich nach einer Absage", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await bisZumKontakt(page);
+    await page.getByRole("button", { name: "Termin buchen" }).dblclick();
+    await expect(ueberschrift(page).first()).toHaveText("Ihr Termin steht");
+    // Wo der zweite Klick landet, hängt vom Bildschirm ab. Hier trifft er jede Schaltfläche einmal.
+    const geladen: string[] = [];
+    page.on("download", (datei) => geladen.push(datei.suggestedFilename()));
+    for (const name of ["Termin absagen", "In den Kalender", "Als Bild sichern"]) {
+      await page.getByRole("button", { name }).dispatchEvent("click", { detail: 2 });
+    }
+    await expect(page.getByRole("dialog", { name: "Termin absagen?" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Als Bild sichern" })).not.toHaveAttribute(
+      "aria-busy",
+    );
+    expect(geladen).toEqual([]);
+    expect(await gespeicherte(page)).toHaveLength(1);
+    await page.getByRole("button", { name: "Termin absagen" }).click();
+    await expect(page.getByRole("dialog", { name: "Termin absagen?" })).toBeVisible();
+  });
+
+  test("auf dem Handy steht über den Kontaktdaten, was gebucht wird", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await bisZumKontakt(page, "Bart und Konturen", "Lu");
+    const kurz = buchung(page).locator("[data-kurz]");
+    await expect(kurz).toBeInViewport();
+    await expect(kurz).toHaveText(
+      /^\s*Mo\.?, 28\.\sDezember, \d\d:\d\d\sUhr bei Lu\s*Bart und Konturen, \d+,\d\d\s€\s*$/,
+    );
+  });
+
+  for (const [width, height] of [
+    [640, 400],
+    [667, 375],
+    [320, 256],
+  ] as const) {
+    test(`die Bestätigung ist auch bei ${width}×${height} sofort zu lesen`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await buche(page);
+      await expect(ueberschrift(page)).toBeInViewport({ ratio: 0.99 });
+    });
+  }
+
+  test("„Zurück“ reagiert auch bei unvollständiger E-Mail auf den ersten Klick", async ({
+    page,
+  }) => {
+    await bisZumKontakt(page);
+    await buchung(page).getByLabel("E-Mail").fill("ada@");
+    const zurueck = page.getByRole("button", { name: "Zurück", exact: true });
+    await zurueck.scrollIntoViewIfNeeded();
+    const taste = await zurueck.boundingBox();
+    if (!taste) throw new Error("„Zurück“ fehlt.");
+    await page.mouse.move(taste.x + taste.width / 2, taste.y + taste.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(ueberschrift(page)).toHaveText("Wann passt es Ihnen?");
+  });
+
+  test("der gewählte Tag bleibt unter dem Zeiger lesbar", async ({ page }) => {
+    await bisZurZeit(page);
+    const tag = buchung(page).locator(".tag:has(input:checked)");
+    await tag.hover();
+    await expect(tag).toHaveCSS("background-color", "rgb(140, 90, 82)");
+    await expect(tag).toHaveCSS("color", "rgb(255, 255, 255)");
+  });
+
+  test("ein nur vorgeschlagener Tag weicht einem früheren", async ({ page }) => {
+    // Sandy ist mit der Balayage später frei als jemand anderes mit einem Trockenhaarschnitt.
+    await bisZurZeit(page, "Balayage", "Sandy");
+    const gewaehlt = buchung(page).locator("[data-tage] input:checked");
+    const spaeter = await gewaehlt.inputValue();
+    await page.getByRole("button", { name: "Leistung", exact: true }).click();
+    await bisZurZeit(page, "Trockenhaarschnitt", "Egal");
+    const frueher = await gewaehlt.inputValue();
+    expect(frueher <= spaeter).toBe(true);
+    const ersterFreier = await buchung(page)
+      .locator("[data-tage] input:enabled")
+      .first()
+      .inputValue();
+    expect(frueher).toBe(ersterFreier);
+  });
+
+  test("die Rückfrage passt auch auf schmale Handys", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await buche(page, "Waschen, Schneiden, Föhnen");
+    await page.getByRole("button", { name: "Termin absagen" }).click();
+    const rueckfrage = page.getByRole("dialog", { name: "Termin absagen?" });
+    await expect(rueckfrage).toBeVisible();
+    expect(
+      await rueckfrage.evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  });
+});
+
 test("funktioniert auch mit gesperrtem Speicher", async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", {
-      get: () => {
-        throw new DOMException("gesperrt", "SecurityError");
-      },
-    });
+    for (const speicher of ["localStorage", "sessionStorage"]) {
+      Object.defineProperty(window, speicher, {
+        get: () => {
+          throw new DOMException("gesperrt", "SecurityError");
+        },
+      });
+    }
   });
   await page.goto("./#termin");
   const zeit = await buche(page, "Bart und Konturen", "Lu");

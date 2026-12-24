@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="10" fill="#1c1917"/>
   <path fill="#f5f2ee" d="M17 14h12v2l-3.5 1v30l3.5 1v2H17v-2l3.5-1V17L17 16zM35 14h12v2l-3.5 1v30l3.5 1v2H35v-2l3.5-1V17L35 16z"/>
-  <path fill="#e7c675" d="M6 41C14 24 25 23 33 31s16 8 25-9C51 41 40 43 31 35S15 27 6 41z"/>
+  <path fill="var(--haarton, #e7c675)" d="M6 41C14 24 25 23 33 31s16 8 25-9C51 41 40 43 31 35S15 27 6 41z"/>
 </svg>

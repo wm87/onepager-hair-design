@@ -7,7 +7,7 @@ import ConsentEmbed from "@/components/ui/ConsentEmbed.astro";
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { leistungen, onlineTermine, terminangebot } from "@/lib/content";
 import { getBild } from "@/lib/images";
-import { formatDauer } from "@/lib/kalender";
+import { einstiegVon } from "@/lib/terminangebot";
 
 const { bereich, inklusive } = leistungen;
 const { video } = bereich;
@@ -15,14 +15,7 @@ const { video } = bereich;
 const buchbar = terminangebot.gruppen.flatMap((gruppe) => gruppe.leistungen);
 const angebote = leistungen.leistungen.map((eintrag) => {
   const { preis = "", dauer = 0 } = buchbar.find(({ id }) => id === eintrag.termin) ?? {};
-  const [ersterPreis = ""] = typeof preis === "string" ? [preis] : Object.values(preis);
-  const ersteDauer = typeof dauer === "number" ? dauer : Math.min(...Object.values(dauer));
-  return {
-    ...eintrag,
-    quelle: getBild(eintrag.bild),
-    preis: typeof preis === "string" ? preis : `ab ${ersterPreis}`,
-    dauer: `${typeof dauer === "number" ? "" : "ab "}${formatDauer(ersteDauer)}`,
-  };
+  return { ...eintrag, quelle: getBild(eintrag.bild), ...einstiegVon({ preis, dauer }) };
 });
 const Zeile = onlineTermine ? "a" : "div";
 ---

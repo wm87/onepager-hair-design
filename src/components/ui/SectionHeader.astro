@@ -39,10 +39,17 @@ const { eyebrow, titel, intro, ebene: Titel = "h2", id } = Astro.props;
     letter-spacing: -0.02em;
   }
 
+  /* Die Zierlinie ist eine Haarsträhne und trägt den Ton, den man im Atelier gewählt hat. */
   .ornament {
     width: min(15rem, 75vw);
     height: auto;
     margin-top: 1.25rem;
+    color: var(--haarton-dunkel, currentColor);
+    transition: color 900ms ease;
+  }
+
+  :global(.sektion--dunkel) .ornament {
+    color: var(--haarton, currentColor);
   }
 
   .intro {

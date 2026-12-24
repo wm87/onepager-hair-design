@@ -1,5 +1,6 @@
 import type { Tag, Zeitpunkt } from "@/lib/kalender";
 import type { Belegung } from "@/lib/termine";
+import type { Lockenlook } from "@/scripts/locke";
 
 /** Gebuchter Termin, wie er auf dem Gerät bleibt – bewusst ohne Namen und Kontaktdaten. */
 export interface GespeicherterTermin {
@@ -11,6 +12,8 @@ export interface GespeicherterTermin {
   tag: Tag;
   beginn: number;
   dauer: number;
+  /** Die Strähne aus dem Atelier, wenn vor der Buchung eine gestaltet wurde. */
+  look?: Lockenlook | undefined;
 }
 
 const SCHLUESSEL = "hair-design-dd:termine";
@@ -18,19 +21,21 @@ const SCHLUESSEL = "hair-design-dd:termine";
 /** Ereignis am Dokument, sobald ein Termin gebucht oder abgesagt wurde. */
 export const TERMINE_GEAENDERT = "termine-geaendert";
 
-/**
- * Kommende Termine in zeitlicher Reihenfolge. Vergangene fallen automatisch heraus.
- * `null` heißt: Der Speicher ist gesperrt, die Buchung funktioniert dann ohne Gedächtnis.
- */
-export function ladeTermine(jetzt: Zeitpunkt): GespeicherterTermin[] | null {
-  let inhalt: string | null;
+/** Ist der Speicher gesperrt oder voll, gelten die Termine wenigstens, solange die Seite offen ist. */
+let ohneSpeicher: string | null = null;
+
+const leseInhalt = (): string | null => {
   try {
-    inhalt = localStorage.getItem(SCHLUESSEL);
+    return ohneSpeicher ?? localStorage.getItem(SCHLUESSEL);
   } catch {
     return null;
   }
+};
+
+/** Kommende Termine in zeitlicher Reihenfolge. Vergangene fallen automatisch heraus. */
+export function ladeTermine(jetzt: Zeitpunkt): GespeicherterTermin[] {
   try {
-    const termine = JSON.parse(inhalt ?? "[]") as GespeicherterTermin[];
+    const termine = JSON.parse(leseInhalt() ?? "[]") as GespeicherterTermin[];
     return termine
       .filter(({ tag, beginn, dauer }) =>
         tag === jetzt.tag ? beginn + dauer > jetzt.minuten : tag > jetzt.tag,
@@ -43,11 +48,13 @@ export function ladeTermine(jetzt: Zeitpunkt): GespeicherterTermin[] | null {
 }
 
 export function speichereTermine(termine: readonly GespeicherterTermin[]): void {
+  const inhalt = JSON.stringify(termine);
   try {
-    if (termine.length > 0) localStorage.setItem(SCHLUESSEL, JSON.stringify(termine));
+    if (termine.length > 0) localStorage.setItem(SCHLUESSEL, inhalt);
     else localStorage.removeItem(SCHLUESSEL);
+    ohneSpeicher = null;
   } catch {
-    // Speicher gesperrt oder voll: Der Termin gilt trotzdem, er wird nur nicht wiedergefunden.
+    ohneSpeicher = inhalt;
   }
   document.dispatchEvent(new Event(TERMINE_GEAENDERT));
 }

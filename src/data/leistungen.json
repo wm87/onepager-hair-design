@@ -22,7 +22,7 @@
     {
       "id": "farbe",
       "titel": "Farbe & Tönung",
-      "text": "Vom kräftigen Kupfer bis zum weichen Glossing, passend zu Haut und Augen.",
+      "text": "Vom kräftigen Kupfer bis zum kühlen Platin, passend zu Haut und Augen.",
       "bild": "galerie/galerie-02.jpg",
       "termin": "farbe"
     },
@@ -77,12 +77,12 @@
         {
           "key": "lang",
           "label": "lang",
-          "hinweis": "ab 20 cm"
+          "hinweis": "bis 40 cm"
         },
         {
           "key": "xlang",
           "label": "x-lang",
-          "hinweis": "über 20 cm"
+          "hinweis": "über 40 cm"
         }
       ],
       "positionen": [

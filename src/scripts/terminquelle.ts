@@ -26,12 +26,16 @@ export class BuchungAbgelehnt extends Error {}
 
 /** Woher Belegungen kommen und wohin Buchungen gehen. */
 export interface Terminquelle {
+  /** Fragt den Kalender frisch ab. */
   ladeBelegungen(von: Tag, bis: Tag): Promise<Belegung[]>;
+  /** Der zuletzt geladene Stand von heute, egal wer ihn geholt hat; sonst ein frischer. */
+  bekannteBelegungen(von: Tag, bis: Tag): Promise<Belegung[]>;
   buche(buchung: Buchung): Promise<void>;
 }
+type Anschluss = Pick<Terminquelle, "ladeBelegungen" | "buche">;
 
 /** Simulierter Kalender: rechnet im Browser und überträgt nichts. */
-function demoquelle({ mitglieder, regeln }: Termindaten): Terminquelle {
+function demoquelle({ mitglieder, regeln }: Termindaten): Anschluss {
   return {
     ladeBelegungen: (von, bis) => {
       const belegungen: Belegung[] = [];
@@ -58,7 +62,7 @@ function pruefeUhrzeit(uhrzeit: string): number {
 }
 
 /** Buchungsdienst mit zwei Aufrufen; die Schnittstelle ist in docs/buchungsdienst.md beschrieben. */
-function httpquelle(endpoint: string): Terminquelle {
+function httpquelle(endpoint: string): Anschluss {
   const basis = endpoint.replace(/\/$/, "");
   const json = { Accept: "application/json" };
   return {
@@ -91,5 +95,24 @@ function httpquelle(endpoint: string): Terminquelle {
   };
 }
 
-export const erstelleTerminquelle = (daten: Termindaten): Terminquelle =>
-  daten.endpoint ? httpquelle(daten.endpoint) : demoquelle(daten);
+/** Letzter Stand des Kalenders, gemeinsam für Atelier und Buchung. */
+let stand: { von: Tag; belegungen: Promise<Belegung[]> } | null = null;
+
+export function erstelleTerminquelle(daten: Termindaten): Terminquelle {
+  const anschluss = daten.endpoint ? httpquelle(daten.endpoint) : demoquelle(daten);
+  const ladeBelegungen = (von: Tag, bis: Tag) => {
+    const neu = { von, belegungen: anschluss.ladeBelegungen(von, bis) };
+    stand = neu;
+    // Ein Fehlschlag wird nicht gemerkt, beim nächsten Mal wird es wieder versucht.
+    neu.belegungen.catch(() => {
+      if (stand === neu) stand = null;
+    });
+    return neu.belegungen;
+  };
+  return {
+    ladeBelegungen,
+    bekannteBelegungen: (von, bis) =>
+      stand?.von === von ? stand.belegungen : ladeBelegungen(von, bis),
+    buche: (buchung) => anschluss.buche(buchung),
+  };
+}
