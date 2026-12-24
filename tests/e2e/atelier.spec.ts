@@ -387,6 +387,47 @@ test("auf langsamen Geräten werden es weniger Haare", async ({ page }) => {
     .toBeLessThan(0.6);
 });
 
+test("wer ohne Grafikkarte nur vorbeiscrollt, wird nicht aufgehalten", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: WebGLContextAttributes,
+    ) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: WebGLContextAttributes,
+    ) {
+      return wunsch?.failIfMajorPerformanceCaveat ? null : original.call(this, typ, wunsch);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+    const zaehler = window as unknown as { bilder: number };
+    zaehler.bilder = 0;
+    const { prototype } = WebGL2RenderingContext;
+    const zeichne = Reflect.get(prototype, "drawArraysInstanced") as (...werte: number[]) => void;
+    prototype.drawArraysInstanced = function (this: WebGL2RenderingContext, ...werte) {
+      zaehler.bilder++;
+      zeichne.apply(this, werte);
+    };
+  });
+  const bilder = () => page.evaluate(() => (window as unknown as { bilder: number }).bilder);
+  await page.goto("./");
+  test.skip(!(await hatWebgl(page)), "Diese Umgebung hat kein WebGL 2.");
+
+  const springeZu = (id: string) =>
+    page.evaluate((ziel) => {
+      location.hash = ziel;
+    }, id);
+  await springeZu("preise");
+  await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
+  await page.waitForTimeout(800);
+  expect(await bilder()).toBe(0);
+
+  await springeZu("atelier");
+  await expect.poll(bilder, { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect(atelier(page).locator("canvas")).toHaveAttribute("data-bereit");
+});
+
 test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meldet", async ({
   page,
 }) => {

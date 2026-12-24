@@ -67,6 +67,21 @@ const zufall = (nummer: number) => {
   return wert - Math.floor(wert);
 };
 
+/** Wartet, bis das Scrollen kurz geruht hat. */
+const scrollruhe = () =>
+  new Promise<void>((fertig) => {
+    const ende = () => {
+      window.removeEventListener("scroll", warteWeiter);
+      fertig();
+    };
+    let pause = setTimeout(ende, 200);
+    const warteWeiter = () => {
+      clearTimeout(pause);
+      pause = setTimeout(ende, 200);
+    };
+    window.addEventListener("scroll", warteWeiter, { passive: true });
+  });
+
 /** Fallendes Haar ist schnell und klein, dafür genügen weniger Abschnitte. */
 const ABSCHNITTE_REST = 30;
 
@@ -106,6 +121,9 @@ export async function erstelleHaarzeichner(
   };
   const schnell = canvas.getContext("webgl2", { ...wunsch, failIfMajorPerformanceCaveat: true });
   const still = !schnell;
+  // Ohne Grafikkarte hält das Übersetzen und Zeichnen die Seite an. Wer nur vorbeiscrollt, zum
+  // Beispiel mit einem Klick im Menü, soll davon nichts merken.
+  if (still) await scrollruhe();
   // Ohne Grafikkarte rechnet der Prozessor jeden Abschnitt einzeln aus.
   const abschnitte = still ? Math.min(gewuenscht, 96) : gewuenscht;
   const gl = schnell ?? canvas.getContext("webgl2", wunsch);

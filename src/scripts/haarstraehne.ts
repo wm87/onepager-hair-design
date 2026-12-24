@@ -231,7 +231,8 @@ export async function starteHaarstraehne(
     );
     ruhe.set(lage.punkte.flat());
     breite = lage.breite;
-    zeichne();
+    // Außerhalb des Bildschirms genügt es, wenn beim Hineinscrollen gezeichnet wird.
+    if (sichtbar) zeichne();
   };
 
   /* ---------- Tempo ---------- */
