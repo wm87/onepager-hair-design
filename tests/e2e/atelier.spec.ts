@@ -18,6 +18,11 @@ const waehle = (page: Page, name: string) =>
 const hatWebgl = (page: Page) =>
   page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
 
+const nimmWebgl = (page: Page) =>
+  page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+
 async function oeffne(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(JETZT);
@@ -170,6 +175,8 @@ test("wer zurückkommt oder neu lädt, findet Look und Haarlänge wieder", async
 
 test("beim Ausprobieren bleibt jede Schaltfläche unter dem Zeiger", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Hier geht es nur um die Bedienung. Ohne Grafikkarte dauerte jeder Schnitt sonst eine Sekunde.
+  await nimmWebgl(page);
   await oeffne(page);
   const schneiden = atelier(page).getByRole("button", { name: "Schneiden" });
   const mitte = async () => {
@@ -285,9 +292,7 @@ test("Farbe und Form verändern das Bild", async ({ page }) => {
 });
 
 test("ohne WebGL bleiben Look, Preis und Termin nutzbar", async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null;
-  });
+  await nimmWebgl(page);
   await oeffne(page);
   await expect(atelier(page).locator("[data-ersatzbild] img")).toBeVisible();
   await expect(atelier(page).locator("canvas")).toBeHidden();
