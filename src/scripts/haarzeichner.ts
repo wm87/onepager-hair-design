@@ -67,20 +67,18 @@ const zufall = (nummer: number) => {
   return wert - Math.floor(wert);
 };
 
-/** Wartet, bis das Scrollen kurz geruht hat. */
-const scrollruhe = () =>
-  new Promise<void>((fertig) => {
-    const ende = () => {
-      window.removeEventListener("scroll", warteWeiter);
-      fertig();
-    };
-    let pause = setTimeout(ende, 200);
-    const warteWeiter = () => {
-      clearTimeout(pause);
-      pause = setTimeout(ende, 200);
-    };
-    window.addEventListener("scroll", warteWeiter, { passive: true });
-  });
+/**
+ * Wartet, bis das Scrollen kurz geruht hat. Verglichen wird erst nach einem neuen Bild, sonst sähe
+ * eine Seite, die gerade stockt, wie eine ruhende aus.
+ */
+export async function scrollruhe(): Promise<void> {
+  let stand: number;
+  do {
+    stand = window.scrollY;
+    await new Promise((weiter) => setTimeout(weiter, 180));
+    await new Promise((weiter) => requestAnimationFrame(weiter));
+  } while (window.scrollY !== stand);
+}
 
 /** Fallendes Haar ist schnell und klein, dafür genügen weniger Abschnitte. */
 const ABSCHNITTE_REST = 30;

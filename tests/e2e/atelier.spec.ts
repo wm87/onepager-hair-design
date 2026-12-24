@@ -426,6 +426,18 @@ test("wer ohne Grafikkarte nur vorbeiscrollt, wird nicht aufgehalten", async ({ 
   await springeZu("atelier");
   await expect.poll(bilder, { timeout: 20_000 }).toBeGreaterThan(0);
   await expect(atelier(page).locator("canvas")).toHaveAttribute("data-bereit");
+
+  // Auch später, wenn die Strähne schon einmal da war.
+  await springeZu("preise");
+  await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
+  await page.waitForTimeout(400);
+  const vorher = await bilder();
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.waitForTimeout(800);
+  expect(await bilder()).toBe(vorher);
 });
 
 test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meldet", async ({
