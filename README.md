@@ -58,6 +58,13 @@ Jeder Bereich hat einen eigenen Direktlink in die Demo.
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="https://wm87.github.io/onepager-hair-design/#atelier"><img src="docs/showcase/tablet-atelier-hoch.jpg" alt="Roségoldene Locken groß auf dem hochkant gehaltenen Tablet, darunter Auswahl und Preis nebeneinander"></a><br><b>Atelier, Tablet hochkant</b></td>
+    <td align="center" width="67%"><a href="https://wm87.github.io/onepager-hair-design/#atelier"><img src="docs/showcase/tablet-atelier-quer.jpg" alt="Nachtblauer Zopf auf dem quer gehaltenen Tablet, rechts daneben Auswahl, Preis und nächster freier Termin"></a><br><b>Atelier, Tablet quer</b></td>
+  </tr>
+</table>
+
 <details>
 <summary><b>Desktop-Ansichten:</b> Start, Atelier, Team, Leistungen, Preise, Galerie, Termin und Kontakt</summary>
 <br>
@@ -282,7 +289,7 @@ flowchart LR
 - **Kein UI-Framework.** Die Interaktionen brauchen keins. Jede Funktion ist ein kleines Modul.
 - **Auswahlfelder bleiben Auswahlfelder.** Karten, Tage und Uhrzeiten der Buchung sind echte Radiobuttons. Pfeiltasten, Screenreader und Formulardaten funktionieren damit von selbst.
 - **Rechnen getrennt von Anzeigen.** Freie Zeiten, Feiertage und Kalenderdatei sind reine Funktionen und ohne Browser testbar.
-- **Bewegung ist Zugabe.** Inhalte werden nie aus- und eingeblendet, sondern nur verschoben. Bei „Bewegung reduzieren“ steht alles still, ohne WebGL erscheint ein Bild der Strähne. Ihre Shader übersetzt der Browser erst beim Hinscrollen, der Seitenaufruf bleibt davon unberührt.
+- **Bewegung ist Zugabe.** Inhalte werden nie aus- und eingeblendet, sondern nur verschoben. Bei „Bewegung reduzieren“ steht alles still, ohne WebGL erscheint ein Bild der Strähne. Ohne Grafikkarte steht das Haar still und wird erst gezeichnet, wenn das Scrollen ruht. Ihre Shader übersetzt der Browser erst beim Hinscrollen, der Seitenaufruf bleibt davon unberührt.
 - **Fehler gehören in den Build.** Unbekannte Felder, fehlende Preise oder Bilder fallen vor der Veröffentlichung auf, nicht erst bei Besuchern.
 - **Einwilligung vor Verbindung.** Externe Inhalte gibt es nur über einen einzigen Baustein, der das iframe erst nach dem Klick erzeugt.
 - **Getestet wird, was live geht.** Die Browser-Tests laufen unter demselben Unterordner wie die Demo, und veröffentlicht wird genau dieser Build.
@@ -295,19 +302,19 @@ Jede Änderung durchläuft dieselben Prüfungen. `main` ist geschützt: Ohne zwe
 - **Unit-Tests:** Inhalte, Schema, Formate, Kalenderdatei, strukturierte Daten; Feiertage gegen eine fremde Quelle, freie Zeiten gegen eine zweite, unabhängige Berechnung
 - **Browser-Tests:** Desktop, Tablet und Handy gegen den Produktions-Build; Fehler in der Konsole, fremde Verbindungen und tote Links lassen sie scheitern
 - **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), dazu Menü, Großansicht, Absage-Rückfrage und jeder Schritt der Buchung
-- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript zum Start unkomprimiert unter 40 KB
+- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript zum Start unkomprimiert unter 40 KB. Wo das Atelier gleich zu sehen ist, gelten 60 KB samt Haarmaschine
 - **Lieferkette:** GitHub Actions auf Commits festgelegt, Dependabot und `npm audit`
 
 ### Messwerte
 
-Lighthouse gegen den Produktions-Build auf einem lokalen Server, gemessen am 23. Dezember 2026 mit Version 1.2.0:
+Lighthouse gegen den Produktions-Build auf einem lokalen Server, Version 2.0.0, 24. Dezember 2026. Angegeben ist jeweils der mittlere von fünf Durchgängen:
 
 |         | Performance | Barrierefreiheit | Best Practices | SEO | Größtes Element sichtbar | Verschiebung | Übertragen |
 | ------- | :---------: | :--------------: | :------------: | :-: | :----------------------: | :----------: | :--------: |
-| Mobil   |     97      |       100        |      100       | 63  |          1,4 s           |      0       |   328 KB   |
-| Desktop |     100     |       100        |      100       | 63  |          0,4 s           |      0       |   332 KB   |
+| Mobil   |     93      |       100        |      100       | 63  |          1,6 s           |      0       |   340 KB   |
+| Desktop |     100     |       100        |      100       | 63  |          0,4 s           |      0       |   344 KB   |
 
-Bei SEO ist nur eine einzige Prüfung nicht bestanden: Lighthouse wertet die gewollte Sperre für Suchmaschinen als Mangel.
+Die mobile Leistung lag zwischen 83 und 99, weil andere Programme den Rechner beim Messen auslasteten. Bei SEO ist nur eine einzige Prüfung nicht bestanden: Lighthouse wertet die gewollte Sperre für Suchmaschinen als Mangel.
 
 ### Sicherheit und Datenschutz
 
