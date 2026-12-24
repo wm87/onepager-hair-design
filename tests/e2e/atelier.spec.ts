@@ -200,6 +200,30 @@ test("beim Ausprobieren bleibt jede Schaltfläche unter dem Zeiger", async ({ pa
   expect([...lagen]).toHaveLength(1);
 });
 
+test("auf dem hochkanten Tablet passt das ganze Atelier ins Bild", async ({ page }) => {
+  await nimmWebgl(page);
+  for (const [width, height] of [
+    [744, 1133],
+    [768, 1024],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await oeffne(page);
+    await waehle(page, "Nachtblau");
+    await waehle(page, "geflochten");
+    const [bereich, werkzeuge, ergebnis] = await Promise.all(
+      ["#atelier", "[data-werkzeuge]", "[data-ergebnis]"].map((teil) =>
+        page.locator(teil).boundingBox(),
+      ),
+    );
+    if (!bereich || !werkzeuge || !ergebnis) throw new Error("Das Atelier fehlt.");
+    expect(bereich.height, `${width}×${height}`).toBeLessThanOrEqual(height);
+    // Links wird gestaltet, rechts daneben steht, was es kostet.
+    expect(ergebnis.x).toBeGreaterThanOrEqual(werkzeuge.x + werkzeuge.width);
+    expect(Math.abs(ergebnis.y - werkzeuge.y)).toBeLessThan(2);
+  }
+});
+
 test("ein Tipp ins Haar schneidet genau dort, und es wächst nach", async ({ page }) => {
   test.slow();
   await oeffne(page);
@@ -576,6 +600,7 @@ test("kein Text liegt auf der Strähne", async ({ page }) => {
     [412, 915],
     [600, 900],
     [740, 360],
+    [744, 1133],
     [768, 1024],
     [834, 1194],
     [844, 390],

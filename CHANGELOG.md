@@ -19,6 +19,7 @@ Aus der Haarsträhne ist ein Haaratelier geworden: Was man mit dem Haar macht, w
 
 - Haarmaschine, Zeichnung und Terminkarte laden erst, wenn sie gebraucht werden. Auf langsamen Geräten passt sich die Strähne an.
 - „lang“ heißt jetzt „bis 40 cm“ und „x-lang“ „über 40 cm“. Vorher trafen auf langes Haar beide Angaben zu.
+- Auf hochkant gehaltenen Tablets hängt die Strähne groß und schräg im Bild. Auswahl und Preis stehen darunter nebeneinander, alles passt ohne Scrollen auf den Bildschirm.
 - Die Startkarte nennt den nächsten freien Termin mit „ab“, weil nicht jede Leistung in die erste Lücke passt.
 
 ### Behoben
