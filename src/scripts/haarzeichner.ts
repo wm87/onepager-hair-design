@@ -98,7 +98,7 @@ async function erstelleProgramm(gl: WebGL2RenderingContext): Promise<WebGLProgra
 /** Bereitet `canvas` zum Zeichnen von Haaren vor. Ohne WebGL 2 ist das Ergebnis `null`. */
 export async function erstelleHaarzeichner(
   canvas: HTMLCanvasElement,
-  { haare, abschnitte }: { haare: number; abschnitte: number },
+  { haare, abschnitte: gewuenscht }: { haare: number; abschnitte: number },
 ): Promise<Haarzeichner | null> {
   const wunsch: WebGLContextAttributes = {
     premultipliedAlpha: true,
@@ -106,6 +106,8 @@ export async function erstelleHaarzeichner(
   };
   const schnell = canvas.getContext("webgl2", { ...wunsch, failIfMajorPerformanceCaveat: true });
   const still = !schnell;
+  // Ohne Grafikkarte rechnet der Prozessor jeden Abschnitt einzeln aus.
+  const abschnitte = still ? Math.min(gewuenscht, 96) : gewuenscht;
   const gl = schnell ?? canvas.getContext("webgl2", wunsch);
   const programm = gl && (await erstelleProgramm(gl));
   if (!gl || !programm) return null;

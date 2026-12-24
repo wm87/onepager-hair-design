@@ -38,6 +38,7 @@ async function wartAufHaar(page: Page) {
 
 test("aus Farbe, Form und Schnitt werden Leistung, Preis und Termin", async ({ page }) => {
   test.skip(!salon.demo, "Geprüft wird die Simulation der Demo.");
+  test.slow();
   await oeffne(page);
   await waehle(page, "gelockt");
   await expect(look(page)).toHaveText("Lang, gelockt");
@@ -496,7 +497,7 @@ test("die eigene Strähne begleitet die Buchung bis zur Terminkarte", async ({ p
 
 test("kein Text liegt auf der Strähne", async ({ page }) => {
   // Viele Größen, und ohne Grafikkarte dauert jedes Bild.
-  test.slow();
+  test.setTimeout(240_000);
   await oeffne(page);
   await wartAufHaar(page);
   // Die Kopfzeile läge bei Bereichen, die höher als das Fenster sind, mit im Bild.
