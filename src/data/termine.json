@@ -6,8 +6,14 @@
   "vorlaufMinuten": 120,
   "maxTageImVoraus": 60,
   "geschlossen": [
-    { "tag": "12-24", "name": "Heiligabend" },
-    { "tag": "12-31", "name": "Silvester" }
+    {
+      "tag": "12-24",
+      "name": "Heiligabend"
+    },
+    {
+      "tag": "12-31",
+      "name": "Silvester"
+    }
   ],
   "gruppen": [
     {
@@ -65,6 +71,18 @@
           "farbwahl": true
         },
         {
+          "id": "farbe-schnitt",
+          "titel": "Farbe, Schneiden, Föhnen",
+          "preisVon": ["Farbe / Tönung", "Waschen / Schneiden / Föhnen"],
+          "dauer": {
+            "kurz": 120,
+            "mittellang": 135,
+            "lang": 150,
+            "xlang": 165
+          },
+          "farbwahl": true
+        },
+        {
           "id": "balayage",
           "titel": "Balayage",
           "preisVon": "Balayage / Airtouch",
@@ -111,7 +129,7 @@
         "von": "12:00",
         "bis": "12:30"
       },
-      "leistungen": ["schnitt-damen", "styling", "dauerwelle", "farbe", "balayage"]
+      "leistungen": ["schnitt-damen", "styling", "dauerwelle", "farbe", "farbe-schnitt", "balayage"]
     },
     {
       "id": "lisa",
@@ -125,6 +143,7 @@
         "styling",
         "hochsteckfrisur",
         "farbe",
+        "farbe-schnitt",
         "balayage",
         "schnitt-herren",
         "trockenschnitt"
@@ -143,6 +162,7 @@
         "dauerwelle",
         "hochsteckfrisur",
         "farbe",
+        "farbe-schnitt",
         "schnitt-herren",
         "trockenschnitt",
         "bart",

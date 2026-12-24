@@ -5,13 +5,14 @@ import ArrowRight from "@lucide/astro/icons/arrow-right";
 import CalendarPlus from "@lucide/astro/icons/calendar-plus";
 import ChevronLeft from "@lucide/astro/icons/chevron-left";
 import ChevronRight from "@lucide/astro/icons/chevron-right";
+import ImageDown from "@lucide/astro/icons/image-down";
 import Users from "@lucide/astro/icons/users";
 
 import SectionHeader from "@/components/ui/SectionHeader.astro";
 import { leistungen, salon, terminangebot, termine } from "@/lib/content";
 import { getBild } from "@/lib/images";
-import { formatDauer, WOCHENTAGE } from "@/lib/kalender";
-import type { TerminLeistung } from "@/lib/termine";
+import { WOCHENTAGE } from "@/lib/kalender";
+import { einstiegVon } from "@/lib/terminangebot";
 import { withBase } from "@/lib/url";
 
 const { telefon } = salon.kontakt;
@@ -25,16 +26,6 @@ const ZUSAMMENFASSUNG = [
   { feld: "dauer", label: "Dauer" },
   { feld: "preis", label: "Preis" },
 ];
-
-/** Kurzangabe auf der Auswahlkarte; je Haarlänge gilt der kleinste Wert als Einstieg. */
-const kurzangabe = ({ dauer, preis }: TerminLeistung) => {
-  const minuten = typeof dauer === "number" ? dauer : Math.min(...Object.values(dauer));
-  const [erster = ""] = typeof preis === "string" ? [preis] : Object.values(preis);
-  return {
-    preis: typeof preis === "string" ? preis : `ab ${erster}`,
-    dauer: `${typeof dauer === "number" ? "" : "ab "}${formatDauer(minuten)}`,
-  };
-};
 
 const team = terminangebot.mitglieder.map(({ id, name }) => {
   const mitglied = salon.team.mitglieder.find((person) => person.id === id);
@@ -61,7 +52,14 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
         <ul role="list"></ul>
       </div>
 
-      <form class="flaeche" aria-labelledby="termin-titel" novalidate data-formular>
+      {/* Felder, die der Browser nach dem Zurückgehen selbst füllt, wüssten nichts vom Rest. */}
+      <form
+        class="flaeche"
+        aria-labelledby="termin-titel"
+        autocomplete="off"
+        novalidate
+        data-formular
+      >
         <nav aria-label="Buchungsschritte">
           <ol role="list" class="fortschritt">
             {SCHRITTE.map((name) => (
@@ -73,6 +71,8 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
             ))}
           </ol>
         </nav>
+
+        <p class="meldung meldung--schritt" role="alert" hidden data-fehler></p>
 
         <div class="schritt" data-schritt>
           <h3 tabindex="-1">Was dürfen wir für Sie tun?</h3>
@@ -87,7 +87,7 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
               <legend>{titel}</legend>
               <div class="karten">
                 {angebote.map((angebot) => {
-                  const angabe = kurzangabe(angebot);
+                  const angabe = einstiegVon(angebot);
                   return (
                     <label class="karte">
                       <input type="radio" name="leistung" value={angebot.id} />
@@ -123,8 +123,8 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
               Wunschfarbe <span class="optional">(optional)</span>
             </label>
             <select id="termin-farbe" name="farbe">
-              <option value="">Noch offen, bitte beraten Sie mich</option>
-              {salon.farbstudio.toene.map(({ name }) => (
+              <option value="">Noch offen, beraten Sie mich</option>
+              {salon.atelier.toene.map(({ name }) => (
                 <option value={name}>{name}</option>
               ))}
             </select>
@@ -257,7 +257,7 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
             </div>
             <div class="feld">
               <label for="termin-notiz">
-                Wünsche <span class="optional">(optional)</span>
+                Wünsche <span class="optional">(optional, bis 500 Zeichen)</span>
               </label>
               <textarea id="termin-notiz" name="notiz" rows="3" maxlength="500"></textarea>
             </div>
@@ -267,8 +267,6 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
             <a href={withBase("/datenschutz/")}>Datenschutzerklärung</a>.
           </p>
         </div>
-
-        <p class="meldung meldung--schritt" role="alert" hidden data-fehler></p>
 
         <div class="tasten">
           <button class="btn btn--still" type="button" hidden data-zurueck>
@@ -283,44 +281,57 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
       </form>
 
       <div class="flaeche bestaetigung" hidden data-bestaetigung>
-        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
-          <circle cx="32" cy="32" r="29" pathLength="1"></circle>
-          <path d="M20 33.5l8.5 8.5L45 25" pathLength="1"></path>
-        </svg>
-        <h3 tabindex="-1">Ihr Termin steht</h3>
-        <div class="bestaetigung__termin">
-          <p class="bestaetigung__tag" data-b-tag></p>
-          <p data-b-zeit></p>
+        <div class="bestaetigung__bild" aria-hidden="true">
+          <canvas></canvas>
+          <svg viewBox="0 0 64 64" width="72" height="72">
+            <circle cx="32" cy="32" r="29" pathLength="1"></circle>
+            <path d="M20 33.5l8.5 8.5L45 25" pathLength="1"></path>
+          </svg>
         </div>
-        <p>
-          <strong data-b-leistung></strong>
-          <br />
-          <span data-b-person></span>, <span data-b-preis></span>
-        </p>
-        {salon.demo && (
-          <p class="kleingedrucktes">
-            Das ist eine Demo: Es wurde nichts übertragen und kein echter Termin vereinbart. Der
-            Eintrag liegt nur in diesem Browser.
+        <div class="bestaetigung__inhalt">
+          <h3 tabindex="-1">Ihr Termin steht</h3>
+          <div class="bestaetigung__termin">
+            <p class="bestaetigung__tag" data-b-tag></p>
+            <p data-b-zeit></p>
+          </div>
+          <p>
+            <strong data-b-leistung></strong>
+            <br />
+            <span data-b-person></span>, <span data-b-preis></span>
           </p>
-        )}
-        <div class="tasten tasten--mitte">
-          <button class="btn btn--primaer" type="button" data-kalenderdatei>
-            <CalendarPlus size={18} aria-hidden="true" />
-            In den Kalender
-          </button>
-          <button class="btn btn--still" type="button" data-weiterer>
-            Weiteren Termin buchen
-          </button>
           {salon.demo && (
-            <button class="btn btn--still" type="button" data-absagen>
-              Termin absagen
-            </button>
+            <p class="kleingedrucktes">
+              Das ist eine Demo: Es wurde nichts übertragen und kein echter Termin vereinbart. Der
+              Eintrag liegt nur in diesem Browser.
+            </p>
           )}
+          <div class="tasten tasten--mitte">
+            <button class="btn btn--primaer" type="button" data-kalenderdatei>
+              <CalendarPlus size={18} aria-hidden="true" />
+              In den Kalender
+            </button>
+            <button class="btn btn--still" type="button" data-terminkarte>
+              <ImageDown size={18} aria-hidden="true" />
+              Als Bild sichern
+            </button>
+            <button class="btn btn--still" type="button" data-weiterer>
+              <span>Weiteren Termin buchen</span>
+            </button>
+            {salon.demo && (
+              <button class="btn btn--still" type="button" data-absagen>
+                Termin absagen
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      <aside class="auswahl" aria-label="Ihre Auswahl">
-        <p class="auswahl__titel">{salon.name}</p>
+      <aside class="auswahl" aria-label="Ihre Auswahl" data-auswahl>
+        <div class="auswahl__kopf">
+          <p class="auswahl__titel">{salon.name}</p>
+          {/* Hier hängt die eigene Strähne, sobald im Atelier eine entstanden ist. */}
+          <canvas class="auswahl__locke" aria-hidden="true"></canvas>
+        </div>
         <dl>
           {ZUSAMMENFASSUNG.map(({ feld, label }) => (
             <div data-zusammenfassung={feld} hidden={feld === "farbe"}>
@@ -712,6 +723,10 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     border-top: 1px solid var(--linie);
   }
 
+  .zusatz > legend {
+    padding-right: 0.75rem;
+  }
+
   /* ---------- Auswahl als Chips ---------- */
 
   .chips {
@@ -844,7 +859,7 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     cursor: default;
   }
 
-  .tag:not(:has(input:disabled)):hover {
+  .tag:not(:has(input:is(:disabled, :checked))):hover {
     background-color: var(--rose-hauch);
   }
 
@@ -1046,21 +1061,61 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
 
   /* ---------- Bestätigung ---------- */
 
+  /* Eine Karte wie aus dem Salon: dunkles Bild mit der eigenen Strähne, daneben der Termin. */
   .bestaetigung {
+    gap: 0;
+    padding: 0;
+    overflow: clip;
+  }
+
+  .bestaetigung__bild {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 17rem;
+    background: linear-gradient(165deg, #2c2623, var(--espresso-tief) 70%);
+  }
+
+  .bestaetigung__bild canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .bestaetigung__bild canvas:global([data-bereit]) {
+    opacity: 1;
+  }
+
+  .bestaetigung__bild canvas:global([data-bereit]) + svg {
+    display: none;
+  }
+
+  .bestaetigung__inhalt {
+    display: grid;
+    align-content: center;
     justify-items: center;
     gap: 1.25rem;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.125rem, 4vw, 2.5rem);
     text-align: center;
   }
 
-  .bestaetigung > svg {
+  @media (width >= 48rem) {
+    .bestaetigung {
+      grid-template-columns: minmax(13rem, 0.5fr) 1fr;
+    }
+  }
+
+  .bestaetigung__bild svg {
     fill: none;
-    stroke: var(--rose);
+    stroke: var(--gold);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .bestaetigung > svg :is(circle, path) {
+  .bestaetigung__bild svg :is(circle, path) {
     stroke-dasharray: 1;
   }
 
@@ -1093,6 +1148,32 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
 
   .bestaetigung:not([hidden]) ~ .auswahl {
     display: none;
+  }
+
+  .auswahl__kopf {
+    position: relative;
+  }
+
+  .auswahl__locke {
+    display: none;
+  }
+
+  /* Die Strähne hängt vom oberen Rand der Karte herab, der Name rückt daneben. */
+  .auswahl:global([data-mit-look]) .auswahl__kopf {
+    display: grid;
+    align-items: end;
+    min-height: 9.5rem;
+    padding-right: 7rem;
+  }
+
+  .auswahl:global([data-mit-look]) .auswahl__locke {
+    position: absolute;
+    top: calc(-1 * clamp(1.25rem, 4vw, 2.25rem));
+    right: -0.75rem;
+    bottom: 0;
+    display: block;
+    width: 7rem;
+    height: calc(100% + clamp(1.25rem, 4vw, 2.25rem));
   }
 
   .auswahl__titel {
@@ -1155,6 +1236,10 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
       padding-inline: 1rem;
       white-space: nowrap;
     }
+  }
+
+  .rueckfrage .tasten {
+    flex-wrap: wrap;
   }
 
   @media (width < 23rem) {
@@ -1235,11 +1320,11 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
       animation-name: schritt-zurueck;
     }
 
-    .bestaetigung > svg :is(circle, path) {
+    .bestaetigung__bild svg :is(circle, path) {
       animation: strich 700ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
     }
 
-    .bestaetigung > svg path {
+    .bestaetigung__bild svg path {
       animation-duration: 350ms;
       animation-delay: 550ms;
     }

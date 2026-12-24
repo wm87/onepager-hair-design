@@ -1,3 +1,26 @@
+/** Lässt das Vorschaubild zur Großansicht heranwachsen, wo der Browser das kann. */
+function wachseZu(vorschaubild: HTMLElement, oeffne: () => HTMLElement | null): void {
+  const { startViewTransition } = document as { startViewTransition?: unknown };
+  if (!startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    oeffne();
+    return;
+  }
+  const seite = document.documentElement;
+  const NAME = "galeriebild";
+  let gross: HTMLElement | null = null;
+  seite.dataset["uebergang"] = "galerie";
+  vorschaubild.style.viewTransitionName = NAME;
+  const uebergang = document.startViewTransition(() => {
+    vorschaubild.style.viewTransitionName = "";
+    gross = oeffne();
+    if (gross) gross.style.viewTransitionName = NAME;
+  });
+  void uebergang.finished.finally(() => {
+    if (gross) gross.style.viewTransitionName = "";
+    delete seite.dataset["uebergang"];
+  });
+}
+
 /** Bildergalerie als nativer Dialog: Öffnen, Blättern, Tastatursteuerung und Bildzähler. */
 export function initLightbox(): void {
   const dialog = document.querySelector<HTMLDialogElement>("#lightbox");
@@ -55,8 +78,12 @@ export function initLightbox(): void {
       // Neuer Tab, Download usw. sollen wie bei jedem normalen Link funktionieren.
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      dialog.showModal();
-      zeige(Number(link.dataset["lightboxIndex"]), "instant");
+      const index = Number(link.dataset["lightboxIndex"]);
+      wachseZu(link.querySelector("img") ?? link, () => {
+        dialog.showModal();
+        zeige(index, "instant");
+        return folien[index]?.querySelector("img") ?? null;
+      });
     });
   }
 

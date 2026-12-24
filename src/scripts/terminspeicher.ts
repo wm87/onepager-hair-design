@@ -1,5 +1,6 @@
 import type { Tag, Zeitpunkt } from "@/lib/kalender";
 import type { Belegung } from "@/lib/termine";
+import type { Lockenlook } from "@/scripts/locke";
 
 /** Gebuchter Termin, wie er auf dem Gerät bleibt – bewusst ohne Namen und Kontaktdaten. */
 export interface GespeicherterTermin {
@@ -11,6 +12,8 @@ export interface GespeicherterTermin {
   tag: Tag;
   beginn: number;
   dauer: number;
+  /** Die Strähne aus dem Atelier, wenn vor der Buchung eine gestaltet wurde. */
+  look?: Lockenlook | undefined;
 }
 
 const SCHLUESSEL = "hair-design-dd:termine";

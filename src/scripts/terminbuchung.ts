@@ -1,6 +1,8 @@
 import { formatDauer, formatTag, inOrtszeit, plusMonate, plusTage, type Tag } from "@/lib/kalender";
 import { freieZeiten, type Belegung, type FreieZeit, type Terminanfrage } from "@/lib/termine";
 import { initFeldpruefung } from "@/scripts/feldpruefung";
+import { beachteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
+import { aktuellerLook, beachteLook, zeichneLocke } from "@/scripts/locke";
 import { leseTermindaten } from "@/scripts/termindaten";
 import { erstelleFinder, setzeText } from "@/scripts/terminelemente";
 import { zeichneMonat, zeichneZeiten } from "@/scripts/terminkalender";
@@ -11,6 +13,7 @@ import {
   type Buchung,
 } from "@/scripts/terminquelle";
 import { alsBelegung } from "@/scripts/terminspeicher";
+import { ladeEntwurf, speichereEntwurf } from "@/scripts/terminentwurf";
 import { erstelleTerminuebersicht, formatTermin } from "@/scripts/terminuebersicht";
 import { erstelleTerminverlauf } from "@/scripts/terminverlauf";
 
@@ -48,8 +51,15 @@ export function initTerminbuchung(): void {
   let ladevorgang = 0;
   let letzterVersuch: { inhalt: string; id: string } | undefined;
 
-  const uebersicht = erstelleTerminuebersicht(wurzel, daten, jetzt, (fokus) => {
-    zeigeFormular(fokus);
+  /** Selbst angetippter Tag. Ein nur vorgeschlagener weicht einem früheren, sobald es einen gibt. */
+  let eigenerTag: Tag = "";
+
+  const uebersicht = erstelleTerminuebersicht(wurzel, daten, jetzt, {
+    zeige: (fokus) => {
+      uebersicht.schliesse();
+      void zeigeSchritt(schritt, { fokus });
+    },
+    istAngefangen: () => Boolean(wert("leistung")),
   });
 
   /* ---------- Auswahl lesen ---------- */
@@ -60,6 +70,16 @@ export function initTerminbuchung(): void {
   };
   const radio = (name: string, auswahl: string) =>
     form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(auswahl)}"]`);
+  /** Wählt eine Option aus; `false`, wenn es sie nicht (mehr) gibt. */
+  const waehle = (name: string, auswahl: string | undefined): boolean => {
+    const feld = auswahl ? radio(name, auswahl) : null;
+    if (feld) feld.checked = true;
+    return Boolean(feld);
+  };
+  const waehleFarbe = (farbe: string) => {
+    const feld = form.elements.namedItem("farbe");
+    if (farbe && feld instanceof HTMLSelectElement) feld.value = farbe;
+  };
   const nameVon = (id: string) => daten.mitglieder.find((person) => person.id === id)?.name ?? "";
 
   const gewaehlteLeistung = () => {
@@ -107,11 +127,14 @@ export function initTerminbuchung(): void {
 
   /* ---------- Anzeige ---------- */
 
+  /** Die Meldung steht oben im Formular; wer weiter unten ist, wird zu ihr geholt. */
   const zeigeFehler = (text: string) => {
     fehler.textContent = text;
     fehler.hidden = !text;
+    if (text) fehler.scrollIntoView({ block: "nearest" });
   };
   const zeigeZusammenfassung = () => {
+    merkeEntwurf();
     const leistung = gewaehlteLeistung();
     const zeit = gewaehlteZeit();
     const tag = wert("tag");
@@ -218,7 +241,8 @@ export function initTerminbuchung(): void {
     }
 
     const bisher = wert("tag");
-    const tag = bisher && freiAm(bisher).length > 0 ? bisher : ersterFreierTag();
+    const bleibt = bisher === eigenerTag || gewaehlteZeit();
+    const tag = bisher && bleibt && freiAm(bisher).length > 0 ? bisher : ersterFreierTag();
     if (tag) monat = tag.slice(0, 7);
     zeigeMonat();
     const feld = tag ? radio("tag", tag) : null;
@@ -257,6 +281,19 @@ export function initTerminbuchung(): void {
     return fertig;
   };
 
+  /** Öffnet den Kalender an einem bestimmten Tag; `true`, wenn auch die Uhrzeit noch frei ist. */
+  const waehleZeit = async (tag: Tag, zeit: FreieZeit | null): Promise<boolean> => {
+    await zeigeSchritt(SCHRITT.zeit, { fokus: false });
+    if (schritt !== SCHRITT.zeit || !kalenderstand || freiAm(tag).length === 0) return false;
+    monat = tag.slice(0, 7);
+    zeigeMonat();
+    waehle("tag", tag);
+    zeigeZeiten();
+    const steht = zeit !== null && waehle("zeit", `${zeit.beginn}|${zeit.mitglied}`);
+    zeigeZusammenfassung();
+    return steht;
+  };
+
   /** Zeigt im ersten Schritt, zu wem es geht und was diese Person nicht anbietet. */
   const zeigeWunschperson = (passt: boolean) => {
     const person = daten.mitglieder.find(({ id }) => id === wunschperson);
@@ -291,20 +328,63 @@ export function initTerminbuchung(): void {
     zeigeWunschperson(passt);
   };
 
-  const zeigeFormular = (fokus: boolean) => {
-    uebersicht.schliesse();
-    void zeigeSchritt(SCHRITT.leistung, { fokus });
-  };
-
   const verlauf = erstelleTerminverlauf({
     schritt: () => schritt,
-    zeige: (ziel) => void zeigeSchritt(ziel),
+    zeige: (ziel) => {
+      if (form.hidden) uebersicht.schliesse();
+      else if (ziel === schritt) return;
+      void zeigeSchritt(ziel);
+    },
     erreichbar: () => {
-      if (form.hidden || form.inert) return null;
-      if (!wert("leistung")) return SCHRITT.leistung;
+      if (form.inert) return null;
+      if (!wert("leistung")) return form.hidden ? null : SCHRITT.leistung;
       return gewaehlteZeit() ? SCHRITT.kontakt : SCHRITT.zeit;
     },
+    hole: () => {
+      const { top } = wurzel.getBoundingClientRect();
+      if (top < 0 || top > window.innerHeight / 2) wurzel.scrollIntoView();
+    },
   });
+
+  /* ---------- Angefangene Buchung ---------- */
+
+  const merkeEntwurf = () => {
+    const leistung = wert("leistung");
+    speichereEntwurf(
+      leistung
+        ? {
+            schritt,
+            leistung,
+            laenge: wert("laenge"),
+            farbe: wert("farbe"),
+            mitglied: wunschperson,
+            tag: wert("tag"),
+            zeit: wert("zeit"),
+          }
+        : null,
+    );
+  };
+
+  /** Setzt eine Buchung nach dem Neuladen dort fort, wo sie stand. */
+  const stelleWiederHer = async (): Promise<boolean> => {
+    const entwurf = ladeEntwurf();
+    if (!entwurf || !waehle("leistung", entwurf.leistung)) return false;
+    waehle("laenge", entwurf.laenge);
+    waehleFarbe(entwurf.farbe);
+    wunschperson = entwurf.mitglied;
+    uebernehmeLeistung();
+    const [beginn, mitglied] = entwurf.zeit.split("|");
+    if (entwurf.schritt >= SCHRITT.zeit && entwurf.tag) {
+      const zeit = beginn && mitglied ? { beginn: Number(beginn), mitglied } : null;
+      const steht = await waehleZeit(entwurf.tag, zeit);
+      if (steht && entwurf.schritt === SCHRITT.kontakt) {
+        await zeigeSchritt(SCHRITT.kontakt, { fokus: false });
+      }
+    } else {
+      await zeigeSchritt(entwurf.schritt, { fokus: false });
+    }
+    return true;
+  };
 
   /* ---------- Buchen ---------- */
 
@@ -322,7 +402,9 @@ export function initTerminbuchung(): void {
 
     uebersicht.gleicheAb();
     if (!istNochFrei(tag, zeit)) {
-      await waehleNeueZeit("Diese Zeit ist nicht mehr frei. Bitte wählen Sie eine andere.");
+      await waehleNeueZeit(
+        `Diese Zeit ist bei ${nameVon(zeit.mitglied)} nicht mehr frei. Bitte wählen Sie eine andere.`,
+      );
       return;
     }
 
@@ -369,15 +451,19 @@ export function initTerminbuchung(): void {
 
     const { id, mitglied, beginn, dauer } = buchung;
     const { titel, preis, farbe } = leistung;
-    const termin = { id, titel, preis, farbe, mitglied, tag, beginn, dauer };
+    const look = aktuellerLook() ?? undefined;
+    const termin = { id, titel, preis, farbe, mitglied, tag, beginn, dauer, look };
     uebersicht.fuegeHinzu(termin);
     form.inert = false;
     form.reset();
     wunschperson = EGAL;
+    eigenerTag = "";
     zeiten.replaceChildren();
     uebernehmeLeistung();
+    speichereEntwurf(null);
     uebersicht.zeige(termin, true);
     verlauf.abschliessen();
+    schritt = SCHRITT.leistung;
   };
 
   form.addEventListener("submit", (event) => {
@@ -409,9 +495,12 @@ export function initTerminbuchung(): void {
   form.addEventListener("change", ({ target }) => {
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
     if (target.name === "mitglied") wunschperson = target.value;
+    if (target.name === "laenge") meldeHaarlaenge(target.value, target);
     if (target.name === "leistung" || target.name === "mitglied") uebernehmeLeistung();
-    if (target.name === "tag") zeigeZeiten();
-    else if (["leistung", "laenge", "mitglied"].includes(target.name)) {
+    if (target.name === "tag") {
+      eigenerTag = target.value;
+      zeigeZeiten();
+    } else if (["leistung", "laenge", "mitglied"].includes(target.name)) {
       // Eine andere Dauer oder Person macht die gewählte Uhrzeit ungültig.
       zeiten.replaceChildren();
     }
@@ -469,27 +558,56 @@ export function initTerminbuchung(): void {
 
   /* ---------- Einstieg aus anderen Bereichen ---------- */
 
+  beachteHaarlaenge(wurzel, (laenge) => {
+    // Mitten in der Buchung ändert sich die Dauer nicht mehr unbemerkt.
+    if (schritt !== SCHRITT.leistung || form.inert) return;
+    waehle("laenge", laenge);
+    zeigeZusammenfassung();
+  });
+
+  /** Zuletzt übernommener Wunsch; nur ihn darf ein neuer ersetzen, nie etwas selbst Geschriebenes. */
+  let uebernommen = "";
+  const uebernehmeWunsch = (wunsch: string) => {
+    const feld = form.elements.namedItem("notiz");
+    if (!(feld instanceof HTMLTextAreaElement)) return;
+    if (feld.value.trim() && feld.value !== uebernommen) return;
+    feld.value = wunsch;
+    uebernommen = wunsch;
+  };
+
   document.addEventListener("click", (event) => {
     const { target } = event;
     const link = target instanceof Element ? target.closest<HTMLElement>("[data-buche]") : null;
     if (!link || form.inert || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const { leistung = "", mitglied = "", farbe = "" } = link.dataset;
-    zeigeFormular(false);
-    const auswahl = radio("leistung", leistung);
-    if (auswahl) auswahl.checked = true;
+    const { leistung = "", mitglied = "", farbe = "", laenge, wunsch = "" } = link.dataset;
+    const { tag, beginn, person } = link.dataset;
+    uebersicht.schliesse();
+    void zeigeSchritt(SCHRITT.leistung, { fokus: false });
+    waehle("leistung", leistung);
+    waehle("laenge", laenge);
+    uebernehmeWunsch(wunsch);
     if (mitglied) wunschperson = mitglied;
     uebernehmeLeistung();
     zeiten.replaceChildren();
-    const farbfeld = form.elements.namedItem("farbe");
-    if (farbe && farbfeld instanceof HTMLSelectElement) farbfeld.value = farbe;
+    waehleFarbe(farbe);
     zeigeZusammenfassung();
     if (!leistung) return;
 
-    // Die Leistung steht fest: Weiter geht es bei der Haarlänge oder gleich bei der Person.
+    // Die Leistung steht fest: Weiter geht es bei der ersten Frage, die noch offen ist.
     event.preventDefault();
     history.pushState(null, "", "#termin");
+    if (tag && beginn && person) {
+      waehle("mitglied", EGAL);
+      wunschperson = EGAL;
+      void waehleZeit(tag, { beginn: Number(beginn), mitglied: person }).then((steht) => {
+        if (steht) verlauf.weiter(SCHRITT.kontakt);
+        else zeigeFehler("Diese Zeit ist nicht mehr frei. Bitte wählen Sie eine andere.");
+      });
+      wurzel.scrollIntoView();
+      return;
+    }
     const laengenwahl = finde("laengenwahl");
-    if (laengenwahl.hidden) {
+    if (laengenwahl.hidden || laenge) {
       void zeigeSchritt(SCHRITT.person);
       wurzel.scrollIntoView();
     } else {
@@ -498,9 +616,29 @@ export function initTerminbuchung(): void {
     }
   });
 
+  /* ---------- Die eigene Locke in der Übersicht ---------- */
+
+  const locke = finde("auswahl").querySelector("canvas");
+  beachteLook(() => {
+    const look = aktuellerLook();
+    if (!look || !locke) return;
+    finde("auswahl").dataset["mitLook"] = "";
+    void zeichneLocke(locke, look);
+  });
+
+  /* ---------- Start ---------- */
+
   initFeldpruefung(form);
   uebernehmeLeistung();
-  const [naechster] = uebersicht.termine();
-  if (naechster) uebersicht.zeige(naechster, false);
-  else void zeigeSchritt(SCHRITT.leistung, { fokus: false });
+  void (async () => {
+    const [naechster] = uebersicht.termine();
+    if (!(await stelleWiederHer())) {
+      if (naechster) uebersicht.zeige(naechster, false);
+      else await zeigeSchritt(SCHRITT.leistung, { fokus: false });
+    } else {
+      uebersicht.gleicheAb();
+    }
+    // Nach dem Neuladen mitten in der Buchung stünde man sonst wieder ganz oben auf der Seite.
+    if (verlauf.istOffen()) wurzel.scrollIntoView({ behavior: "instant" });
+  })();
 }

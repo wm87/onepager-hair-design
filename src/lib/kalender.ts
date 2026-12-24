@@ -125,3 +125,11 @@ export function feiertagInSachsen(tag: Tag): string | undefined {
 
   return fest[tag.slice(5)] ?? beweglich[tag] ?? (istBussUndBettag ? "Buß- und Bettag" : undefined);
 }
+
+/** 540 wird zu `9 Uhr`, 570 zu `9:30 Uhr`. */
+export const kurzeUhrzeit = (minuten: number) =>
+  `${zuUhrzeit(minuten).replace(/^0/, "").replace(/:00$/, "")}\u00a0Uhr`;
+
+/** Tag und Uhrzeit so kurz wie möglich, z. B. `Morgen, 9 Uhr` oder `Mo., 28. Dez., 9 Uhr`. */
+export const formatZeitpunkt = (tag: Tag, minuten: number, heute: Tag) =>
+  `${formatTagRelativ(tag, heute)}, ${kurzeUhrzeit(minuten)}`;

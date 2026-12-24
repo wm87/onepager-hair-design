@@ -245,7 +245,7 @@ describe("Terminangebot", () => {
     expect(alle.find(({ id }) => id === "schnitt-damen")?.preis).toMatchObject({
       lang: formatPreis(45.9),
     });
-    expect(alle.find(({ id }) => id === "farbe")?.preis).toBe("ab 33,90 €");
+    expect(alle.find(({ id }) => id === "farbe")?.preis).toBe(`ab ${formatPreis(33.9)}`);
     expect(alle.find(({ id }) => id === "kombi")?.preis).toBe(formatPreis(40));
   });
 

@@ -26,48 +26,70 @@
       "text": "Persönliche Beratung und Termine rund um die Uhr online"
     }
   },
-  "farbstudio": {
-    "titel": "Welche Farbe tragen Sie morgen?",
-    "intro": "Fahren Sie mit Maus oder Finger durch die Strähne und probieren Sie einen neuen Ton.",
+  "atelier": {
+    "titel": "Trauen Sie sich.",
+    "intro": "Streichen Sie durchs Haar. Tippen Sie es an, und es wird genau dort geschnitten. Es wächst nach.",
     "toene": [
       {
         "id": "honig",
         "name": "Honigblond",
-        "text": "Warm, sonnig, voller Licht.",
         "farben": ["#3a2410", "#966226", "#deaa54", "#ffe8b2"]
       },
       {
         "id": "kupfer",
         "name": "Kupfer",
-        "text": "Leuchtend und nicht zu übersehen.",
         "farben": ["#381208", "#963a16", "#d6682e", "#ffc48c"]
       },
       {
         "id": "kastanie",
         "name": "Kastanie",
-        "text": "Tiefes Braun mit warmem Glanz.",
         "farben": ["#180c08", "#4e2a1a", "#804c30", "#d6a47c"]
       },
       {
         "id": "rose",
         "name": "Roségold",
-        "text": "Zartes Rosé auf hellem Haar.",
         "farben": ["#461e22", "#b06262", "#e29e96", "#ffe2d6"]
       },
       {
         "id": "platin",
         "name": "Platin",
-        "text": "Kühl und strahlend hell.",
         "farben": ["#5c5246", "#b0a492", "#e2d8c8", "#fffcf4"]
       },
       {
         "id": "nacht",
         "name": "Nachtblau",
-        "text": "Schwarz, das im Licht blau schimmert.",
         "farben": ["#08080e", "#1c1c30", "#3e4062", "#a8b0d6"]
       }
     ],
-    "termin": "farbe"
+    "formen": [
+      {
+        "id": "glatt",
+        "name": "glatt"
+      },
+      {
+        "id": "wellen",
+        "name": "gewellt"
+      },
+      {
+        "id": "locken",
+        "name": "gelockt"
+      },
+      {
+        "id": "zopf",
+        "name": "geflochten"
+      }
+    ],
+    "startlaenge": "lang",
+    "termine": {
+      "schnitt": "schnitt-damen",
+      "farbe": "farbe",
+      "farbeUndSchnitt": "farbe-schnitt",
+      "formen": {
+        "wellen": "styling",
+        "locken": "styling",
+        "zopf": "hochsteckfrisur"
+      }
+    }
   },
   "team": {
     "titel": "Unser Team",
@@ -196,7 +218,7 @@
         }
       },
       "kontaktaufnahme": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
-      "onlineTermine": "In dieser Demo ist die Online-Terminvergabe eine Simulation: Ihre Eingaben verlassen Ihr Gerät nicht. Nach der Buchung speichert Ihr Browser den Termin (Leistung, Person, Tag und Uhrzeit) lokal, damit er beim nächsten Besuch wieder erscheint. Name, E-Mail-Adresse, Telefonnummer und Notiz werden nicht gespeichert. Mit „Termin absagen“ löschen Sie den Eintrag.",
+      "onlineTermine": "In dieser Demo ist die Online-Terminvergabe eine Simulation: Ihre Eingaben verlassen Ihr Gerät nicht. Nach der Buchung speichert Ihr Browser den Termin (Leistung, Person, Tag, Uhrzeit und Ihre Strähne aus dem Atelier) lokal, damit er beim nächsten Besuch wieder erscheint. Eine angefangene Auswahl merkt er sich, bis Sie den Tab schließen. Name, E-Mail-Adresse, Telefonnummer und Notiz werden nicht gespeichert. Mit „Termin absagen“ löschen Sie den Eintrag.",
       "externeDienste": "Schriftarten und Symbole werden zusammen mit der Website ausgeliefert. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt.",
       "hinweis": "Mustertext einer Demo-Website. Salon und Kontaktdaten sind frei erfunden, die Angaben zum Hosting treffen zu."
     }

@@ -173,7 +173,7 @@ test("Fußzeile sitzt auch auf kurzen Seiten am unteren Rand", async ({ page, vi
   expect(Math.round((fusszeile?.y ?? 0) + (fusszeile?.height ?? 0))).toBe(hoehe);
 });
 
-test("Startseite bleibt im Größenbudget", async ({ page }) => {
+test("Startseite bleibt im Größenbudget", async ({ page, viewport }) => {
   const groessen = { script: 0, gesamt: 0 };
   page.on("response", async (antwort) => {
     const { length } = await antwort.body().catch(() => Buffer.alloc(0));
@@ -181,7 +181,9 @@ test("Startseite bleibt im Größenbudget", async ({ page }) => {
     if (antwort.request().resourceType() === "script") groessen.script += length;
   });
   await page.goto("./", { waitUntil: "networkidle" });
-  expect(groessen.script).toBeLessThan(36_000);
+  // Auf dem Tablet ist das Haaratelier gleich zu sehen und lädt sofort mit, sonst erst später.
+  const atelierSichtbar = (viewport?.height ?? 0) > 1000;
+  expect(groessen.script).toBeLessThan(atelierSichtbar ? 60_000 : 40_000);
   expect(groessen.gesamt).toBeLessThan(700_000);
 });
 

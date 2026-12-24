@@ -26,8 +26,9 @@
 
 ## Warum Hair Design DD?
 
-- **Zum Anfassen.** Eine Haarsträhne aus bis zu 1.100 einzelnen Haaren lässt sich mit Maus oder Finger kämmen und umfärben. Die Wunschfarbe geht direkt mit in die Buchung.
-- **In einer Minute gebucht.** Leistung, Person, Zeit, fertig: mit echten Dauern, Feiertagen, Pausen und Kalenderdatei fürs Handy.
+- **Haar zum Anfassen.** Im Haaratelier hängt eine Strähne aus bis zu 2.200 einzelnen Haaren. Streichen kämmt sie, ein Tipp schneidet sie genau dort ab, und sie wächst nach. Dieselben Haare lassen sich färben, wellen, locken und flechten.
+- **Aus dem Look wird ein Termin.** Was man mit der Strähne macht, nennt die Seite sofort beim Namen, mit Leistung, Preis, Dauer und dem nächsten freien Termin. Ein Klick, und es fehlen nur noch die Kontaktdaten.
+- **In einer Minute gebucht.** Mit echten Dauern, Feiertagen und Pausen. Zum Schluss gibt es eine Kalenderdatei und eine Terminkarte mit der eigenen Strähne fürs Handy.
 - **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 14 KB JavaScript (komprimiert) für die ganze Seite, ohne Framework.
 - **Privat.** Schriften und Icons werden mit der Website ausgeliefert. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
 - **Für alle bedienbar.** Tastatur, Maus, Touch und Screenreader, vom Handy bis zum großen Bildschirm. Inhalte und Preise funktionieren auch ohne JavaScript.
@@ -40,30 +41,30 @@ Jeder Bereich hat einen eigenen Direktlink in die Demo.
 | Bereich                                                                   | Was er zeigt                                    | Besonderheit                                                     |
 | ------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------- |
 | [**Start**](https://wm87.github.io/onepager-hair-design/)                 | Angebot, nächster freier Termin, Öffnungszeiten | Zeigt live, ob der Salon gerade geöffnet ist                     |
-| [**Farbe**](https://wm87.github.io/onepager-hair-design/#farbe)           | Bewegliche Haarsträhne in sechs Tönen           | WebGL ohne Bibliothek; ruht, sobald sich nichts bewegt           |
+| [**Atelier**](https://wm87.github.io/onepager-hair-design/#atelier)       | Strähne zum Kämmen, Schneiden, Färben, Flechten | WebGL ohne Bibliothek; ruht, sobald sich nichts bewegt           |
 | [**Team**](https://wm87.github.io/onepager-hair-design/#team)             | Mitarbeitende mit Foto und Schwerpunkt          | Direkt zum Termin bei der Lieblingsperson                        |
 | [**Leistungen**](https://wm87.github.io/onepager-hair-design/#leistungen) | Angebot mit Preis und Dauer                     | Jede Zeile führt in die Buchung; Video optional, erst nach Klick |
 | [**Preise**](https://wm87.github.io/onepager-hair-design/#preise)         | Damen nach Haarlänge, Herren als Liste          | Filter; auf dem Handy beschriftete Blöcke statt breiter Tabelle  |
 | [**Galerie**](https://wm87.github.io/onepager-hair-design/#galerie)       | Arbeiten des Salons                             | Großansicht mit Wischen, Pfeiltasten und Vorschaubildern         |
-| [**Termin**](https://wm87.github.io/onepager-hair-design/#termin)         | Online-Buchung in vier Schritten                | Kalender mit Füllstand, Bestätigung mit Kalenderdatei            |
+| [**Termin**](https://wm87.github.io/onepager-hair-design/#termin)         | Online-Buchung in vier Schritten                | Kalender mit Füllstand, Kalenderdatei und Terminkarte als Bild   |
 | [**Kontakt**](https://wm87.github.io/onepager-hair-design/#kontakt)       | Adresse, Telefon, E-Mail, Formular und Karte    | Verständliche Fehlermeldungen direkt am Feld                     |
 
 <table>
   <tr>
     <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/"><img src="docs/showcase/handy-start.jpg" alt="Startseite auf dem Handy mit Überschrift und Schaltfläche zur Online-Buchung"></a><br><b>Start</b></td>
-    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#farbe"><img src="docs/showcase/handy-farbe.jpg" alt="Kupferfarbene Haarsträhne auf dem Handy mit Auswahl von sechs Farben"></a><br><b>Farbe</b></td>
+    <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#atelier"><img src="docs/showcase/handy-atelier.jpg" alt="Kupferfarbene Locken auf dem Handy, darunter Preis, Dauer und nächster freier Termin"></a><br><b>Atelier</b></td>
     <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#termin"><img src="docs/showcase/handy-termin.jpg" alt="Kalender der Online-Buchung auf dem Handy mit freien Tagen und Uhrzeiten"></a><br><b>Termin</b></td>
     <td align="center" width="25%"><a href="https://wm87.github.io/onepager-hair-design/#galerie"><img src="docs/showcase/handy-galerie.jpg" alt="Großansicht eines Galeriebilds auf dem Handy mit Bildzähler und Vorschaubildern"></a><br><b>Galerie</b></td>
   </tr>
 </table>
 
 <details>
-<summary><b>Desktop-Ansichten:</b> Start, Farbe, Team, Leistungen, Preise, Galerie, Termin und Kontakt</summary>
+<summary><b>Desktop-Ansichten:</b> Start, Atelier, Team, Leistungen, Preise, Galerie, Termin und Kontakt</summary>
 <br>
 <table>
   <tr>
     <td align="center" width="50%"><img src="docs/showcase/00-startseite.jpg" alt="Startseite auf dem Desktop mit Kontaktkarte neben dem Text"><br><b>Start</b></td>
-    <td align="center" width="50%"><img src="docs/showcase/01-farbe.jpg" alt="Goldene Haarsträhne quer über den Bildschirm mit Farbauswahl"><br><b>Farbe</b></td>
+    <td align="center" width="50%"><img src="docs/showcase/01-atelier.jpg" alt="Geflochtene Haarsträhne quer über den Bildschirm mit Farben, Formen und Preis"><br><b>Atelier</b></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/showcase/02-team.jpg" alt="Drei Porträts nebeneinander mit Link zum Termin"><br><b>Team</b></td>
@@ -136,7 +137,7 @@ Die Browser-Tests nutzen lokal das installierte Chrome und öffnen keine anderen
 
 Jede Angabe gibt es genau einmal. Kopfzeile, Startbereich, Kontakt, Impressum, Datenschutz und Suchmaschinendaten lesen aus derselben Quelle.
 
-- [`src/data/salon.json`](./src/data/salon.json): Startbereich, Farbtöne, Team, Galerie, Kontakt, Öffnungszeiten, Rechtliches
+- [`src/data/salon.json`](./src/data/salon.json): Startbereich, Haaratelier, Team, Galerie, Kontakt, Öffnungszeiten, Rechtliches
 - [`src/data/leistungen.json`](./src/data/leistungen.json): Leistungen, Preise, Video
 - [`src/data/termine.json`](./src/data/termine.json): buchbare Leistungen mit Dauer, Arbeitstage und Pausen, Schließtage
 
@@ -172,7 +173,7 @@ In `termine.json` unter `gruppen` eintragen und bei mindestens einer Person im `
 }
 ```
 
-`preisVon` ist der Name der Position in der Preisliste, der Preis wird nicht wiederholt. Zeigt ein Verweis ins Leere oder bietet niemand die Leistung an, bricht der Build mit einer Erklärung ab.
+`preisVon` ist der Name der Position in der Preisliste, der Preis wird nicht wiederholt. Mehrere Positionen in einer Liste werden addiert, so entsteht zum Beispiel „Farbe, Schneiden, Föhnen“ als ein Termin. Zeigt ein Verweis ins Leere oder bietet niemand die Leistung an, bricht der Build mit einer Erklärung ab.
 
 </details>
 
@@ -219,6 +220,22 @@ flowchart LR
     skripte["Browser-Code<br>scripts/"] --> komponenten
     komponenten --> html["Statisches HTML<br>mit CSS und CSP"]
 ```
+
+### Vom Haar zum Termin
+
+```mermaid
+flowchart LR
+    hand["Streichen, Tippen,<br>Farbe, Form"] --> atelier["Haaratelier<br>scripts/atelier.ts"]
+    atelier --> look{{"Look<br>lib/look.ts"}}
+    look --> angebot["Leistung, Preis, Dauer,<br>nächster freier Termin"]
+    angebot --> buchung["Buchung mit<br>fertiger Auswahl"]
+    atelier --> straehne["Bewegung an Federn<br>scripts/haarstraehne.ts"]
+    straehne --> zeichner["Grafikkarte zeichnet<br>jedes Haar<br>scripts/haarzeichner.ts"]
+    look --> locke["Eigene Locke in Buchung<br>und Terminkarte"]
+    zeichner --> locke
+```
+
+Glatt, gewellt, gelockt und geflochten sind vier Formeln für dieselben Haare. Der Shader mischt sie an jeder Stelle der Strähne, deshalb wandert eine neue Form sichtbar durchs Haar. Geladen wird das alles erst, wenn man dorthin scrollt, und ohne WebGL steht dort ein Bild: Look, Preis und Termin funktionieren trotzdem.
 
 ### Von der Auswahl zum Termin
 

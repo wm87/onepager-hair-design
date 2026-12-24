@@ -1,5 +1,5 @@
 ---
-import Farbstudio from "@/components/sections/Farbstudio.astro";
+import Haaratelier from "@/components/sections/Haaratelier.astro";
 import Galerie from "@/components/sections/Galerie.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Kontakt from "@/components/sections/Kontakt.astro";
@@ -22,6 +22,10 @@ const termindaten: Termindaten = {
     adresse: `${salon.name}, ${adresse.strasse}, ${adresse.plz} ${adresse.ort}`,
     telefon: telefon.anzeige,
   },
+  atelier: {
+    termine: salon.atelier.termine,
+    startton: salon.atelier.toene[0]?.farben ?? [],
+  },
 };
 ---
 
@@ -31,7 +35,7 @@ const termindaten: Termindaten = {
   mitSalonDaten
 >
   <Hero />
-  <Farbstudio />
+  <Haaratelier />
   <Team />
   <Leistungen />
   <Preisliste />

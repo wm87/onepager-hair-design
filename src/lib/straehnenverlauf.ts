@@ -29,9 +29,9 @@ const QUER: readonly Punkt[] = [
 
 /** Hier zählt die Höhe innerhalb des freien Platzes: 0 ist dessen Oberkante, 1 die Unterkante. */
 const HOCH: readonly Punkt[] = [
-  [1.2, -0.42],
-  [1.02, -0.08],
-  [0.85, 0.24],
+  [1.2, -0.32],
+  [1.02, -0.02],
+  [0.85, 0.27],
   [0.66, 0.44],
   [0.46, 0.53],
   [0.26, 0.62],
@@ -39,13 +39,14 @@ const HOCH: readonly Punkt[] = [
   [-0.2, 0.82],
 ];
 
+/** Anzahl der Stützpunkte; der Shader rechnet mit derselben Zahl. */
 export const PUNKTE = QUER.length;
 
 /** Um diese Stelle wird die Kurve steiler gestellt und verschoben. */
 const MITTE = 0.6;
 const NEIGUNGEN = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
 /** So viel der vollen Breite muss frei sein. Darüber streifen nur einzelne Haare den Text. */
-const GENUG = 0.8;
+const GENUG = 0.87;
 const VERSCHIEBUNGEN = [0, -0.03, 0.03, -0.06, 0.06, -0.09, 0.09, -0.12, -0.15, -0.18];
 
 /** Halbe Breite an der Stelle `t` (0 bis 1) im Verhältnis zu `breite`, wie im Shader. */

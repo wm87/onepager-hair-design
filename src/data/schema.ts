@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { WOCHENTAGE } from "@/lib/kalender";
+import { FORMEN } from "@/lib/look";
 
 const text = z.string().trim().min(1);
 const httpsUrl = z.url({ protocol: /^https$/ });
@@ -125,7 +126,7 @@ export const salonSchema = z.strictObject({
       .min(1),
     karte: z.strictObject({ eyebrow: text, text }),
   }),
-  farbstudio: z.strictObject({
+  atelier: z.strictObject({
     titel: text,
     intro: text,
     toene: z
@@ -133,15 +134,22 @@ export const salonSchema = z.strictObject({
         z.strictObject({
           id: text,
           name: text,
-          text,
           /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
           farben: z.array(z.string().regex(/^#[\da-f]{6}$/)).length(4),
         }),
       )
       .min(2)
       .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
-    /** `id` der buchbaren Leistung in `termine.json`, zu der die Wunschfarbe führt. */
-    termin: text,
+    formen: z.array(z.strictObject({ id: z.enum(FORMEN), name: text })).min(1),
+    /** Haarlänge beim Öffnen der Seite, `key` einer Spalte der Damenpreise. */
+    startlaenge: text,
+    /** Welche buchbare Leistung in `termine.json` zu welchem Wunsch gehört. */
+    termine: z.strictObject({
+      schnitt: text,
+      farbe: text,
+      farbeUndSchnitt: text,
+      formen: z.partialRecord(z.enum(FORMEN), text),
+    }),
   }),
   team: z.strictObject({
     titel: text,
@@ -263,8 +271,8 @@ export const termineSchema = z.strictObject({
             z.strictObject({
               id: text,
               titel: text,
-              /** Name der Position in der Preisliste, von dort kommt der Preis. */
-              preisVon: text,
+              /** Name der Position in der Preisliste, von dort kommt der Preis. Mehrere werden addiert. */
+              preisVon: z.union([text, z.array(text).min(2)]),
               /** Minuten, bei Bedarf je Haarlänge. */
               dauer: z.union([minuten, z.record(z.string(), minuten)]),
               /** Fragt bei der Buchung nach einer Wunschfarbe. */

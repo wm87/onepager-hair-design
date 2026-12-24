@@ -67,7 +67,7 @@ test.describe("Navigation", () => {
 test("Sprungziele landen ohne Spalt unter der Kopfzeile", async ({ page }) => {
   // Ohne Animation: Ein Adressaufruf mitten im sanften Scrollen ginge sonst verloren.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const id of ["kontakt", "team", "galerie", ...TERMIN, "farbe", "leistungen", "preise"]) {
+  for (const id of ["kontakt", "team", "galerie", ...TERMIN, "atelier", "leistungen", "preise"]) {
     await page.goto(`./#${id}`);
     // Positiv hieße: Unter der Kopfzeile ist noch ein Streifen der vorherigen Sektion zu sehen.
     const spalt = () =>
@@ -263,6 +263,6 @@ test.describe("ohne JavaScript", () => {
       await expect(page.locator("[data-termin]")).toBeHidden();
       await expect(page.locator("#termin").getByRole("link", { name: /0351/ })).toBeVisible();
     }
-    await expect(page.locator("#farbe noscript img")).toBeVisible();
+    await expect(page.locator("#atelier noscript img")).toBeVisible();
   });
 });

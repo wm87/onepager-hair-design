@@ -1,20 +1,24 @@
-import { formatTagRelativ, inOrtszeit, plusTage, zuUhrzeit, type Zeitpunkt } from "@/lib/kalender";
-import { freieZeiten, oeffnungsstatus } from "@/lib/termine";
+import {
+  formatTagRelativ,
+  formatZeitpunkt,
+  inOrtszeit,
+  kurzeUhrzeit,
+  plusTage,
+  type Zeitpunkt,
+} from "@/lib/kalender";
+import { ersterFreierTermin, oeffnungsstatus } from "@/lib/termine";
 import { leseTermindaten, type Termindaten } from "@/scripts/termindaten";
 import { alsBelegung, ladeTermine, TERMINE_GEAENDERT } from "@/scripts/terminspeicher";
 import { erstelleTerminquelle } from "@/scripts/terminquelle";
 
-const kurzeUhrzeit = (minuten: number) =>
-  `${zuUhrzeit(minuten).replace(/^0/, "").replace(/:00$/, "")}\u00a0Uhr`;
+const kleingeschrieben = (wort: string) => wort.toLowerCase();
 
 /** Zeigt, ob der Salon gerade geöffnet ist, auch mit Blick auf Feiertage. */
 function zeigeOeffnung(daten: Termindaten, jetzt: Zeitpunkt): void {
   const status = oeffnungsstatus(jetzt, daten.regeln);
   if (!status) return;
   const { tag, minuten } = status.wechsel;
-  const wann = formatTagRelativ(tag, jetzt.tag).replace(/^(?:Heute|Morgen)$/, (wort) =>
-    wort.toLowerCase(),
-  );
+  const wann = formatTagRelativ(tag, jetzt.tag).replace(/^(?:Heute|Morgen)$/, kleingeschrieben);
   // Dass sonntags und an Feiertagen zu ist, steht schon bei den Öffnungszeiten darüber.
   const zeilen = status.offen
     ? [
@@ -41,22 +45,14 @@ async function zeigeNaechstenTermin(daten: Termindaten, jetzt: Zeitpunkt): Promi
     ...(await erstelleTerminquelle(daten).ladeBelegungen(jetzt.tag, letzter)),
     ...(ladeTermine(jetzt) ?? []).map(alsBelegung),
   ];
-  for (let tag = jetzt.tag; tag <= letzter; tag = plusTage(tag, 1)) {
-    const [erste] = freieZeiten({
-      tag,
-      dauer: 60,
-      mitglieder: daten.mitglieder,
-      belegungen,
-      regeln: daten.regeln,
-      jetzt,
-    });
-    if (!erste) continue;
-    const zeitpunkt = `${formatTagRelativ(tag, jetzt.tag)}, ${kurzeUhrzeit(erste.beginn)}`;
-    const text = anzeige.querySelector("strong");
-    if (text) text.textContent = zeitpunkt;
-    anzeige.classList.remove("wartet");
-    return;
-  }
+  const { mitglieder, regeln } = daten;
+  const erster = ersterFreierTermin({ dauer: 60, mitglieder, belegungen, regeln, jetzt });
+  if (!erster) return;
+  const text = anzeige.querySelector("strong");
+  // „ab“, weil nicht jede Leistung in die erste Lücke passt.
+  const zeitpunkt = formatZeitpunkt(erster.tag, erster.beginn, jetzt.tag);
+  if (text) text.textContent = `ab ${zeitpunkt.replace(/^(?:Heute|Morgen)/, kleingeschrieben)}`;
+  anzeige.classList.remove("wartet");
 }
 
 /** Hält die Angaben zum Salon aktuell, auch wenn die Seite lange offen bleibt. */

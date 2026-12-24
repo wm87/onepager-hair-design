@@ -124,6 +124,19 @@ export function freieZeiten(anfrage: Terminanfrage): FreieZeit[] {
   return frei;
 }
 
+/** Der früheste freie Termin im buchbaren Zeitraum; `null`, wenn alles vergeben ist. */
+export function ersterFreierTermin(
+  anfrage: Omit<Terminanfrage, "tag">,
+): (FreieZeit & { tag: Tag }) | null {
+  const { jetzt, regeln } = anfrage;
+  const letzter = plusTage(jetzt.tag, regeln.maxTageImVoraus);
+  for (let tag = jetzt.tag; tag <= letzter; tag = plusTage(tag, 1)) {
+    const [erste] = freieZeiten({ ...anfrage, tag });
+    if (erste) return { tag, ...erste };
+  }
+  return null;
+}
+
 export type Fuellstand = "nichts" | "wenig" | "mittel" | "viel";
 
 /**
