@@ -42,8 +42,8 @@ async function zeigeNaechstenTermin(daten: Termindaten, jetzt: Zeitpunkt): Promi
   if (!anzeige) return;
   const letzter = plusTage(jetzt.tag, daten.regeln.maxTageImVoraus);
   const belegungen = [
-    ...(await erstelleTerminquelle(daten).ladeBelegungen(jetzt.tag, letzter)),
-    ...(ladeTermine(jetzt) ?? []).map(alsBelegung),
+    ...(await erstelleTerminquelle(daten).bekannteBelegungen(jetzt.tag, letzter)),
+    ...ladeTermine(jetzt).map(alsBelegung),
   ];
   const { mitglieder, regeln } = daten;
   const erster = ersterFreierTermin({ dauer: 60, mitglieder, belegungen, regeln, jetzt });

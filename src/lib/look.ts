@@ -49,6 +49,10 @@ export function beschreibeLook(look: Look, namen: { laenge: string; form: string
   return zeile.charAt(0).toUpperCase() + zeile.slice(1);
 }
 
+/** Was im Salon mit dem Haar geschieht, ohne die Farbe: z. B. `ein Drittel kürzer, gelockt`. */
+export const beschreibeHandwerk = ({ schnitt }: Pick<Look, "schnitt">, form: string): string =>
+  [beschreibeSchnitt(schnitt), form].filter(Boolean).join(", ");
+
 /** Die passende Leistung; `null`, solange der Look dem eigenen Haar entspricht. */
 export function leistungFuer(look: Look, zuordnung: Lookzuordnung): string | null {
   const geschnitten = look.schnitt > 0;

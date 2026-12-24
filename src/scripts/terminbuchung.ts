@@ -1,7 +1,7 @@
 import { formatDauer, formatTag, inOrtszeit, plusMonate, plusTage, type Tag } from "@/lib/kalender";
 import { freieZeiten, type Belegung, type FreieZeit, type Terminanfrage } from "@/lib/termine";
 import { initFeldpruefung } from "@/scripts/feldpruefung";
-import { beachteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
+import { beachteHaarlaenge, gemerkteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
 import { aktuellerLook, beachteLook, zeichneLocke } from "@/scripts/locke";
 import { leseTermindaten } from "@/scripts/termindaten";
 import { erstelleFinder, setzeText } from "@/scripts/terminelemente";
@@ -12,13 +12,14 @@ import {
   TerminVergeben,
   type Buchung,
 } from "@/scripts/terminquelle";
-import { alsBelegung } from "@/scripts/terminspeicher";
+import { alsBelegung, TERMINE_GEAENDERT } from "@/scripts/terminspeicher";
 import { ladeEntwurf, speichereEntwurf } from "@/scripts/terminentwurf";
 import { erstelleTerminuebersicht, formatTermin } from "@/scripts/terminuebersicht";
 import { erstelleTerminverlauf } from "@/scripts/terminverlauf";
 
 const EGAL = "egal";
 const SCHRITT = { leistung: 0, person: 1, zeit: 2, kontakt: 3 } as const;
+const ZEIT_VERGEBEN = "Diese Zeit ist nicht mehr frei. Bitte wählen Sie eine andere.";
 
 /** Online-Terminvergabe in vier Schritten: Leistung, Person, Zeit und Kontaktdaten. */
 export function initTerminbuchung(): void {
@@ -128,10 +129,10 @@ export function initTerminbuchung(): void {
   /* ---------- Anzeige ---------- */
 
   /** Die Meldung steht oben im Formular; wer weiter unten ist, wird zu ihr geholt. */
-  const zeigeFehler = (text: string) => {
+  const zeigeFehler = (text: string, { hole = true } = {}) => {
     fehler.textContent = text;
     fehler.hidden = !text;
-    if (text) fehler.scrollIntoView({ block: "nearest" });
+    if (text && hole) fehler.scrollIntoView({ block: "nearest" });
   };
   const zeigeZusammenfassung = () => {
     merkeEntwurf();
@@ -153,9 +154,14 @@ export function initTerminbuchung(): void {
       setzeText(zeile, "dd", text || "noch offen");
       if (zeile.dataset["zusammenfassung"] === "farbe") zeile.hidden = !leistung?.farbwahl;
     }
+    const kurz = finde("kurz");
+    kurz.hidden = !zeilen["zeit"];
+    setzeText(kurz, "strong", `${zeilen["zeit"] ?? ""} bei ${zeilen["person"] ?? ""}`);
+    setzeText(kurz, "span", `${zeilen["leistung"] ?? ""}, ${zeilen["preis"] ?? ""}`);
 
     // Kein Verbot, denn man kann auch für andere buchen – aber ein Hinweis vor dem Versehen.
     const doppelt =
+      schritt >= SCHRITT.zeit &&
       leistung &&
       zeit &&
       uebersicht
@@ -240,7 +246,7 @@ export function initTerminbuchung(): void {
       }
     }
 
-    const bisher = wert("tag");
+    const bisher = wert("tag") || eigenerTag;
     const bleibt = bisher === eigenerTag || gewaehlteZeit();
     const tag = bisher && bleibt && freiAm(bisher).length > 0 ? bisher : ersterFreierTag();
     if (tag) monat = tag.slice(0, 7);
@@ -346,6 +352,27 @@ export function initTerminbuchung(): void {
     },
   });
 
+  /* ---------- Wünsche aus dem Atelier ---------- */
+
+  const notiz = form.elements.namedItem("notiz") as HTMLTextAreaElement;
+  /** Zuletzt übernommener Wunsch; nur ihn darf ein neuer ersetzen, nie etwas selbst Geschriebenes. */
+  let uebernommen = "";
+  const uebernehmeWunsch = (wunsch: string) => {
+    let text = notiz.value;
+    if (!uebernommen || !text.includes(uebernommen)) {
+      text = [wunsch, text.trim()].filter(Boolean).join("\n");
+    } else if (wunsch) {
+      text = text.replace(uebernommen, () => wunsch);
+    } else {
+      // Ohne den Satz davor bliebe sonst sein Satzzeichen übrig.
+      text = text.replace(uebernommen, "").replace(/^[\s.,;:–-]+/, "");
+    }
+    // Reicht der Platz nicht für beides, geht vor, was jemand selbst geschrieben hat.
+    if (text.length > notiz.maxLength) return;
+    notiz.value = text;
+    uebernommen = wunsch;
+  };
+
   /* ---------- Angefangene Buchung ---------- */
 
   const merkeEntwurf = () => {
@@ -359,7 +386,9 @@ export function initTerminbuchung(): void {
             farbe: wert("farbe"),
             mitglied: wunschperson,
             tag: wert("tag"),
+            eigenerTag,
             zeit: wert("zeit"),
+            wunsch: notiz.value.includes(uebernommen) ? uebernommen : "",
           }
         : null,
     );
@@ -372,6 +401,8 @@ export function initTerminbuchung(): void {
     waehle("laenge", entwurf.laenge);
     waehleFarbe(entwurf.farbe);
     wunschperson = entwurf.mitglied;
+    eigenerTag = entwurf.eigenerTag;
+    uebernehmeWunsch(entwurf.wunsch);
     uebernehmeLeistung();
     const [beginn, mitglied] = entwurf.zeit.split("|");
     if (entwurf.schritt >= SCHRITT.zeit && entwurf.tag) {
@@ -379,6 +410,8 @@ export function initTerminbuchung(): void {
       const steht = await waehleZeit(entwurf.tag, zeit);
       if (steht && entwurf.schritt === SCHRITT.kontakt) {
         await zeigeSchritt(SCHRITT.kontakt, { fokus: false });
+      } else if (zeit && !steht && kalenderstand) {
+        zeigeFehler(ZEIT_VERGEBEN, { hole: false });
       }
     } else {
       await zeigeSchritt(entwurf.schritt, { fokus: false });
@@ -391,7 +424,10 @@ export function initTerminbuchung(): void {
   /** Zurück zur Zeitwahl mit frischem Kalender, wenn die gewählte Zeit nicht mehr zu haben ist. */
   const waehleNeueZeit = async (meldung: string) => {
     await zeigeSchritt(SCHRITT.zeit, { neuLaden: true });
-    if (kalenderstand) zeigeFehler(meldung);
+    if (!kalenderstand) return;
+    zeigeFehler(meldung);
+    // Auch das Atelier soll die Zeit nicht länger anbieten.
+    document.dispatchEvent(new Event(TERMINE_GEAENDERT));
   };
 
   const buche = async () => {
@@ -455,7 +491,11 @@ export function initTerminbuchung(): void {
     const termin = { id, titel, preis, farbe, mitglied, tag, beginn, dauer, look };
     uebersicht.fuegeHinzu(termin);
     form.inert = false;
+    const haarlaenge = wert("laenge");
     form.reset();
+    // Das Haar ist beim nächsten Termin noch genauso lang.
+    waehle("laenge", haarlaenge);
+    uebernommen = "";
     wunschperson = EGAL;
     eigenerTag = "";
     zeiten.replaceChildren();
@@ -488,12 +528,16 @@ export function initTerminbuchung(): void {
 
   // Beim Tippen, nicht erst bei `change`: Das käme bei Textfeldern mit dem Klick auf die
   // Schaltfläche, die dann unter dem Zeiger wegrutscht.
-  form.addEventListener("input", () => {
+  form.addEventListener("input", ({ target }) => {
     zeigeFehler("");
+    if (target === notiz) merkeEntwurf();
   });
 
   form.addEventListener("change", ({ target }) => {
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return;
+    // Textfelder melden sich erst mit dem nächsten Klick. Änderte sich dann etwas an der Seite,
+    // rutschte die Schaltfläche unter dem Zeiger weg, und der Klick ginge verloren.
+    if (target.closest(".felder")) return;
     if (target.name === "mitglied") wunschperson = target.value;
     if (target.name === "laenge") meldeHaarlaenge(target.value, target);
     if (target.name === "leistung" || target.name === "mitglied") uebernehmeLeistung();
@@ -538,7 +582,11 @@ export function initTerminbuchung(): void {
 
   const aktualisiere = () => {
     uebersicht.gleicheAb();
-    if (form.hidden || form.inert || schritt !== SCHRITT.zeit) return;
+    if (form.hidden || form.inert) return;
+    if (schritt !== SCHRITT.zeit) {
+      zeigeZusammenfassung();
+      return;
+    }
     if (kalenderstand?.geladenAm !== jetzt().tag) {
       void zeigeKalender();
       return;
@@ -565,43 +613,44 @@ export function initTerminbuchung(): void {
     zeigeZusammenfassung();
   });
 
-  /** Zuletzt übernommener Wunsch; nur ihn darf ein neuer ersetzen, nie etwas selbst Geschriebenes. */
-  let uebernommen = "";
-  const uebernehmeWunsch = (wunsch: string) => {
-    const feld = form.elements.namedItem("notiz");
-    if (!(feld instanceof HTMLTextAreaElement)) return;
-    if (feld.value.trim() && feld.value !== uebernommen) return;
-    feld.value = wunsch;
-    uebernommen = wunsch;
-  };
-
   document.addEventListener("click", (event) => {
     const { target } = event;
     const link = target instanceof Element ? target.closest<HTMLElement>("[data-buche]") : null;
     if (!link || form.inert || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const { leistung = "", mitglied = "", farbe = "", laenge, wunsch = "" } = link.dataset;
     const { tag, beginn, person } = link.dataset;
+    const zeit = beginn && person ? { beginn: Number(beginn), mitglied: person } : null;
+    event.preventDefault();
+    history.pushState(null, "", "#termin");
     uebersicht.schliesse();
     void zeigeSchritt(SCHRITT.leistung, { fokus: false });
     waehle("leistung", leistung);
     waehle("laenge", laenge);
-    uebernehmeWunsch(wunsch);
+    // Wer nur die Person wechselt, behält seinen Look.
+    if (!mitglied) uebernehmeWunsch(wunsch);
     if (mitglied) wunschperson = mitglied;
+    else if (zeit) wunschperson = EGAL;
     uebernehmeLeistung();
     zeiten.replaceChildren();
     waehleFarbe(farbe);
     zeigeZusammenfassung();
-    if (!leistung) return;
+    if (!leistung) {
+      schritte[SCHRITT.leistung]?.querySelector("h3")?.focus({ preventScroll: true });
+      wurzel.closest("section")?.scrollIntoView();
+      return;
+    }
 
     // Die Leistung steht fest: Weiter geht es bei der ersten Frage, die noch offen ist.
-    event.preventDefault();
-    history.pushState(null, "", "#termin");
-    if (tag && beginn && person) {
-      waehle("mitglied", EGAL);
-      wunschperson = EGAL;
-      void waehleZeit(tag, { beginn: Number(beginn), mitglied: person }).then((steht) => {
-        if (steht) verlauf.weiter(SCHRITT.kontakt);
-        else zeigeFehler("Diese Zeit ist nicht mehr frei. Bitte wählen Sie eine andere.");
+    if (tag && zeit) {
+      void waehleZeit(tag, zeit).then((steht) => {
+        if (steht) {
+          verlauf.weiter(SCHRITT.kontakt);
+        } else if (schritt === SCHRITT.zeit && kalenderstand) {
+          zeigeFehler(ZEIT_VERGEBEN);
+          document.dispatchEvent(new Event(TERMINE_GEAENDERT));
+          // Zu sehen sein soll nicht nur die Meldung, sondern auch der Kalender darunter.
+          wurzel.scrollIntoView();
+        }
       });
       wurzel.scrollIntoView();
       return;
@@ -619,17 +668,20 @@ export function initTerminbuchung(): void {
   /* ---------- Die eigene Locke in der Übersicht ---------- */
 
   const locke = finde("auswahl").querySelector("canvas");
-  beachteLook(() => {
+  const zeigeLocke = () => {
     const look = aktuellerLook();
     if (!look || !locke) return;
     finde("auswahl").dataset["mitLook"] = "";
     void zeichneLocke(locke, look);
-  });
+  };
+  beachteLook(zeigeLocke);
 
   /* ---------- Start ---------- */
 
   initFeldpruefung(form);
+  waehle("laenge", gemerkteHaarlaenge() ?? "");
   uebernehmeLeistung();
+  zeigeLocke();
   void (async () => {
     const [naechster] = uebersicht.termine();
     if (!(await stelleWiederHer())) {

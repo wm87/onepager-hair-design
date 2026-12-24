@@ -1,5 +1,6 @@
-import { formatDauer, formatZeitpunkt, inOrtszeit, plusTage, type Tag } from "@/lib/kalender";
+import { formatDauer, formatZeitpunkt, inOrtszeit, plusTage } from "@/lib/kalender";
 import {
+  beschreibeHandwerk,
   beschreibeLook,
   KUERZESTER_REST,
   leistungFuer,
@@ -7,11 +8,12 @@ import {
   type Form,
   type Look,
 } from "@/lib/look";
-import { ersterFreierTermin, type Belegung } from "@/lib/termine";
-import { meldeHaarlaenge } from "@/scripts/haarlaenge";
+import { ersterFreierTermin } from "@/lib/termine";
+import { beachteHaarlaenge, gemerkteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
 import { merkeLook } from "@/scripts/locke";
 import type { Haarstraehne } from "@/scripts/haarstraehne";
 import type { Farbton } from "@/scripts/haarzeichner";
+import { erinnere, merke } from "@/scripts/sitzung";
 import { leseTermindaten } from "@/scripts/termindaten";
 import { erstelleFinder } from "@/scripts/terminelemente";
 import { erstelleTerminquelle } from "@/scripts/terminquelle";
@@ -20,10 +22,32 @@ import { alsBelegung, ladeTermine, TERMINE_GEAENDERT } from "@/scripts/terminspe
 /** So viel fällt mit jedem Druck auf „Schneiden“, gemessen am heutigen Haar. */
 const SCHNITTWEITE = 0.12;
 
+/** Der Look, wie er bis zum Schließen des Tabs gemerkt wird; die Haarlänge gilt für die ganze Seite. */
+interface Gemerkt {
+  farbe: string;
+  form: Form;
+  rest: number;
+}
+const NAME = "atelier";
+
+/** Helligkeit einer Farbe wie `#deaa54`, wie das Auge sie empfindet: 0 bis 255. */
+const helligkeit = (hex: string) =>
+  [0.3, 0.59, 0.11].reduce(
+    (summe, anteil, i) => summe + anteil * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16),
+    0,
+  );
+
 /** Farben für Schmuck auf der ganzen Seite; Texte behalten ihre geprüften Kontraste. */
-const trageFarbe = ([, grundton, mitte]: Farbton) => {
+const trageFarbe = (ton: Farbton | null) => {
   const { style } = document.documentElement;
-  style.setProperty("--haarton", mitte);
+  if (!ton) {
+    style.removeProperty("--haarton");
+    style.removeProperty("--haarton-dunkel");
+    return;
+  }
+  const [, grundton, mitte, glanz] = ton;
+  // Dunkle Töne wären auf dem dunklen Logo nicht zu sehen, dort zählt ihr Glanz.
+  style.setProperty("--haarton", helligkeit(mitte) < 110 ? glanz : mitte);
   style.setProperty("--haarton-dunkel", grundton);
 };
 
@@ -34,10 +58,12 @@ export function initAtelier(): void {
   if (!atelier || !daten) return;
 
   const { finde, findeAls } = erstelleFinder(atelier);
-  const { termine: zuordnung, startton } = daten.atelier;
+  const { termine: zuordnung, startton, toene } = daten.atelier;
   const canvas = atelier.querySelector("canvas");
   if (!canvas) return;
   const werkzeuge = finde("werkzeuge");
+  const ergebnis = finde("ergebnis");
+  const kuerzer = finde("kuerzer");
   const nachwachsen = findeAls(HTMLButtonElement, "nachwachsen");
   const nehmen = atelier.querySelector<HTMLAnchorElement>("[data-termin-nehmen]");
   const andereZeit = atelier.querySelector<HTMLAnchorElement>("[data-andere-zeit]");
@@ -46,56 +72,59 @@ export function initAtelier(): void {
 
   const gewaehlt = (name: string) =>
     werkzeuge.querySelector<HTMLInputElement>(`input[name="atelier-${name}"]:checked`);
-  const farben = () => (gewaehlt("ton")?.dataset["farben"]?.split(" ") ?? startton) as Farbton;
+  /** Wählt eine Option aus; `false`, wenn sie es schon war oder es sie nicht gibt. */
+  const waehle = (name: string, wert: string): boolean => {
+    const feld = werkzeuge.querySelector<HTMLInputElement>(
+      `input[name="atelier-${name}"][value="${CSS.escape(wert)}"]`,
+    );
+    if (!feld || feld.checked) return false;
+    feld.checked = true;
+    return true;
+  };
+  /** Der gewählte Ton; `null` bei „Meine Farbe“. */
+  const ton = () => toene[gewaehlt("ton")?.value ?? ""] ?? null;
+  const farben = () => ton() ?? startton;
   const heute = () => reichweite(gewaehlt("laenge")?.value ?? "");
   let straehne: Haarstraehne | null = null;
   /** So viel vom heutigen Haar ist noch da, 1 heißt ungeschnitten. */
   let rest = 1;
 
-  const look = (): Look => ({
-    farbe: gewaehlt("ton")?.value ?? null,
-    laenge: gewaehlt("laenge")?.value ?? "",
-    schnitt: 1 - rest,
-    form: (gewaehlt("form")?.value ?? "glatt") as Form,
-  });
+  const look = (): Look => {
+    const farbe = gewaehlt("ton")?.value ?? "";
+    return {
+      farbe: farbe === "" ? null : farbe,
+      laenge: gewaehlt("laenge")?.value ?? "",
+      schnitt: 1 - rest,
+      form: (gewaehlt("form")?.value ?? "glatt") as Form,
+    };
+  };
 
   /* ---------- Angebot ---------- */
 
-  let kalender: { geladenAm: Tag; belegungen: Promise<Belegung[]> } | null = null;
-  /** Belegungen des Salons, höchstens einmal am Tag geladen; eigene Termine kommen frisch dazu. */
-  const ladeBelegungen = async (heutigerTag: Tag) => {
-    if (kalender?.geladenAm !== heutigerTag) {
-      const bis = plusTage(heutigerTag, daten.regeln.maxTageImVoraus);
-      kalender = {
-        geladenAm: heutigerTag,
-        belegungen: quelle.ladeBelegungen(heutigerTag, bis),
-      };
-    }
-    try {
-      return await kalender.belegungen;
-    } catch {
-      // Beim nächsten Mal wird es wieder versucht; Preis und Dauer stehen auch ohne Kalender fest.
-      kalender = null;
-      return null;
-    }
-  };
-
+  const alsSpannen = (texte: readonly string[]) =>
+    texte.map((text) => Object.assign(document.createElement("span"), { textContent: text }));
   const zeigeAngebot = (...zeilen: string[]) => {
-    finde("angebot").replaceChildren(
-      ...zeilen.map((text) => Object.assign(document.createElement("span"), { textContent: text })),
-    );
+    finde("angebot").replaceChildren(...alsSpannen(zeilen));
   };
 
   let vorgang = 0;
-  const aktualisiere = async () => {
+  /** Beschreibt Look, Preis und Termin. `leise` heißt: Vorleseprogramme melden es nicht. */
+  const aktualisiere = async (leise = false) => {
     const nummer = ++vorgang;
+    ergebnis.setAttribute("aria-live", leise ? "off" : "polite");
     const wunsch = look();
+    const form = gewaehlt("form")?.dataset ?? {};
     const zeile = beschreibeLook(wunsch, {
       laenge: gewaehlt("laenge")?.dataset["name"] ?? "",
-      form: gewaehlt("form")?.dataset["name"] ?? "",
+      form: form["name"] ?? "",
     });
-    finde("look").textContent = zeile;
+    // Umbrochen wird nur nach einem Komma, nicht mitten in „ein Viertel kürzer“ oder „x-lang“.
+    const teile = alsSpannen(zeile.replaceAll(", ", ",\n").split("\n"));
+    finde("look").replaceChildren(...teile.flatMap((teil, i) => (i ? [" ", teil] : [teil])));
     nachwachsen.hidden = rest === 1;
+    const kuerzerGehtNicht = rest * heute() <= KUERZESTER_REST + 0.001;
+    if (kuerzerGehtNicht) kuerzer.setAttribute("aria-disabled", "true");
+    else kuerzer.removeAttribute("aria-disabled");
 
     const leistung = leistungen.find(({ id }) => id === leistungFuer(wunsch, zuordnung));
     if (!leistung) {
@@ -110,26 +139,38 @@ export function initAtelier(): void {
       typeof leistung.preis === "string" ? leistung.preis : (leistung.preis[wunsch.laenge] ?? "");
     // Preis und Dauer brechen nicht mitten in der Angabe um.
     const angabe = `${preis}, ${formatDauer(dauer)}`.replaceAll(" ", "\u00a0");
+    // Locken und Zöpfe sind eigene Leistungen: Nach Farbe oder Schnitt kommen sie noch dazu.
+    const nichtDabei = leistung.id !== zuordnung.formen[wunsch.form] && form["styling"];
+    const zusatz = nichtDabei ? `, ${nichtDabei}\u00a0extra` : "";
 
     const jetzt = inOrtszeit(new Date());
-    const belegungen = nehmen ? await ladeBelegungen(jetzt.tag) : null;
+    // Preis und Dauer stehen auch ohne Kalender fest.
+    const belegungen = nehmen
+      ? await quelle
+          .bekannteBelegungen(jetzt.tag, plusTage(jetzt.tag, daten.regeln.maxTageImVoraus))
+          .catch(() => null)
+      : null;
     if (nummer !== vorgang) return;
     const mitglieder = daten.mitglieder.filter(({ leistungen: kann }) =>
       kann.includes(leistung.id),
+    );
+    // Wer selbst schon einen Termin hat, kann zur selben Zeit auch zu niemand anderem.
+    const eigene = ladeTermine(jetzt).flatMap((termin) =>
+      mitglieder.map(({ id }) => ({ ...alsBelegung(termin), mitglied: id })),
     );
     const frei =
       belegungen &&
       ersterFreierTermin({
         dauer,
         mitglieder,
-        belegungen: [...belegungen, ...(ladeTermine(jetzt) ?? []).map(alsBelegung)],
+        belegungen: [...belegungen, ...eigene],
         regeln: daten.regeln,
         jetzt,
       });
     const person = mitglieder.find(({ id }) => id === frei?.mitglied)?.name;
     zeigeAngebot(
       titel,
-      angabe,
+      angabe + zusatz,
       ...(frei
         ? [`Frei: ${formatZeitpunkt(frei.tag, frei.beginn, jetzt.tag)} bei ${person ?? ""}`]
         : belegungen
@@ -140,7 +181,8 @@ export function initAtelier(): void {
       leistung: leistung.id,
       laenge: wunsch.laenge,
       farbe: wunsch.farbe ?? "",
-      wunsch: `Mein Look: ${zeile}`,
+      // Farbe und Haarlänge haben in der Buchung eigene Felder.
+      wunsch: `Mein Look: ${beschreibeHandwerk(wunsch, form["name"] ?? "")}`,
       tag: frei?.tag ?? "",
       beginn: frei ? String(frei.beginn) : "",
       person: frei?.mitglied ?? "",
@@ -184,16 +226,19 @@ export function initAtelier(): void {
   };
 
   /** Alles, was vom Look abhängt: Angebot, Buchung und die Locke, die sie begleitet. */
-  const zeigeLook = () => {
-    merkeLook({ farben: farben(), form: look().form, laenge: rest * heute() });
-    void aktualisiere();
+  const zeigeLook = (leise = false) => {
+    const { farbe, form } = look();
+    merke(NAME, { farbe: farbe ?? "", form, rest } satisfies Gemerkt);
+    merkeLook({ farben: farben(), form, laenge: rest * heute() });
+    void aktualisiere(leise);
   };
+  const istGestaltet = () => Boolean(finde("look").textContent);
 
   werkzeuge.addEventListener("change", ({ target }) => {
     if (!(target instanceof HTMLInputElement)) return;
     if (target.name === "atelier-ton") {
       straehne?.faerbe(farben());
-      trageFarbe(farben());
+      trageFarbe(ton());
     } else if (target.name === "atelier-form") {
       straehne?.forme(look().form);
     } else {
@@ -203,13 +248,20 @@ export function initAtelier(): void {
     }
     zeigeLook();
   });
-  finde("kuerzer").addEventListener("click", () => {
+  beachteHaarlaenge(atelier, (laenge) => {
+    if (!waehle("laenge", laenge)) return;
+    // „Ein Viertel kürzer“ bleibt ein Viertel, nur eben vom Haar, wie es wirklich ist.
+    if (rest < 1) rest = Math.max(rest, KUERZESTER_REST / heute());
+    straehne?.wachse(rest * heute());
+    if (istGestaltet()) zeigeLook(true);
+  });
+  kuerzer.addEventListener("click", () => {
     schneideBei((rest - SCHNITTWEITE) * heute());
   });
   nachwachsen.addEventListener("click", () => {
     schneideBei(heute());
     // Die Schaltfläche verschwindet, der Fokus braucht einen neuen Platz.
-    finde("kuerzer").focus({ preventScroll: true });
+    kuerzer.focus({ preventScroll: true });
   });
 
   /* Streichen kämmt, Tippen schneidet. Wer dabei weiter als ein paar Pixel kommt, hat gekämmt. */
@@ -236,6 +288,14 @@ export function initAtelier(): void {
 
   /* ---------- Start ---------- */
 
+  /** Ohne Haar steht hier ein Bild; Look, Preis und Termin funktionieren trotzdem. */
+  const zeigeErsatz = () => {
+    straehne = null;
+    canvas.hidden = true;
+    finde("ersatzbild").hidden = false;
+  };
+  canvas.addEventListener("webglcontextlost", zeigeErsatz);
+
   const starte = async () => {
     const anfang = { farben: farben(), look: look(), laenge: rest * heute() };
     const { starteHaarstraehne } = await import("@/scripts/haarstraehne");
@@ -245,9 +305,7 @@ export function initAtelier(): void {
       { text: finde("atelier-text"), auswahl: finde("atelier-wahl") },
     );
     if (!straehne) {
-      // Ohne WebGL steht hier ein Bild; Look, Preis und Termin funktionieren trotzdem.
-      canvas.hidden = true;
-      finde("ersatzbild").hidden = false;
+      zeigeErsatz();
       return;
     }
     // Während des Ladens kann schon jemand gewählt haben.
@@ -263,11 +321,31 @@ export function initAtelier(): void {
       // Mehrere Meldungen können gebündelt kommen; die erste ist dann oft schon überholt.
       if (!eintraege.some(({ isIntersecting }) => isIntersecting)) return;
       beobachter.disconnect();
-      void starte();
+      starte().catch(zeigeErsatz);
     },
     { rootMargin: "0px 0px -1px" },
   );
   beobachter.observe(atelier);
-  document.addEventListener(TERMINE_GEAENDERT, () => void aktualisiere());
+
+  // Ein freier Termin bleibt nicht frei: Das Angebot geht mit der Zeit und mit anderen Tabs.
+  const frischeAuf = () => {
+    if (istGestaltet() && document.visibilityState === "visible") void aktualisiere(true);
+  };
+  document.addEventListener(TERMINE_GEAENDERT, frischeAuf);
+  document.addEventListener("visibilitychange", frischeAuf);
+  window.addEventListener("storage", frischeAuf);
+  setInterval(frischeAuf, 60_000);
+
+  // Ein Neuladen oder ein Blick ins Impressum nimmt niemandem seinen Look.
+  waehle("laenge", gemerkteHaarlaenge() ?? "");
+  const gemerkt = erinnere(NAME) as Gemerkt | null;
+  if (gemerkt) {
+    waehle("ton", gemerkt.farbe);
+    waehle("form", gemerkt.form);
+    rest = Math.min(1, Math.max(gemerkt.rest, KUERZESTER_REST / heute()));
+    trageFarbe(ton());
+    zeigeLook(true);
+  }
   werkzeuge.hidden = false;
+  ergebnis.hidden = false;
 }

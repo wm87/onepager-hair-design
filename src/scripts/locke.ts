@@ -37,6 +37,29 @@ const sobaldSichtbar = (element: Element) =>
 
 const zeichner = new WeakMap<HTMLCanvasElement, Promise<Haarzeichner | null>>();
 const auftraege = new WeakMap<HTMLCanvasElement, number>();
+/** Was gerade auf einer Zeichenfläche zu sehen ist, um es in neuer Größe noch einmal zu zeichnen. */
+const gezeigt = new WeakMap<Element, Lockenlook>();
+let groessen: ResizeObserver | undefined;
+
+/** Bereitet eine Zeichenfläche einmalig vor und hält ihr Bild danach in Form. */
+function richteEin(canvas: HTMLCanvasElement): void {
+  canvas.addEventListener("webglcontextlost", () => {
+    // Die Grafikkarte hat das Bild verworfen: Es bleibt der Haken, bis neu gezeichnet wird.
+    canvas.removeAttribute("data-bereit");
+    gezeigt.delete(canvas);
+    zeichner.delete(canvas);
+  });
+  groessen ??= new ResizeObserver((eintraege) => {
+    for (const { target } of eintraege) {
+      const look = gezeigt.get(target);
+      if (!(target instanceof HTMLCanvasElement) || !look || !target.clientWidth) continue;
+      const passt =
+        Math.abs(target.width / target.height - target.clientWidth / target.clientHeight) < 0.01;
+      if (!passt) void zeichneLocke(target, look);
+    }
+  });
+  groessen.observe(canvas);
+}
 
 /**
  * Zeichnet eine hängende Locke und kennzeichnet `canvas` danach mit `data-bereit`.
@@ -54,9 +77,12 @@ export async function zeichneLocke(
   await sobaldSichtbar(canvas);
   if (ueberholt()) return;
   const { erstelleHaarzeichner, haengendesHaar } = await import("@/scripts/haarzeichner");
-  const bereit =
-    zeichner.get(canvas) ?? erstelleHaarzeichner(canvas, { haare: 1100, abschnitte: 120 });
-  zeichner.set(canvas, bereit);
+  let bereit = zeichner.get(canvas);
+  if (!bereit) {
+    bereit = erstelleHaarzeichner(canvas, { haare: 1100, abschnitte: 120 });
+    zeichner.set(canvas, bereit);
+    richteEin(canvas);
+  }
   const stift = await bereit;
   if (!stift || ueberholt()) return;
 
@@ -74,6 +100,7 @@ export async function zeichneLocke(
     );
   };
 
+  gezeigt.set(canvas, look);
   canvas.dataset["bereit"] = "";
   if (!waechst || stift.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     zeichne(1);

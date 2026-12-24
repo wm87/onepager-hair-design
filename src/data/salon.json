@@ -28,7 +28,7 @@
   },
   "atelier": {
     "titel": "Trauen Sie sich.",
-    "intro": "Streichen Sie durchs Haar. Tippen Sie es an, und es wird genau dort geschnitten. Es wächst nach.",
+    "intro": "Streichen Sie durchs Haar. Ein Tipp schneidet es genau dort ab, ein Knopf lässt es nachwachsen.",
     "toene": [
       {
         "id": "honig",
@@ -68,15 +68,18 @@
       },
       {
         "id": "wellen",
-        "name": "gewellt"
+        "name": "gewellt",
+        "styling": "Wellen"
       },
       {
         "id": "locken",
-        "name": "gelockt"
+        "name": "gelockt",
+        "styling": "Locken"
       },
       {
         "id": "zopf",
-        "name": "geflochten"
+        "name": "geflochten",
+        "styling": "Flechten"
       }
     ],
     "startlaenge": "lang",
@@ -218,7 +221,7 @@
         }
       },
       "kontaktaufnahme": "Wenn Sie uns per Kontaktformular oder E-Mail anfragen, werden Ihre Angaben zur Bearbeitung der Anfrage und für den Fall von Anschlussfragen gespeichert.",
-      "onlineTermine": "In dieser Demo ist die Online-Terminvergabe eine Simulation: Ihre Eingaben verlassen Ihr Gerät nicht. Nach der Buchung speichert Ihr Browser den Termin (Leistung, Person, Tag, Uhrzeit und Ihre Strähne aus dem Atelier) lokal, damit er beim nächsten Besuch wieder erscheint. Eine angefangene Auswahl merkt er sich, bis Sie den Tab schließen. Name, E-Mail-Adresse, Telefonnummer und Notiz werden nicht gespeichert. Mit „Termin absagen“ löschen Sie den Eintrag.",
+      "onlineTermine": "In dieser Demo ist die Online-Terminvergabe eine Simulation: Ihre Eingaben verlassen Ihr Gerät nicht. Nach der Buchung speichert Ihr Browser den Termin (Leistung mit Preis und Wunschfarbe, Person, Tag, Uhrzeit und Ihre Strähne aus dem Atelier) lokal, damit er beim nächsten Besuch wieder erscheint. Ihren Look, Ihre Haarlänge und eine angefangene Auswahl merkt er sich, bis Sie den Tab schließen. Name, E-Mail-Adresse, Telefonnummer und Notiz werden nicht gespeichert. Mit „Termin absagen“ löschen Sie den Eintrag.",
       "externeDienste": "Schriftarten und Symbole werden zusammen mit der Website ausgeliefert. Karten (Google Maps) und Videos (YouTube) werden erst geladen, wenn Sie diese ausdrücklich aktivieren. Erst dann wird eine Verbindung zu Servern von Google hergestellt.",
       "hinweis": "Mustertext einer Demo-Website. Salon und Kontaktdaten sind frei erfunden, die Angaben zum Hosting treffen zu."
     }

@@ -37,9 +37,15 @@ const STUFEN = [
   { jedes: 2, pixel: 1 },
   { jedes: 4, pixel: 1 },
 ] as const;
-/** Länger darf ein Bild im Mittel nicht dauern, in Millisekunden. */
+/** Länger darf ein Bild gewöhnlich nicht dauern, in Millisekunden. */
 const ZU_LANGSAM = 24;
 const VIEL_ZU_LANGSAM = 90;
+/** So viele Bilder genügen für ein Urteil über das Tempo. */
+const MESSUNG = 24;
+
+/** Der mittlere Wert der Reihe nach: Ein einzelner Aussetzer verfälscht ihn nicht. */
+const mittlere = (werte: readonly number[]) =>
+  [...werte].sort((a, b) => a - b)[Math.floor((werte.length - 1) / 2)] ?? 0;
 
 /** Umriss, gemessen ab der linken oberen Ecke von `flaeche`. */
 const umrissIn = ({ left, top, right, bottom }: DOMRect, flaeche: DOMRect): Rechteck => ({
@@ -95,6 +101,7 @@ export async function starteHaarstraehne(
   /** Danach wandert einmal eine Lichtlinie durchs Haar: Hier lässt es sich schneiden. */
   let einladung = istStill() ? 0 : 2.6;
   let breite = 0;
+  let flaechenbreite = 0;
   let pixel = 1;
   let wuchs = istStill() ? 1 : 0;
   let welle = 1;
@@ -199,13 +206,19 @@ export async function starteHaarstraehne(
     auftritt = 0;
     einladung = 0;
     laenge.ist = laenge.ziel;
+    kamm.kraft = 0;
+    kamm.ziel = 0;
+    for (const werte of [versatz, tempo, nachlauf]) werte.fill(0);
     setzeFormen(form);
   };
 
   const passeAn = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
-    pixel = Math.min(window.devicePixelRatio, (STUFEN[stufe] ?? STUFEN[0]).pixel);
+    pixel = feinheit(stufe).pixel;
+    // In einem anders breiten Fenster hängt das Haar woanders; was am Boden lag, passt nicht mehr.
+    if (clientWidth !== flaechenbreite) reste = [];
+    flaechenbreite = clientWidth;
     canvas.width = Math.round(clientWidth * pixel);
     canvas.height = Math.round(clientHeight * pixel);
     const flaeche = canvas.getBoundingClientRect();
@@ -225,43 +238,63 @@ export async function starteHaarstraehne(
 
   let stufe = 0;
   let bilder = 0;
-  let bildzeit = 0;
-  let vorherige = 0;
+  /** Dauer der letzten Bilder und das Urteil je Stufe, beides in Millisekunden. */
+  let dauern: number[] = [];
+  const gemessen = new Map<number, number>();
   let tempoSteht = false;
 
   const beginneMessung = () => {
     // Die ersten Bilder nach dem Aufwachen sagen noch nichts über das Tempo.
     bilder = -5;
-    bildzeit = 0;
+    dauern = [];
+  };
+  const feinheit = (nummer: number) => {
+    const { jedes, pixel: hoechstens } = STUFEN[nummer] ?? STUFEN[0];
+    return { jedes, pixel: Math.min(window.devicePixelRatio, hoechstens) };
+  };
+  /** Die nächste Stufe, auf der wirklich weniger zu zeichnen ist; -1, wenn es keine mehr gibt. */
+  const naechsteStufe = () => {
+    const jetzt = feinheit(stufe);
+    return STUFEN.findIndex((_, nummer) => {
+      const dann = feinheit(nummer);
+      return nummer > stufe && (dann.jedes > jetzt.jedes || dann.pixel < jetzt.pixel);
+    });
   };
   const setzeStufe = (neu: number) => {
+    if (neu === stufe) return;
     stufe = neu;
-    zeichner.lichte((STUFEN[stufe] ?? STUFEN[0]).jedes);
+    zeichner.lichte(feinheit(stufe).jedes);
     passeAn();
     beginneMessung();
   };
   /** Wird das Haar zu langsam gezeichnet, genügen weniger Bildpunkte und weniger Haare. */
   const pruefeTempo = (dauer: number) => {
     if (tempoSteht || ++bilder <= 0) return;
-    bildzeit += (dauer - bildzeit) / Math.min(bilder, 20);
+    dauern = [...dauern.slice(1 - MESSUNG), dauer];
+    const bildzeit = mittlere(dauern);
     // Ruckelt es schon bei den ersten Bildern deutlich, hilft nur die gröbste Stufe.
     if (bilder === 4 && bildzeit > VIEL_ZU_LANGSAM && stufe === 0) {
       tempoSteht = true;
       setzeStufe(STUFEN.length - 1);
       return;
     }
-    if (bilder < 24) return;
-    if (vorherige && bildzeit > vorherige * 0.85) {
-      // Gröber gezeichnet wurde es nicht schneller: Das Gerät bremst aus einem anderen Grund,
-      // zum Beispiel im Stromsparmodus. Dann darf das Haar schön bleiben.
-      tempoSteht = true;
-      setzeStufe(stufe - 1);
-    } else if (bildzeit > ZU_LANGSAM && stufe < STUFEN.length - 1) {
-      vorherige = bildzeit;
-      setzeStufe(stufe + 1);
-    } else if (bilder > 90) {
-      tempoSteht = true;
+    if (bilder < MESSUNG) return;
+    if (bildzeit <= ZU_LANGSAM) {
+      tempoSteht = bilder > 90;
+      return;
     }
+    const naechste = naechsteStufe();
+    const ohneGewinn = bildzeit > Math.min(...gemessen.values()) * 0.85;
+    gemessen.set(stufe, bildzeit);
+    if (naechste > 0 && !(ohneGewinn && feinheit(stufe).jedes > 1)) {
+      setzeStufe(naechste);
+      return;
+    }
+    // Auch mit weniger Haaren wird es nicht schneller: Das Gerät bremst aus einem anderen Grund,
+    // zum Beispiel im Stromsparmodus. Dann bleibt es bei der schönsten Stufe, die mithält.
+    tempoSteht = true;
+    const schnellste = Math.min(...gemessen.values());
+    setzeStufe([...gemessen].find(([, zeit]) => zeit * 0.85 <= schnellste)?.[0] ?? stufe);
   };
 
   const schleife = (zeit: number) => {
@@ -294,6 +327,11 @@ export async function starteHaarstraehne(
 
   const kaemme = (event: PointerEvent) => {
     if (istStill()) return;
+    // Wer etwas auswählt, will das Ergebnis sehen und nicht nebenbei kämmen.
+    if (event.target instanceof Node && auswahl.contains(event.target)) {
+      if (kamm.ziel) lasseLos();
+      return;
+    }
     const { left, top } = canvas.getBoundingClientRect();
     const x = event.clientX - left;
     const y = event.clientY - top;
@@ -345,6 +383,18 @@ export async function starteHaarstraehne(
 
   const groessen = new ResizeObserver(passeAn);
   for (const element of [canvas, text, auswahl]) groessen.observe(element);
+  /** Auf einem Bildschirm mit anderer Dichte bleibt die Größe gleich, die Bildpunkte aber nicht. */
+  const beachteDichte = () => {
+    window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+      "change",
+      () => {
+        passeAn();
+        beachteDichte();
+      },
+      { once: true },
+    );
+  };
+  beachteDichte();
   new IntersectionObserver(
     (eintraege) => {
       // Bei gebündelten Meldungen gilt die letzte.
@@ -355,10 +405,6 @@ export async function starteHaarstraehne(
     },
     { rootMargin: "0px 0px -15% 0px" },
   ).observe(canvas);
-  canvas.addEventListener("webglcontextlost", () => {
-    canvas.hidden = true;
-  });
-
   /** Ein kleiner Schwung zeigt, dass sich etwas getan hat. */
   const stosseAn = (kraft: number, abPunkt = PUNKTE / 2) => {
     for (let i = Math.max(1, Math.round(abPunkt)); i < PUNKTE; i++) {
@@ -381,8 +427,10 @@ export async function starteHaarstraehne(
 
   return {
     faerbe: (neu) => {
-      farben = { alt: farben.neu, neu: alsFarbwerte(neu) };
-      welle = 0;
+      // Ist die vorige Farbe kaum angekommen, läuft gleich die neue weiter; sonst blitzte sie auf.
+      const unterwegs = welle < 0.5;
+      farben = { alt: unterwegs ? farben.alt : farben.neu, neu: alsFarbwerte(neu) };
+      if (!unterwegs) welle = 0;
       stosseAn(30);
       wecke();
     },
@@ -397,8 +445,10 @@ export async function starteHaarstraehne(
       nimmEinladungAn();
       schnitt = -1;
       if (neu < laenge.ist) {
-        if (!istStill()) {
+        // Solange das Haar noch ins Bild wächst, ist an dieser Stelle nichts zum Abschneiden.
+        if (!istStill() && wuchs === 1) {
           const rest: Schnittrest = {
+            punkte: ruhe.map((wert, index) => wert + (versatz[index] ?? 0)),
             von: neu,
             bis: laenge.ist,
             seit: 0,
@@ -438,7 +488,9 @@ export async function starteHaarstraehne(
       // Ohne Stelle unter dem Zeiger darf die Einladung weiterlaufen.
       if (einladung > 0 && stelle === null) return;
       nimmEinladungAn();
-      schnitt = stelle ?? -1;
+      const neu = stelle ?? -1;
+      if (neu === schnitt) return;
+      schnitt = neu;
       if (!bild) zeichne();
     },
   };

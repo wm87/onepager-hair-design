@@ -5,8 +5,10 @@ import { FRAGMENT, VERTEX } from "@/scripts/haarshader";
 /** Vier Farben von der Tiefe bis zum Glanz. */
 export type Farbton = readonly [string, string, string, string];
 
-/** Ein abgeschnittenes Ende: Es fällt so, wie es beim Schnitt aussah. */
+/** Ein abgeschnittenes Ende: Es fällt so, wie es beim Schnitt aussah und hing. */
 export interface Schnittrest {
+  /** Kurve im Moment des Schnitts, anders als im Bild in CSS-Pixeln: Die Feinheit kann wechseln. */
+  punkte: Float32Array;
   von: number;
   bis: number;
   /** Sekunden seit dem Schnitt. */
@@ -194,7 +196,10 @@ export async function erstelleHaarzeichner(
     gl.uniform1f(orte.wuchs, 1);
     gl.uniform1f(orte.welle, 1);
     gl.uniform1f(orte.schnitt, -1);
-    for (const { von, bis, seit, formen, farben } of bild.reste) {
+    for (const { punkte, von, bis, seit, formen, farben } of bild.reste) {
+      const kurve = punkte.map((wert) => wert * bild.pixel);
+      gl.uniform2fv(orte.punkte, kurve);
+      gl.uniform2fv(orte.traege, kurve);
       gl.uniform3fv(orte.form, formen);
       gl.uniform3fv(orte.neu, farben);
       gl.uniform1f(orte.laenge, bis);

@@ -137,6 +137,40 @@ test.describe("Galerie", () => {
     await expect(bild).toBeFocused();
   });
 
+  test("das angetippte Bild ist geladen, bevor es zur Großansicht wächst", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript(() => {
+      const { prototype } = Document;
+      const starte = Reflect.get(prototype, "startViewTransition") as (
+        rueckruf: () => void,
+      ) => ViewTransition;
+      prototype.startViewTransition = function (rueckruf) {
+        return starte.call(this, () => {
+          (rueckruf as () => void)();
+          const bild = [
+            ...document.querySelectorAll<HTMLImageElement>("#lightbox figure img"),
+          ].find(({ style }) => style.viewTransitionName);
+          document.documentElement.dataset["gross"] = String(
+            bild?.complete && bild.naturalWidth > 0,
+          );
+        });
+      };
+    });
+    await page.reload();
+    await page.getByRole("link", { name: /Hochgesteckt/ }).click();
+    await expect(page.getByRole("dialog", { name: "Bildergalerie" })).toBeVisible();
+    // Lädt es zu lange, öffnet sich die Ansicht ohne Übergang; mit leerem Bild wächst sie nie.
+    expect(await page.locator("html").getAttribute("data-gross")).not.toBe("false");
+  });
+
+  test("zeigt das Bild auch bei 400 % Vergrößerung größer als die Vorschau", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.getByRole("link", { name: /Hochgesteckt/ }).click();
+    const bild = page.getByRole("dialog", { name: "Bildergalerie" }).locator("figure img").first();
+    await expect(bild).toBeInViewport();
+    await expect.poll(async () => (await bild.boundingBox())?.height ?? 0).toBeGreaterThan(120);
+  });
+
   for (const { browser, mitScrollend } of [
     { browser: "aktuelle Browser", mitScrollend: true },
     { browser: "Safari vor 26.2 ohne scrollend", mitScrollend: false },

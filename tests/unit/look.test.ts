@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { leistungen, salon, terminangebot } from "@/lib/content";
 import { formatPreis } from "@/lib/formatPreis";
 import {
+  beschreibeHandwerk,
   beschreibeLook,
   beschreibeSchnitt,
   FORMEN,
@@ -53,6 +54,11 @@ describe("beschreibeLook", () => {
       "Kupfer, ein Drittel kürzer, gelockt",
     );
   });
+
+  it("nennt für die Buchung nur, wofür sie kein eigenes Feld hat", () => {
+    expect(beschreibeHandwerk({ schnitt: 0.24 }, "gelockt")).toBe("ein Viertel kürzer, gelockt");
+    expect(beschreibeHandwerk({ schnitt: 0 }, "glatt")).toBe("glatt");
+  });
 });
 
 describe("Inhalte des Ateliers", () => {
@@ -67,6 +73,11 @@ describe("Inhalte des Ateliers", () => {
 
   it("zeigt jede Form genau einmal", () => {
     expect(formen.map(({ id }) => id).toSorted()).toEqual([...FORMEN].toSorted());
+  });
+
+  it("nennt den Handgriff jeder Form, die als eigene Leistung dazukommt", () => {
+    const mitHandgriff = formen.filter(({ styling }) => styling).map(({ id }) => id);
+    expect(mitHandgriff.toSorted()).toEqual(Object.keys(zuordnung.formen).toSorted());
   });
 
   it("addiert Farbe und Schnitt je Haarlänge und spart dabei Zeit", () => {

@@ -86,7 +86,7 @@ vec2 lageIn(float t, vec3 w, out float vorn, out float ebene) {
       + (anlage.y - .5) * (1.9 + frei * 2.);
     float fuelle = (.3 + .7 * ansatz) * (.92 + .2 * sin(t * 3.7 + s * 2.1));
     ort += vec2(mitte * fuelle + .1 * sin(t * 5. + s * 1.7) * ansatz + radius * cos(winkel)
-      + (anlage.z - .5) * (.05 + .12 * frei), radius * .6 * sin(winkel)) * w.y;
+      + (anlage.z - .5) * (.05 + .12 * frei), radius * .3 * sin(winkel)) * w.y;
     float hoch = sin(winkel) * .62 + (mod(s * 5., 3.) * .5 - .5) * .75;
     vorn += hoch * w.y;
     ebene += (hoch + (zufall.y - .5) * .4) * w.y;
@@ -120,11 +120,11 @@ vec4 haar(float t) {
   vec2 r = normalize(kurve(t + .012, nachlauf) - kurve(t - .012, nachlauf));
   vec2 p = kurve(t, nachlauf) + vec2(-r.y, r.x) * ort.x + r * ort.y;
 
-  // Der Kamm schiebt Haare zur Seite.
+  // Der Kamm schiebt Haare zur Seite, genau unter ihm aber keines: Sonst risse dort ein Loch auf.
   vec2 ab = p - kamm.xy;
   float weite = breite * .9;
   float naehe = exp(-dot(ab, ab) / (weite * weite)) * kamm.z;
-  p += normalize(ab + .001) * naehe * breite * (.22 + .4 * zufall.w);
+  p += ab / (length(ab) + .35 * weite) * naehe * breite * (.22 + .4 * zufall.w);
 
   // Abgeschnittenes Haar fällt, dreht sich, weht auseinander und bleibt am Boden liegen.
   if (fall.w > 0.) {
@@ -132,10 +132,13 @@ vec4 haar(float t) {
     float g = fall.w * (.7 + .6 * zufall.x * zufall.x);
     float weg = max(0., groesse.y - breite * (.02 + .24 * zufall.z * zufall.z * zufall.z) - mitte.y);
     float zeit = min(fall.z, sqrt(2. * weg / g));
-    float liegt = smoothstep(.5, 1., .5 * g * zeit * zeit / max(weg, 1.));
+    // Sehr langes Haar reicht schon vor dem Schnitt bis zum Boden: Dann legt es sich nur noch hin.
+    float liegt = weg < breite * .5 ? smoothstep(0., .5, fall.z)
+      : smoothstep(.5, 1., .5 * g * zeit * zeit / max(weg, 1.));
+    float grundlinie = mix(mitte.y, min(mitte.y, groesse.y - breite * .1), liegt);
     float dreh = (zufall.w - .5) * 5. * zeit, c = cos(dreh), s = sin(dreh);
     p = mat2(c, s, -s, c) * (p - mitte);
-    p = mitte + vec2(p.x + (fract(zufall.w * 7.3) - .5) * 5. * breite * zeit,
+    p = vec2(mitte.x, grundlinie) + vec2(p.x + (fract(zufall.w * 7.3) - .5) * 5. * breite * zeit,
       .5 * g * zeit * zeit + p.y * mix(1., .05 + .1 * zufall.z, liegt));
   }
   return vec4(p, vorn, ebene);
@@ -185,8 +188,8 @@ void main() {
 
   float gewachsen = smoothstep(0., .06, wuchs * 1.35 - zufall.w * .3 - t);
   // Am Boden liegt nur ein Teil des Haars, und das Licht kommt von oben.
-  float gefallen = fall.w > 0. ? step(.45, zufall.w) : 1.;
-  if (fall.w > 0.) grund *= .82;
+  float gefallen = fall.w > 0. ? step(.45, anlage.w) : 1.;
+  if (fall.w > 0.) grund *= mix(1., .82, smoothstep(0., .5, fall.z));
   farbe = vec4(grund,
     mix(1., .5 + .5 * zufall.y, g) * gewachsen * gefallen * smoothstep(1., .965, ecke.x));
   gl_Position = vec4(ort / groesse * vec2(2., -2.) + vec2(-1., 1.), clamp(-p.w * .4, -1., 1.), 1.);

@@ -1,4 +1,4 @@
-import { beachteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
+import { beachteHaarlaenge, gemerkteHaarlaenge, meldeHaarlaenge } from "@/scripts/haarlaenge";
 
 /** Blendet in der Damen-Preisliste nur die Spalte der gewählten Haarlänge ein. */
 export function initPreisfilter(): void {
@@ -28,6 +28,8 @@ export function initPreisfilter(): void {
       });
     }
     beachteHaarlaenge(container, zeige);
+    const gemerkt = gemerkteHaarlaenge();
+    if (gemerkt) zeige(gemerkt);
 
     // Ohne JavaScript wäre der Filter wirkungslos und bleibt deshalb verborgen.
     filter.hidden = false;

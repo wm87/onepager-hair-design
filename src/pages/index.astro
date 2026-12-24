@@ -13,6 +13,7 @@ import { serializeJsonLd } from "@/lib/structuredData";
 import type { Termindaten } from "@/scripts/termindaten";
 
 const { adresse, telefon } = salon.kontakt;
+const { toene } = salon.atelier;
 const termindaten: Termindaten = {
   ...terminangebot,
   demo: salon.demo,
@@ -24,7 +25,8 @@ const termindaten: Termindaten = {
   },
   atelier: {
     termine: salon.atelier.termine,
-    startton: salon.atelier.toene[0]?.farben ?? [],
+    toene: Object.fromEntries(toene.map(({ name, farben }) => [name, farben])),
+    startton: toene[0].farben,
   },
 };
 ---

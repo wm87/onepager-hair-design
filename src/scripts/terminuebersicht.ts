@@ -47,7 +47,7 @@ export function erstelleTerminuebersicht(
   const bestaetigung = finde("bestaetigung");
   const locke = bestaetigung.querySelector("canvas");
   const liste = finde("eigene");
-  let eigene = ladeTermine(jetzt()) ?? [];
+  let eigene = ladeTermine(jetzt());
   let angezeigt: GespeicherterTermin | undefined;
 
   /** Wer den Salon verlassen hat, steht nicht mehr in den Daten, sein Termin aber schon noch. */
@@ -76,11 +76,17 @@ export function erstelleTerminuebersicht(
     );
   };
 
-  /** Ohne eigenen Look hängt ein Zopf in der Farbe an der Karte, in der das Atelier beginnt. */
-  const lookVon = ({ look }: GespeicherterTermin): Lockenlook =>
-    look?.farben.length === 4
-      ? look
-      : { farben: daten.atelier.startton as Lockenlook["farben"], form: "zopf", laenge: 0.9 };
+  /** Ohne eigenen Look hängt ein Zopf an der Karte. Die gebuchte Farbe gilt in jedem Fall. */
+  const lookVon = ({ look, farbe }: GespeicherterTermin): Lockenlook => {
+    const { toene, startton } = daten.atelier;
+    const eigener = look?.farben.length === 4 ? look : null;
+    return {
+      form: "zopf",
+      laenge: 0.9,
+      ...eigener,
+      farben: toene[farbe ?? ""] ?? eigener?.farben ?? startton,
+    };
+  };
 
   const zeige = (termin: GespeicherterTermin, fokus: boolean) => {
     angezeigt = termin;
@@ -107,8 +113,12 @@ export function erstelleTerminuebersicht(
     melde("");
     zeigeListe();
     if (fokus) {
-      bestaetigung.querySelector("h3")?.focus({ preventScroll: true });
-      wurzel.scrollIntoView();
+      const titel = finde("b-titel");
+      titel.focus({ preventScroll: true });
+      // In sehr niedrigen Fenstern stünde über der Nachricht nur das Bild.
+      const { bottom } = titel.getBoundingClientRect();
+      const passt = bottom - wurzel.getBoundingClientRect().top < window.innerHeight * 0.75;
+      (passt ? wurzel : titel).scrollIntoView();
     }
   };
 
@@ -121,11 +131,20 @@ export function erstelleTerminuebersicht(
   };
 
   const gleicheAb = () => {
-    eigene = ladeTermine(jetzt()) ?? eigene;
+    eigene = ladeTermine(jetzt());
     // Der gezeigte Termin wurde in einem anderen Tab abgesagt oder ist vorbei.
     if (angezeigt && !eigene.some(({ id }) => id === angezeigt?.id)) formular.zeige(false);
     else zeigeListe();
   };
+
+  // Der zweite Klick eines Doppelklicks auf „Termin buchen“ landet manchmal schon hier.
+  bestaetigung.addEventListener(
+    "click",
+    (event) => {
+      if (event.detail > 1) event.stopPropagation();
+    },
+    { capture: true },
+  );
 
   finde("kalenderdatei").addEventListener("click", () => {
     if (!angezeigt) return;
@@ -166,7 +185,7 @@ export function erstelleTerminuebersicht(
           zeit: `${zuUhrzeit(beginn)} bis ${zuUhrzeit(beginn + dauer)} Uhr`,
           zeilen: [
             `${[titel, farbe].filter(Boolean).join(", ")} bei ${nameVon(mitglied)}`,
-            daten.demo ? "Demo-Termin, der Salon ist frei erfunden" : daten.salon.adresse,
+            daten.demo ? "Demo-Termin, keine echte Buchung" : daten.salon.adresse,
           ],
         },
         lookVon(termin),
@@ -187,9 +206,8 @@ export function erstelleTerminuebersicht(
 
   // Absagen gibt es nur in der Demo, und immer erst nach einer Rückfrage.
   const rueckfrage = wurzel.querySelector<HTMLDialogElement>("[data-rueckfrage]");
-  wurzel.querySelector<HTMLElement>("[data-absagen]")?.addEventListener("click", ({ detail }) => {
-    // Der zweite Klick eines Doppelklicks auf „Termin buchen“ landet manchmal genau hier.
-    if (!angezeigt || !rueckfrage || detail > 1) return;
+  wurzel.querySelector<HTMLElement>("[data-absagen]")?.addEventListener("click", () => {
+    if (!angezeigt || !rueckfrage) return;
     setzeText(rueckfrage, "[data-rueckfrage-termin]", beschreibe(angezeigt));
     rueckfrage.returnValue = "";
     rueckfrage.showModal();
@@ -197,7 +215,7 @@ export function erstelleTerminuebersicht(
   rueckfrage?.addEventListener("close", () => {
     const termin = angezeigt;
     if (rueckfrage.returnValue !== "absagen" || !termin) return;
-    eigene = (ladeTermine(jetzt()) ?? eigene).filter(({ id }) => id !== termin.id);
+    eigene = ladeTermine(jetzt()).filter(({ id }) => id !== termin.id);
     speichereTermine(eigene);
     const [naechster] = eigene;
     if (naechster) zeige(naechster, true);
@@ -211,7 +229,7 @@ export function erstelleTerminuebersicht(
     termine: () => eigene,
     gleicheAb,
     fuegeHinzu: (termin) => {
-      eigene = [...(ladeTermine(jetzt()) ?? eigene), termin].sort(
+      eigene = [...ladeTermine(jetzt()), termin].sort(
         (a, b) => a.tag.localeCompare(b.tag) || a.beginn - b.beginn,
       );
       speichereTermine(eigene);

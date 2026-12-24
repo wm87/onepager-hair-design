@@ -1,6 +1,7 @@
 import type { Tag } from "@/lib/kalender";
+import { erinnere, merke } from "@/scripts/sitzung";
 
-/** Angefangene Buchung, bewusst ohne Name, Kontaktdaten und Wünsche. */
+/** Angefangene Buchung, bewusst ohne Name, Kontaktdaten und selbst geschriebene Wünsche. */
 export interface Terminentwurf {
   schritt: number;
   leistung: string;
@@ -8,25 +9,17 @@ export interface Terminentwurf {
   farbe: string;
   mitglied: string;
   tag: Tag;
+  /** Selbst angetippter Tag; leer, wenn er nur vorgeschlagen war. */
+  eigenerTag: Tag;
   zeit: string;
+  /** Der Satz, mit dem der Look aus dem Atelier bei den Wünschen steht. */
+  wunsch: string;
 }
 
-const SCHLUESSEL = "hair-design-dd:entwurf";
+const NAME = "entwurf";
 
 /** Merkt sich die Auswahl bis zum Schließen des Tabs, damit sie ein Neuladen übersteht. */
-export function speichereEntwurf(entwurf: Terminentwurf | null): void {
-  try {
-    if (entwurf) sessionStorage.setItem(SCHLUESSEL, JSON.stringify(entwurf));
-    else sessionStorage.removeItem(SCHLUESSEL);
-  } catch {
-    // Speicher gesperrt: Die Buchung funktioniert, nur ein Neuladen beginnt von vorn.
-  }
-}
-
-export function ladeEntwurf(): Terminentwurf | null {
-  try {
-    return JSON.parse(sessionStorage.getItem(SCHLUESSEL) ?? "null") as Terminentwurf | null;
-  } catch {
-    return null;
-  }
-}
+export const speichereEntwurf = (entwurf: Terminentwurf | null) => {
+  merke(NAME, entwurf);
+};
+export const ladeEntwurf = () => erinnere(NAME) as Terminentwurf | null;

@@ -26,10 +26,10 @@
 
 ## Warum Hair Design DD?
 
-- **Haar zum Anfassen.** Im Haaratelier hängt eine Strähne aus bis zu 2.200 einzelnen Haaren. Streichen kämmt sie, ein Tipp schneidet sie genau dort ab, und sie wächst nach. Dieselben Haare lassen sich färben, wellen, locken und flechten.
+- **Haar zum Anfassen.** Im Haaratelier hängt eine Strähne aus bis zu 2.200 einzelnen Haaren. Streichen kämmt sie, ein Tipp schneidet sie genau dort ab, und auf Knopfdruck wächst sie nach. Dieselben Haare lassen sich färben, wellen, locken und flechten.
 - **Aus dem Look wird ein Termin.** Was man mit der Strähne macht, nennt die Seite sofort beim Namen, mit Leistung, Preis, Dauer und dem nächsten freien Termin. Ein Klick, und es fehlen nur noch die Kontaktdaten.
 - **In einer Minute gebucht.** Mit echten Dauern, Feiertagen und Pausen. Zum Schluss gibt es eine Kalenderdatei und eine Terminkarte mit der eigenen Strähne fürs Handy.
-- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 14 KB JavaScript (komprimiert) für die ganze Seite, ohne Framework.
+- **Schnell.** Fertiges HTML, Fotos als AVIF und WebP in passender Größe und rund 20 KB JavaScript (komprimiert) zum Start, ohne Framework. Die Haarmaschine mit 9 KB lädt erst, wenn man zu ihr scrollt.
 - **Privat.** Schriften und Icons werden mit der Website ausgeliefert. Google Maps und YouTube laden erst nach einem ausdrücklichen Klick.
 - **Für alle bedienbar.** Tastatur, Maus, Touch und Screenreader, vom Handy bis zum großen Bildschirm. Inhalte und Preise funktionieren auch ohne JavaScript.
 - **Einfach zu pflegen.** Alle Texte, Preise und Terminregeln stehen in drei Dateien. Ein Tippfehler stoppt den Build und nennt Datei, Feld und Grund.
@@ -295,12 +295,12 @@ Jede Änderung durchläuft dieselben Prüfungen. `main` ist geschützt: Ohne zwe
 - **Unit-Tests:** Inhalte, Schema, Formate, Kalenderdatei, strukturierte Daten; Feiertage gegen eine fremde Quelle, freie Zeiten gegen eine zweite, unabhängige Berechnung
 - **Browser-Tests:** Desktop, Tablet und Handy gegen den Produktions-Build; Fehler in der Konsole, fremde Verbindungen und tote Links lassen sie scheitern
 - **Barrierefreiheit:** jede Seite in allen drei Größen automatisch gegen WCAG 2.2 AA (axe), dazu Menü, Großansicht, Absage-Rückfrage und jeder Schritt der Buchung
-- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript unkomprimiert unter 36 KB
+- **Größenbudget:** Die Startseite muss beim ersten Laden unter 700 KB bleiben, das JavaScript zum Start unkomprimiert unter 40 KB
 - **Lieferkette:** GitHub Actions auf Commits festgelegt, Dependabot und `npm audit`
 
 ### Messwerte
 
-Lighthouse gegen den Produktions-Build auf einem lokalen Server, Stand 23. Dezember 2026:
+Lighthouse gegen den Produktions-Build auf einem lokalen Server, gemessen am 23. Dezember 2026 mit Version 1.2.0:
 
 |         | Performance | Barrierefreiheit | Best Practices | SEO | Größtes Element sichtbar | Verschiebung | Übertragen |
 | ------- | :---------: | :--------------: | :------------: | :-: | :----------------------: | :----------: | :--------: |
@@ -311,7 +311,7 @@ Bei SEO ist nur eine einzige Prüfung nicht bestanden: Lighthouse wertet die gew
 
 ### Sicherheit und Datenschutz
 
-Der Build enthält eine strikte Content Security Policy. Sie erlaubt nur eigene Skripte und Schriften und einzig Google Maps und YouTube als eingebettete Inhalte. Beim Seitenaufruf entsteht keine Verbindung zu Dritten, und es werden keine Cookies gesetzt. Nur wer in der Demo einen Termin bucht, findet ihn im lokalen Speicher des eigenen Browsers wieder.
+Der Build enthält eine strikte Content Security Policy. Sie erlaubt nur eigene Skripte und Schriften und einzig Google Maps und YouTube als eingebettete Inhalte. Beim Seitenaufruf entsteht keine Verbindung zu Dritten, und es werden keine Cookies gesetzt. Nur wer in der Demo einen Termin bucht, findet ihn im lokalen Speicher des eigenen Browsers wieder. Look, Haarlänge und eine angefangene Auswahl merkt sich der Browser ohne Kontaktdaten, bis der Tab geschlossen wird.
 
 Drei Einstellungen lassen sich nicht im HTML setzen. Empfohlen als HTTP-Header beim Hoster: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` und `Content-Security-Policy: frame-ancestors 'none'`.
 

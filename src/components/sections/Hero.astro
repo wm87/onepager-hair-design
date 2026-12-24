@@ -66,7 +66,7 @@ const ICONS = { schere: Scissors, beratung: Sparkles, standort: MapPin };
       <p class="karte__eyebrow">{hero.karte.eyebrow}</p>
       <p class="karte__name">{name}</p>
       <p class="karte__text">{hero.karte.text}</p>
-      {/* Ein echter Buchungsdienst wird erst in der Buchung gefragt, nicht schon beim Seitenaufruf. */}
+      {/* Ein echter Buchungsdienst wird erst im Atelier oder in der Buchung gefragt, nicht vorher. */}
       {onlineTermine && !termine.endpoint && (
         <a class="karte__frei wartet" href="#termin" data-naechster-termin>
           Nächster freier Termin

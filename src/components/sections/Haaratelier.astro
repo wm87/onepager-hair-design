@@ -31,9 +31,19 @@ const laengen = leistungen.preise.damen.laengenSpalten;
       <div class="werkzeuge" hidden data-werkzeuge>
         <fieldset class="toene">
           <legend class="nur-vorlesen">Farbe</legend>
+          <label class="ton">
+            <input type="radio" name="atelier-ton" value="" checked />
+            <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+              <path
+                class="ton__leer"
+                d="M24 6.8a17.2 17.2 0 1 0 0 34.4 17.2 17.2 0 0 0 0-34.4M12 36 36 12"
+              />
+            </svg>
+            <span class="nur-vorlesen">Meine Farbe</span>
+          </label>
           {toene.map(({ id, name, farben }) => (
             <label class="ton">
-              <input type="radio" name="atelier-ton" value={name} data-farben={farben.join(" ")} />
+              <input type="radio" name="atelier-ton" value={name} />
               <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
                 <defs>
                   <linearGradient id={`ton-${id}`} x1="0" y1="0" x2="1" y2="1">
@@ -53,7 +63,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
 
         <fieldset class="chips">
           <legend class="nur-vorlesen">Form</legend>
-          {formen.map(({ id, name }, index) => (
+          {formen.map(({ id, name, styling }, index) => (
             <label class="chip">
               <input
                 type="radio"
@@ -61,6 +71,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
                 value={id}
                 checked={index === 0}
                 data-name={name}
+                data-styling={styling}
               />
               <span>{name}</span>
             </label>
@@ -95,11 +106,13 @@ const laengen = leistungen.preise.damen.laengenSpalten;
         </div>
       </div>
 
-      <div class="ergebnis" role="status">
+      <div class="ergebnis" role="status" hidden data-ergebnis>
         <p class="ergebnis__look" data-look></p>
         <p class="ergebnis__angebot" data-angebot>
           <span>Färben, formen, schneiden:</span>
-          <span>Hier steht gleich, was es kostet und wann wir Zeit haben.</span>
+          <span>
+            Hier steht gleich, was es kostet{onlineTermine && " und wann wir Zeit haben"}.
+          </span>
         </p>
       </div>
 
@@ -138,8 +151,8 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     display: grid;
     min-height: min(100svh - var(--kopfhoehe), 56rem);
     background: var(--espresso-tief);
-    /* Senkrecht wird gescrollt, waagerecht gekämmt. */
-    touch-action: pan-y;
+    /* Senkrecht wird gescrollt, waagerecht gekämmt, mit zwei Fingern vergrößert. */
+    touch-action: pan-y pinch-zoom;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -165,6 +178,8 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Anders als die Strähne weicht das Foto dem Text nicht aus, deshalb tritt es zurück. */
+    opacity: 0.28;
   }
 
   .atelier__inhalt {
@@ -186,6 +201,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
 
   .atelier__text p {
     max-width: 34ch;
+    text-wrap: pretty;
     color: var(--text-hell-gedaempft);
   }
 
@@ -215,7 +231,6 @@ const laengen = leistungen.preise.damen.laengenSpalten;
   .toene,
   .chips {
     display: flex;
-    flex-wrap: wrap;
   }
 
   .toene {
@@ -224,7 +239,13 @@ const laengen = leistungen.preise.damen.laengenSpalten;
   }
 
   .chips {
+    flex-wrap: wrap;
     gap: 0.4rem;
+  }
+
+  /* Auf schmalen Handys rücken die Töne zusammen, statt einen allein in die nächste Zeile zu stellen. */
+  .ton {
+    flex: 0 1 2.75rem;
   }
 
   .ton,
@@ -242,10 +263,19 @@ const laengen = leistungen.preise.damen.laengenSpalten;
   }
 
   .ton svg {
+    display: block;
+    width: 100%;
+    height: auto;
     forced-color-adjust: none;
     border: 2px solid transparent;
     border-radius: 50%;
     transition: border-color var(--uebergang);
+  }
+
+  .ton__leer {
+    fill: none;
+    stroke: rgb(245 242 238 / 0.62);
+    stroke-width: 1.6;
   }
 
   .ton:hover svg {
@@ -281,8 +311,14 @@ const laengen = leistungen.preise.damen.laengenSpalten;
   }
 
   .chip:hover span,
-  .schere button:hover {
+  .schere button:not([aria-disabled]):hover {
     border-color: var(--text-hell);
+  }
+
+  /* Kürzer geht es nicht. Die Schaltfläche bleibt erreichbar, sonst ginge der Fokus verloren. */
+  .schere button[aria-disabled] {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .chip input:checked + span {
@@ -294,6 +330,20 @@ const laengen = leistungen.preise.damen.laengenSpalten;
   @media (forced-colors: active) {
     .chip input:checked + span {
       outline: 2px solid Highlight;
+    }
+
+    .ton input:checked + svg {
+      border-color: Highlight;
+    }
+
+    .ton__leer {
+      stroke: CanvasText;
+    }
+
+    .ton input:focus-visible + svg,
+    .chip input:focus-visible + span {
+      outline: 3px solid CanvasText;
+      outline-offset: 3px;
     }
   }
 
@@ -307,17 +357,18 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     color: inherit;
   }
 
-  .ergebnis {
+  .ergebnis:not([hidden]) {
     display: grid;
     align-content: start;
     gap: 0.35rem;
     /* Platz für das längste Ergebnis, damit beim Ausprobieren nichts springt. */
-    min-height: 8.6rem;
+    min-height: 9.4rem;
   }
 
   .ergebnis__look {
     font-family: var(--font-serif);
-    font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+    /* So passt auch „um die Hälfte kürzer, geflochten“ in eine Zeile und der Look in zwei. */
+    font-size: clamp(1.6rem, 2.6vw, 1.75rem);
     font-weight: 500;
     line-height: 1.1;
     text-wrap: balance;
@@ -328,7 +379,11 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     display: none;
   }
 
-  /* Die Zeilen entstehen im Browser und tragen deshalb keine Kennung der Komponente. */
+  /* Die Teile entstehen im Browser und tragen deshalb keine Kennung der Komponente. */
+  .ergebnis__look :global(span) {
+    white-space: nowrap;
+  }
+
   .ergebnis__angebot :global(span) {
     display: block;
   }
@@ -366,7 +421,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
    * Text oben links, Auswahl unten rechts, dazwischen zieht die Strähne hindurch. Auf quer
    * gehaltenen Handys fehlt dafür die Höhe, dort steht wie im Hochformat alles untereinander.
    */
-  @media (width >= 48rem) and (height >= 32rem) {
+  @media (width >= 60rem) and (height >= 32rem) {
     .atelier__inhalt {
       grid-template: 1fr / 1fr 22.5rem;
     }
@@ -376,10 +431,10 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     }
   }
 
-  @media (width < 48rem) or (height < 32rem) {
+  @media (width < 60rem) or (height < 32rem) {
     /* Auch auf kleinen Handys bleibt genug Platz für die Strähne. */
     .atelier__inhalt {
-      gap: 15rem;
+      gap: 16rem;
       padding-block: 2.75rem 2.25rem;
     }
 

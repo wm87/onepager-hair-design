@@ -47,6 +47,10 @@ const MITTE = 0.6;
 const NEIGUNGEN = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
 /** So viel der vollen Breite muss frei sein. Darüber streifen nur einzelne Haare den Text. */
 const GENUG = 0.87;
+/** Einzelne Haare stehen ab. So viel mehr Platz als ihre Breite braucht die Strähne deshalb. */
+const LUFT = { quer: 1.05, hoch: 1.22 };
+/** So weit rückt die Strähne zwischen Text und Auswahl nach unten, wenn sie oben anstößt. */
+const TIEFER = [0, 0.02, 0.04, 0.06, 0.08];
 const VERSCHIEBUNGEN = [0, -0.03, 0.03, -0.06, 0.06, -0.09, 0.09, -0.12, -0.15, -0.18];
 
 /** Halbe Breite an der Stelle `t` (0 bis 1) im Verhältnis zu `breite`, wie im Shader. */
@@ -84,17 +88,19 @@ export function legeStraehne(
   { breite, hoehe }: { breite: number; hoehe: number },
   { text, auswahl }: { text: readonly Rechteck[]; auswahl: Rechteck },
 ): Straehnenlage {
+  const hindernisse = [...text, auswahl];
   const start = Math.max(...text.map(({ bottom }) => bottom));
   const untereinander = text.some(({ left }) => Math.abs(left - auswahl.left) < 1);
   if (untereinander || breite < hoehe * 0.95) {
     const platz = auswahl.top - start;
-    return {
-      punkte: HOCH.map(([x, y]) => [x * breite, start + y * platz]),
-      breite: Math.min(breite * 0.26, platz * 0.4, 170),
-    };
+    const wunsch = Math.min(breite * 0.26, platz * 0.4, 170);
+    const lagen = TIEFER.map((tiefer): Straehnenlage => {
+      const punkte = HOCH.map(([x, y]): Punkt => [x * breite, start + (y + tiefer) * platz]);
+      return { punkte, breite: Math.min(wunsch, freieBreite(punkte, hindernisse) / LUFT.hoch) };
+    });
+    return lagen.reduce((beste, lage) => (lage.breite > beste.breite ? lage : beste));
   }
 
-  const hindernisse = [...text, auswahl];
   const wunsch = Math.min(hoehe * 0.2, breite * 0.12);
   const kurve = (neigung: number, verschiebung: number) =>
     QUER.map(([x, y]): Punkt => [
@@ -111,7 +117,7 @@ export function legeStraehne(
   for (const neigung of NEIGUNGEN) {
     for (const verschiebung of VERSCHIEBUNGEN) {
       const punkte = kurve(neigung, verschiebung);
-      const moeglich = Math.min(wunsch, freieBreite(punkte, hindernisse));
+      const moeglich = Math.min(wunsch, freieBreite(punkte, hindernisse) / LUFT.quer);
       // Eine volle Strähne zählt am meisten, danach die Nähe zum gewohnten Verlauf.
       const note = moeglich / wunsch - 0.35 * (1 - neigung) - Math.abs(verschiebung);
       if (note > besteNote) {

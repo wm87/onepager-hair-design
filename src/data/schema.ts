@@ -11,6 +11,16 @@ const bildPfad = z.string().regex(/^[\w-]+(?:\/[\w-]+)*\.(?:jpe?g|png|webp|avif)
   error: "Erwartet wird ein Pfad relativ zu src/assets/images/, z. B. galerie/galerie-01.jpg",
 });
 
+const farbwert = z.string().regex(/^#[\da-f]{6}$/, {
+  error: "Erwartet wird eine Farbe wie #deaa54.",
+});
+const farbton = z.strictObject({
+  id: text,
+  name: text,
+  /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
+  farben: z.tuple([farbwert, farbwert, farbwert, farbwert]),
+});
+
 const eindeutigeIds = (eintraege: readonly { id: string }[]) =>
   new Set(eintraege.map(({ id }) => id)).size === eintraege.length;
 
@@ -129,18 +139,20 @@ export const salonSchema = z.strictObject({
   atelier: z.strictObject({
     titel: text,
     intro: text,
+    /** Im ersten Ton hängt die Strähne, bis jemand eine Farbe wählt. */
     toene: z
+      .tuple([farbton], farbton)
+      .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
+    formen: z
       .array(
         z.strictObject({
-          id: text,
+          id: z.enum(FORMEN),
           name: text,
-          /** Von dunkel nach hell: Tiefe, Grundton, Mitte, Glanz. */
-          farben: z.array(z.string().regex(/^#[\da-f]{6}$/)).length(4),
+          /** Handgriff, der nach Farbe oder Schnitt extra dazukommt. */
+          styling: text.optional(),
         }),
       )
-      .min(2)
-      .refine(eindeutigeIds, { error: "Jede `id` darf nur einmal vorkommen." }),
-    formen: z.array(z.strictObject({ id: z.enum(FORMEN), name: text })).min(1),
+      .min(1),
     /** Haarlänge beim Öffnen der Seite, `key` einer Spalte der Damenpreise. */
     startlaenge: text,
     /** Welche buchbare Leistung in `termine.json` zu welchem Wunsch gehört. */

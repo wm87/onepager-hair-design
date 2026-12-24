@@ -202,7 +202,6 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
             <div>
               <p class="zeitstatus" role="status" data-zeitstatus></p>
               <div class="zeiten" data-zeiten></div>
-              <p class="doppelt" role="status" data-doppelt></p>
             </div>
 
             <div class="schliesstage" hidden data-schliesstage>
@@ -214,6 +213,11 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
 
         <div class="schritt" data-schritt hidden>
           <h3 tabindex="-1">Wie erreichen wir Sie?</h3>
+          {/* Auf schmalen Bildschirmen steht die Zusammenfassung erst unter dem Formular. */}
+          <p class="kurz" hidden data-kurz>
+            <strong></strong>
+            <span></span>
+          </p>
           <div class="felder">
             <div class="feld">
               <label for="termin-name">Name</label>
@@ -268,15 +272,18 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
           </p>
         </div>
 
-        <div class="tasten">
-          <button class="btn btn--still" type="button" hidden data-zurueck>
-            <ArrowLeft size={18} aria-hidden="true" />
-            Zurück
-          </button>
-          <button class="btn btn--primaer" type="submit" data-weiter>
-            <span>Weiter</span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
+        <div>
+          <p class="doppelt" role="status" data-doppelt></p>
+          <div class="tasten">
+            <button class="btn btn--still" type="button" hidden data-zurueck>
+              <ArrowLeft size={18} aria-hidden="true" />
+              Zurück
+            </button>
+            <button class="btn btn--primaer" type="submit" data-weiter>
+              <span>Weiter</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </form>
 
@@ -289,7 +296,9 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
           </svg>
         </div>
         <div class="bestaetigung__inhalt">
-          <h3 tabindex="-1">Ihr Termin steht</h3>
+          <h3 tabindex="-1" data-b-titel>
+            Ihr Termin steht
+          </h3>
           <div class="bestaetigung__termin">
             <p class="bestaetigung__tag" data-b-tag></p>
             <p data-b-zeit></p>
@@ -937,7 +946,7 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
   }
 
   .doppelt:not(:empty) {
-    margin-top: 1.25rem;
+    margin-bottom: 1.25rem;
     padding: 0.75rem 1rem;
     border-left: 3px solid var(--rose);
     border-radius: var(--radius-sm);
@@ -977,6 +986,22 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
   }
 
   /* ---------- Kontaktdaten ---------- */
+
+  .kurz {
+    display: grid;
+    padding-left: 0.875rem;
+    border-left: 3px solid var(--rose);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kurz[hidden] {
+    display: none;
+  }
+
+  .kurz span {
+    font-size: 0.94rem;
+    color: var(--text-gedaempft);
+  }
 
   .felder {
     display: grid;
@@ -1072,7 +1097,8 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     position: relative;
     display: grid;
     place-items: center;
-    min-height: 17rem;
+    /* In niedrigen Fenstern und bei starker Vergrößerung bleibt die Nachricht darunter im Bild. */
+    min-height: min(17rem, 35svh);
     background: linear-gradient(165deg, #2c2623, var(--espresso-tief) 70%);
   }
 
@@ -1163,7 +1189,12 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
     display: grid;
     align-items: end;
     min-height: 9.5rem;
-    padding-right: 7rem;
+    padding-right: 5.5rem;
+  }
+
+  .auswahl:global([data-mit-look]) .auswahl__titel {
+    font-size: 1.55rem;
+    white-space: nowrap;
   }
 
   .auswahl:global([data-mit-look]) .auswahl__locke {
@@ -1274,6 +1305,10 @@ const team = terminangebot.mitglieder.map(({ id, name }) => {
 
     .buchung > :is(.rueckmeldung, .eigene) {
       grid-column: 1 / -1;
+    }
+
+    .kurz {
+      display: none;
     }
 
     .auswahl {

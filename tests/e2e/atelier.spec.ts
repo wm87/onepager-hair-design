@@ -41,8 +41,14 @@ test("aus Farbe, Form und Schnitt werden Leistung, Preis und Termin", async ({ p
   await waehle(page, "Kupfer");
   await expect(look(page)).toHaveText("Kupfer, lang, gelockt");
   await expect(angebot(page)).toContainText(
-    /Farbe und Tönung\s*ab\s33,90\s€,\s1\sStd\.\s30\sMin\./,
+    /Farbe und Tönung\s*ab\s33,90\s€,\s1\sStd\.\s30\sMin\.,\sLocken\sextra/,
   );
+  // Ein Versuch verpflichtet zu nichts: Zurück zur eigenen Farbe geht es jederzeit.
+  await waehle(page, "Meine Farbe");
+  await expect(look(page)).toHaveText("Lang, gelockt");
+  await expect(angebot(page)).toContainText("Waschen, Föhnen, Locken");
+  await expect(angebot(page)).not.toContainText("extra");
+  await waehle(page, "Kupfer");
 
   await atelier(page).getByRole("button", { name: "Schneiden" }).click();
   await expect(look(page)).toHaveText("Kupfer, nur die Spitzen ab, gelockt");
@@ -73,55 +79,187 @@ test("aus Farbe, Form und Schnitt werden Leistung, Preis und Termin", async ({ p
     new RegExp(`Mo\\.?, 28\\.\\sDezember, ${frei.padStart(2, "0")}:`),
   );
   const wuensche = page.locator("#termin-notiz");
-  await expect(wuensche).toHaveValue("Mein Look: Kupfer, nur die Spitzen ab, gelockt");
+  await expect(wuensche).toHaveValue("Mein Look: nur die Spitzen ab, gelockt");
 
-  // „Zurück“ führt zur Zeitwahl, und selbst Geschriebenes wird nie überschrieben.
-  await wuensche.fill("Bitte ohne Parfüm");
+  // „Zurück“ führt zur Zeitwahl. Ein neuer Look ersetzt den alten, nie selbst Geschriebenes.
+  await wuensche.fill("Mein Look: nur die Spitzen ab, gelockt. Bitte ohne Parfüm");
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Wann passt es Ihnen?" })).toBeVisible();
   await waehle(page, "Nachtblau");
+  await waehle(page, "gewellt");
   await atelier(page).getByRole("link", { name: "Andere Zeit" }).click();
   await expect(page.getByRole("heading", { name: "Zu wem möchten Sie?" })).toBeFocused();
   await expect(auswahl(page)).toContainText("Nachtblau");
+  await expect(wuensche).toHaveValue("Mein Look: nur die Spitzen ab, gewellt. Bitte ohne Parfüm");
+
+  // Eine andere Person ändert nichts am Look, eine ganz neue Auswahl schon.
+  await page.locator("#team").getByRole("link", { name: "Termin bei Sandy" }).click();
+  await expect(page.getByRole("heading", { name: "Was dürfen wir für Sie tun?" })).toBeFocused();
+  await expect(wuensche).toHaveValue("Mein Look: nur die Spitzen ab, gewellt. Bitte ohne Parfüm");
+  await atelier(page).getByRole("link", { name: "Zur Auswahl" }).click();
+  await expect(page.getByRole("heading", { name: "Was dürfen wir für Sie tun?" })).toBeFocused();
   await expect(wuensche).toHaveValue("Bitte ohne Parfüm");
 });
 
+test("das Angebot meidet eigene Termine und schweigt nach der Buchung", async ({ page }) => {
+  test.skip(!salon.demo, "Geprüft wird die Simulation der Demo.");
+  await oeffne(page);
+  await waehle(page, "Kupfer");
+  const frei = async () => {
+    const treffer = /(\d+)\.\sDez\.?, (\d+)(?::(\d+))?\sUhr/.exec(
+      (await angebot(page).textContent()) ?? "",
+    );
+    return {
+      tag: Number(treffer?.[1]),
+      minuten: Number(treffer?.[2]) * 60 + Number(treffer?.[3] ?? 0),
+    };
+  };
+  await expect(angebot(page)).toContainText("Frei:");
+  const erstes = await frei();
+  await atelier(page).getByRole("link", { name: "Diesen Termin nehmen" }).click();
+  await page.locator("#termin-name").fill("Ada Beispiel");
+  await page.locator("#termin-email").fill("ada@example.com");
+  await page.getByRole("button", { name: "Termin buchen" }).click();
+  await expect(page.getByRole("heading", { name: "Ihr Termin steht" })).toBeFocused();
+
+  // Farbe und Tönung dauert 90 Minuten: So lange kann man auch zu niemand anderem.
+  const zweites = await frei();
+  expect(zweites.tag > erstes.tag || zweites.minuten >= erstes.minuten + 90).toBe(true);
+  // Ein Vorleseprogramm soll jetzt die Bestätigung nennen, nicht das nächste Angebot.
+  await expect(atelier(page).locator("[data-ergebnis]")).toHaveAttribute("aria-live", "off");
+  await waehle(page, "Platin");
+  await expect(atelier(page).locator("[data-ergebnis]")).toHaveAttribute("aria-live", "polite");
+});
+
+test("kürzer als kurz geht nicht, und die Schaltfläche sagt es", async ({ page }) => {
+  await oeffne(page);
+  await waehle(page, "kurz");
+  const schneiden = atelier(page).getByRole("button", { name: "Schneiden" });
+  for (let i = 0; i < 6; i++) await schneiden.click({ force: true });
+  await expect(look(page)).toHaveText("Um die Hälfte kürzer, glatt");
+  await expect(schneiden).toBeDisabled();
+  await expect(schneiden).toBeFocused();
+  await atelier(page).getByRole("button", { name: "Nachwachsen" }).click();
+  await expect(schneiden).toBeEnabled();
+});
+
+test("wer zurückkommt oder neu lädt, findet Look und Haarlänge wieder", async ({ page }) => {
+  await oeffne(page);
+  await page
+    .getByRole("group", { name: "Haarlänge für Damenpreise wählen" })
+    .getByRole("button", { name: "x-lang" })
+    .click();
+  // Die Haarlänge allein ist noch kein Look.
+  await page.reload();
+  await expect(atelier(page).getByRole("radio", { name: "x-lang" })).toBeChecked();
+  await expect(page.locator("#termin input[name='laenge'][value='xlang']")).toBeChecked();
+  await expect(look(page)).toBeEmpty();
+
+  await atelier(page).getByRole("button", { name: "Schneiden" }).click();
+  await page.goto("./impressum/");
+  await page.goBack();
+  await expect(look(page)).toHaveText("Nur die Spitzen ab, glatt");
+  await expect(atelier(page).getByRole("button", { name: "Nachwachsen" })).toBeVisible();
+
+  await waehle(page, "Kupfer");
+  await waehle(page, "gelockt");
+  await page.reload();
+  await expect(look(page)).toHaveText("Kupfer, nur die Spitzen ab, gelockt");
+  await expect(angebot(page)).toContainText(/ab\s89,80/);
+});
+
+test("beim Ausprobieren bleibt jede Schaltfläche unter dem Zeiger", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await oeffne(page);
+  const schneiden = atelier(page).getByRole("button", { name: "Schneiden" });
+  const mitte = async () => {
+    const { y = 0, height = 0 } = (await schneiden.boundingBox()) ?? {};
+    return Math.round(y + height / 2);
+  };
+  const lagen = new Set<number>();
+  for (const farbe of ["Honigblond", "Nachtblau"]) {
+    for (const form of ["glatt", "geflochten"]) {
+      await waehle(page, "mittellang");
+      await waehle(page, "x-lang");
+      await waehle(page, farbe);
+      await waehle(page, form);
+      for (let i = 0; i < 7; i++) {
+        await schneiden.click({ force: true });
+        lagen.add(await mitte());
+      }
+    }
+  }
+  expect([...lagen]).toHaveLength(1);
+});
+
 test("ein Tipp ins Haar schneidet genau dort, und es wächst nach", async ({ page }) => {
+  test.slow();
   await oeffne(page);
   await wartAufHaar(page);
-  const flaeche = await atelier(page).locator("canvas").boundingBox();
-  const wahl = await atelier(page).locator("[data-atelier-wahl]").boundingBox();
-  const text = await atelier(page).locator("[data-atelier-text]").boundingBox();
-  if (!flaeche || !wahl || !text) throw new Error("Das Atelier fehlt.");
+  const nachwachsen = atelier(page).getByRole("button", { name: "Nachwachsen" });
+
+  /** Rückt das Haar unter die Kopfzeile und nennt, wo es zwischen Text und Auswahl hängt. */
+  const messe = () =>
+    atelier(page).evaluate((bereich) => {
+      const kasten = (selektor: string) => {
+        const element = bereich.querySelector(selektor);
+        if (!element) throw new Error(`${selektor} fehlt.`);
+        return element.getBoundingClientRect();
+      };
+      const einspaltig = () =>
+        kasten("[data-atelier-wahl]").top > kasten("[data-atelier-text]").bottom;
+      const oben = einspaltig() ? kasten("[data-atelier-text]").bottom : kasten("canvas").top + 60;
+      window.scrollBy({ top: oben - 120, behavior: "instant" });
+      const { left, width, bottom } = kasten("canvas");
+      const text = kasten("[data-atelier-text]").bottom;
+      return {
+        einspaltig: einspaltig(),
+        left,
+        width,
+        text,
+        von: 128,
+        bis: einspaltig() ? kasten("[data-atelier-wahl]").top - 8 : bottom - 20,
+      };
+    });
+
+  // Links oben hängt kein Haar, dort schneidet auch nichts.
+  const { left, width, text, einspaltig } = await messe();
+  await page.mouse.click(left + width * 0.04, text + 12);
+  await expect(nachwachsen).toBeHidden();
 
   // Die Strähne läuft schräg durchs Bild: Von oben nach unten trifft jede Spalte sie irgendwo.
-  const einspaltig = wahl.y > text.y + text.height;
-  const x = flaeche.x + flaeche.width * (einspaltig ? 0.5 : 0.45);
-  const [von, bis] = einspaltig
-    ? [text.y + text.height + 8, wahl.y - 8]
-    : [flaeche.y + 80, flaeche.y + flaeche.height - 20];
-  await page.evaluate((y) => {
-    window.scrollBy({ top: y, behavior: "instant" });
-  }, von - 120);
-  const versatz = von - 120;
-  for (let y = von; y < bis; y += 20) {
-    await page.mouse.click(x, y - versatz);
-    if (/kürzer|kurz|Spitzen/.test((await look(page).textContent()) ?? "")) break;
-  }
-  await expect(look(page)).toHaveText(/kürzer|richtig kurz|Spitzen/);
+  const STUFEN = ["Spitzen", "Viertel", "Drittel", "Hälfte", "ichtig kurz"];
+  const schneideInSpalte = async (anteil: number) => {
+    const { von, bis } = await messe();
+    for (let y = von; y < bis && (await nachwachsen.isHidden()); y += 20) {
+      await page.mouse.click(left + width * anteil, y);
+    }
+    const zeile = (await look(page).textContent()) ?? "";
+    return STUFEN.findIndex((stufe) => zeile.includes(stufe));
+  };
+  const nahAnDenSpitzen = await schneideInSpalte(einspaltig ? 0.36 : 0.4);
+  expect(nahAnDenSpitzen).toBeGreaterThanOrEqual(0);
 
-  const nachwachsen = atelier(page).getByRole("button", { name: "Nachwachsen" });
   await nachwachsen.click();
   await expect(look(page)).toHaveText("Lang, glatt");
   await expect(nachwachsen).toBeHidden();
   await expect(atelier(page).getByRole("button", { name: "Schneiden" })).toBeFocused();
 
+  // Weiter rechts oben ist der Ansatz näher, also kommt mehr ab.
+  expect(await schneideInSpalte(einspaltig ? 0.7 : 0.66)).toBeGreaterThan(nahAnDenSpitzen);
+  await nachwachsen.click();
+
   // Wer streicht, kämmt nur.
-  await page.mouse.move(x - 60, (von + bis) / 2 - versatz);
+  const { von, bis } = await messe();
+  const mitte = { x: left + width * 0.5, y: (von + bis) / 2 };
+  await page.mouse.move(mitte.x - 60, mitte.y);
   await page.mouse.down();
-  await page.mouse.move(x + 60, (von + bis) / 2 - versatz, { steps: 5 });
+  await page.mouse.move(mitte.x + 60, mitte.y, { steps: 5 });
   await page.mouse.up();
   await expect(look(page)).toHaveText("Lang, glatt");
+
+  // Mit zwei Fingern lässt sich trotzdem alles vergrößern.
+  await expect(atelier(page)).toHaveCSS("touch-action", "pan-y pinch-zoom");
 });
 
 test("Farbe und Form verändern das Bild", async ({ page }) => {
@@ -142,7 +280,8 @@ test("Farbe und Form verändern das Bild", async ({ page }) => {
   const ton = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue("--haarton"),
   );
-  expect(ton).toBe(salon.atelier.toene.find(({ name }) => name === "Nachtblau")?.farben[2]);
+  // Nachtblau wäre auf dem dunklen Logo nicht zu sehen, dort leuchtet sein Glanz.
+  expect(ton).toBe(salon.atelier.toene.find(({ name }) => name === "Nachtblau")?.farben[3]);
 });
 
 test("ohne WebGL bleiben Look, Preis und Termin nutzbar", async ({ page }) => {
@@ -156,6 +295,66 @@ test("ohne WebGL bleiben Look, Preis und Termin nutzbar", async ({ page }) => {
   await atelier(page).getByRole("button", { name: "Schneiden" }).click();
   await expect(look(page)).toHaveText("Platin, nur die Spitzen ab, glatt");
   await expect(angebot(page)).toContainText("Farbe, Schneiden, Föhnen");
+});
+
+test("fällt die Strähne aus, steht ein Bild an ihrer Stelle", async ({ page }) => {
+  const ersatz = atelier(page).locator("[data-ersatzbild] img");
+  await oeffne(page);
+  await wartAufHaar(page);
+  // So meldet sich ein Browser, der im Hintergrund den Grafikspeicher freigeräumt hat.
+  await atelier(page)
+    .locator("canvas")
+    .evaluate((canvas: HTMLCanvasElement) => {
+      canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+  await expect(ersatz).toBeVisible();
+  await expect(atelier(page).locator("canvas")).toBeHidden();
+
+  await page.route("**/haarstraehne*.js", (route) => route.abort());
+  await page.reload();
+  await expect(ersatz).toBeVisible();
+});
+
+test("auf langsamen Geräten werden es weniger Haare", async ({ page }) => {
+  test.slow();
+  await page.addInitScript(() => {
+    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: object,
+    ) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: object,
+    ) {
+      return original.call(this, typ, { ...wunsch, failIfMajorPerformanceCaveat: false });
+    } as typeof HTMLCanvasElement.prototype.getContext;
+    const zaehler = window as unknown as { haare: number[] };
+    zaehler.haare = [];
+    const { prototype } = WebGL2RenderingContext;
+    const zeichne = Reflect.get(prototype, "drawArraysInstanced") as (...werte: number[]) => void;
+    // Jedes Haar kostet Zeit, wie auf einem schwachen Grafikchip.
+    prototype.drawArraysInstanced = function (this: WebGL2RenderingContext, ...werte) {
+      zaehler.haare.push(werte[3]);
+      const ende = performance.now() + 45 * (werte[3] / Math.max(...zaehler.haare));
+      while (performance.now() < ende);
+      zeichne.apply(this, werte);
+    };
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./#atelier");
+  await wartAufHaar(page);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const { haare } = window as unknown as { haare: number[] };
+          return (haare.at(-1) ?? 0) / Math.max(...haare);
+        }),
+      { timeout: 60_000 },
+    )
+    .toBeLessThan(0.6);
 });
 
 test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meldet", async ({
@@ -233,7 +432,10 @@ test("die eigene Haarlänge gilt für die ganze Seite", async ({ page }) => {
   );
   await expect(page.locator("#termin input[name='laenge'][value='xlang']")).toBeChecked();
 
+  await waehle(page, "Kupfer");
   await filter.getByRole("button", { name: "kurz" }).click();
+  await expect(atelier(page).getByRole("radio", { name: "kurz", exact: true })).toBeChecked();
+  await expect(look(page)).toHaveText("Kupfer, kurz, glatt");
   await page.locator("#preise").getByRole("link", { name: "Termin online buchen" }).click();
   await page.getByRole("radio", { name: /^Waschen, Schneiden, Föhnen/ }).check();
   await expect(auswahl(page)).toContainText("35,90 €");
@@ -254,6 +456,11 @@ test("die eigene Strähne begleitet die Buchung bis zur Terminkarte", async ({ p
       timeout: 20_000,
     });
   }
+  // Auch ein Neuladen mitten in der Buchung nimmt der Strähne nichts.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Wie erreichen wir Sie?" })).toBeVisible();
+  await expect(auswahl(page)).toHaveAttribute("data-mit-look", "");
+  await expect(page.locator("#termin-notiz")).toHaveValue("Mein Look: geflochten");
   await page.locator("#termin-name").fill("Ada Beispiel");
   await page.locator("#termin-email").fill("ada@example.com");
   await page.getByRole("button", { name: "Termin buchen" }).click();
