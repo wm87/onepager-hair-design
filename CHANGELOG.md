@@ -35,6 +35,7 @@ Aus der Haarsträhne ist ein Haaratelier geworden: Was man mit dem Haar macht, w
 - „Termin bei …“ öffnete manchmal den Kalender der vorigen Leistung statt der Auswahl.
 - Der Hinweis auf zwei Termine zur selben Zeit fehlte im letzten Schritt.
 - Im Atelier ließ sich die Seite nicht mit zwei Fingern vergrößern.
+- Auf Geräten ohne Grafikkarte stockte das Scrollen, wenn man am Atelier nur vorbeifuhr.
 - Bei starker Vergrößerung war das große Bild der Galerie kleiner als seine Vorschau.
 
 ## 1.2.0 – 23. Dezember 2026

@@ -4,6 +4,7 @@ import {
   alsFarbwerte,
   ANTEILE,
   erstelleHaarzeichner,
+  scrollruhe,
   type Farbton,
   type Schnittrest,
 } from "@/scripts/haarzeichner";
@@ -107,6 +108,7 @@ export async function starteHaarstraehne(
   let welle = 1;
   let schnitt = -1;
   let sichtbar = false;
+  let wartetAufRuhe = false;
   let bild = 0;
   let zuletzt = 0;
 
@@ -231,7 +233,8 @@ export async function starteHaarstraehne(
     );
     ruhe.set(lage.punkte.flat());
     breite = lage.breite;
-    zeichne();
+    // Außerhalb des Bildschirms genügt es, wenn beim Hineinscrollen gezeichnet wird.
+    if (sichtbar) zeichne();
   };
 
   /* ---------- Tempo ---------- */
@@ -401,7 +404,15 @@ export async function starteHaarstraehne(
       sichtbar = eintraege.at(-1)?.isIntersecting ?? false;
       // Bis zum nächsten Besuch ist gekehrt.
       if (!sichtbar) reste = [];
-      wecke();
+      else if (!zeichner.still) wecke();
+      else if (!wartetAufRuhe) {
+        // Ohne Grafikkarte hielte das Zeichnen alle auf, die gerade nur vorbeiscrollen.
+        wartetAufRuhe = true;
+        void scrollruhe().then(() => {
+          wartetAufRuhe = false;
+          wecke();
+        });
+      }
     },
     { rootMargin: "0px 0px -15% 0px" },
   ).observe(canvas);
