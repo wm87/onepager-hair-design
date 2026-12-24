@@ -44,6 +44,20 @@ describe("legeStraehne", () => {
     expect(lage.punkte.at(-1)?.[1]).toBeGreaterThan(hoehe);
   });
 
+  it.each([
+    ["iPad mini", 744, 1065, 353, 295, 780],
+    ["iPad", 820, 1112, 355, 295, 826],
+    ["iPad Pro", 1024, 1280, 358, 300, 994],
+  ])("kommt auf dem hochkanten %s von ganz oben und bleibt voll", (_, ...masse) => {
+    const [breite, hoehe, rechts, unten, oben] = masse;
+    const text = [kasten(30, 44, 250, 190), kasten(30, 205, rechts, unten)];
+    const auswahl = kasten(30, oben, breite - 30, hoehe - 36);
+    const lage = legeStraehne({ breite, hoehe }, { text, auswahl });
+    expect(lage.punkte[0]?.[1]).toBeLessThan(0);
+    expect(lage.breite).toBeGreaterThan(breite * 0.16);
+    expect(freieBreite(lage.punkte, [...text, auswahl])).toBeGreaterThan(lage.breite);
+  });
+
   it("liegt zwischen Text und Auswahl, wenn beide untereinanderstehen", () => {
     // Quer gehaltenes kleines Handy: breiter als hoch und trotzdem einspaltig.
     const { punkte, breite } = legeStraehne(

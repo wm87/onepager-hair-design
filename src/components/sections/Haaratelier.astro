@@ -421,7 +421,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
    * Text oben links, Auswahl unten rechts, dazwischen zieht die Strähne hindurch. Auf quer
    * gehaltenen Handys fehlt dafür die Höhe, dort steht wie im Hochformat alles untereinander.
    */
-  @media (width >= 60rem) and (height >= 32rem) {
+  @media (height >= 32rem) and ((width >= 72rem) or ((width >= 60rem) and (orientation: landscape))) {
     .atelier__inhalt {
       grid-template: 1fr / 1fr 22.5rem;
     }
@@ -431,7 +431,7 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     }
   }
 
-  @media (width < 60rem) or (height < 32rem) {
+  @media (width < 60rem) or (height < 32rem) or ((width < 72rem) and (orientation: portrait)) {
     /* Auch auf kleinen Handys bleibt genug Platz für die Strähne. */
     .atelier__inhalt {
       gap: 16rem;
@@ -445,6 +445,44 @@ const laengen = leistungen.preise.damen.laengenSpalten;
     /* Rechts daneben kommt schon das Haar ins Bild. */
     .atelier__text p {
       max-width: min(29ch, 66vw);
+    }
+  }
+
+  /*
+   * Hochkant gehaltene Tablets: Links wird gestaltet, rechts daneben steht, was es kostet. So bleibt
+   * über beidem fast der ganze Bildschirm für die Strähne.
+   */
+  @media (width >= 46rem) and (height >= 32rem) and ((width < 60rem) or ((width < 72rem) and (orientation: portrait))) {
+    .atelier {
+      min-height: min(100svh - var(--kopfhoehe), 80rem);
+    }
+
+    /* Unten bleibt Platz für abgeschnittenes Haar, damit es nicht hinter dem Text liegt. */
+    .atelier__inhalt {
+      padding-bottom: 4.5rem;
+    }
+
+    .atelier__wahl {
+      grid-template: auto 1fr / minmax(max-content, 0.9fr) minmax(0, 1fr);
+      gap: 1.1rem 1.5rem;
+      max-width: none;
+    }
+
+    .werkzeuge {
+      grid-row: span 2;
+    }
+
+    /* Auch auf dem iPad mini stehen die vier Formen und beide Links je in einer Zeile. */
+    .chip span {
+      padding-inline: 0.65rem;
+    }
+
+    .abschluss {
+      column-gap: 0.75rem;
+    }
+
+    .abschluss .btn {
+      padding-inline: 1.125rem;
     }
   }
 </style>

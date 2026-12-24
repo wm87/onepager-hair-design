@@ -18,6 +18,16 @@ const formOrigin = originVon(formEndpoint);
 const terminOrigin = originVon(termine.endpoint);
 const mapOrigin = new URL(salon.kontakt.karte.src).origin;
 
+/** Der Shader steht als Text im Skript: Seine Kommentare und Einzüge entfernt sonst niemand. */
+const kuerzeShader = {
+  name: "shader-kuerzen",
+  enforce: /** @type {const} */ ("pre"),
+  transform: (/** @type {string} */ code, /** @type {string} */ id) =>
+    id.includes("/haarshader.ts")
+      ? { code: code.replace(/\/\/.*|\/\*[^]*?\*\//g, "").replace(/\n\s+/g, "\n"), map: null }
+      : null,
+};
+
 export default defineConfig({
   site: siteUrl.origin,
   base: siteUrl.pathname,
@@ -28,6 +38,7 @@ export default defineConfig({
   compressHTML: true,
   // Das gesamte CSS ist klein genug, um den blockierenden Zusatzabruf zu sparen.
   build: { inlineStylesheets: "always" },
+  vite: { plugins: [kuerzeShader] },
   // Kein Markdown mit Codeblöcken; Shiki wäre zudem nicht mit der CSP vereinbar.
   markdown: { syntaxHighlight: false },
 

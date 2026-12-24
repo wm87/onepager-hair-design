@@ -39,6 +39,18 @@ const HOCH: readonly Punkt[] = [
   [-0.2, 0.82],
 ];
 
+/** Ist neben dem Text viel Platz, kommt sie von ganz oben. 1 ist die Oberkante der Auswahl. */
+const STEIL: readonly Punkt[] = [
+  [1.06, -0.16],
+  [0.96, 0.05],
+  [0.85, 0.24],
+  [0.72, 0.41],
+  [0.57, 0.55],
+  [0.4, 0.68],
+  [0.22, 0.79],
+  [0.03, 0.88],
+];
+
 /** Anzahl der Stützpunkte; der Shader rechnet mit derselben Zahl. */
 export const PUNKTE = QUER.length;
 
@@ -51,6 +63,7 @@ const GENUG = 0.87;
 const LUFT = { quer: 1.05, hoch: 1.22 };
 /** So weit rückt die Strähne zwischen Text und Auswahl nach unten, wenn sie oben anstößt. */
 const TIEFER = [0, 0.02, 0.04, 0.06, 0.08];
+const TIEFER_STEIL = [0, 0.02, 0.04, 0.06, -0.02, -0.04, -0.06];
 const VERSCHIEBUNGEN = [0, -0.03, 0.03, -0.06, 0.06, -0.09, 0.09, -0.12, -0.15, -0.18];
 
 /** Halbe Breite an der Stelle `t` (0 bis 1) im Verhältnis zu `breite`, wie im Shader. */
@@ -93,9 +106,13 @@ export function legeStraehne(
   const untereinander = text.some(({ left }) => Math.abs(left - auswahl.left) < 1);
   if (untereinander || breite < hoehe * 0.95) {
     const platz = auswahl.top - start;
-    const wunsch = Math.min(breite * 0.26, platz * 0.4, 170);
-    const lagen = TIEFER.map((tiefer): Straehnenlage => {
-      const punkte = HOCH.map(([x, y]): Punkt => [x * breite, start + (y + tiefer) * platz]);
+    const textrand = Math.max(...text.map(({ right }) => right));
+    const steil = textrand < breite * 0.55 && auswahl.top > breite * 0.7;
+    const [kurve, verschiebungen, oben, laenge, wunsch] = steil
+      ? [STEIL, TIEFER_STEIL, 0, auswahl.top, breite * 0.21]
+      : [HOCH, TIEFER, start, platz, Math.min(breite * 0.26, platz * 0.4, 170)];
+    const lagen = verschiebungen.map((tiefer): Straehnenlage => {
+      const punkte = kurve.map(([x, y]): Punkt => [x * breite, oben + (y + tiefer) * laenge]);
       return { punkte, breite: Math.min(wunsch, freieBreite(punkte, hindernisse) / LUFT.hoch) };
     });
     return lagen.reduce((beste, lage) => (lage.breite > beste.breite ? lage : beste));
