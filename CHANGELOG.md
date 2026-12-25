@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.3 – 25. Dezember 2026
+
+### Geändert
+
+- Hochkant auf dem Tablet zeigt die Galerie alle sechs Bilder auf einem Bildschirm. Vorher füllten zwei davon je einen ganzen.
+
+### Behoben
+
+- Auf schmalen Tablets brachen im Kontakt die E-Mail-Adresse und „So & Feiertage“ um. Jetzt steht jede Angabe in einer Zeile.
+
 ## 2.0.2 – 25. Dezember 2026
 
 ### Behoben
