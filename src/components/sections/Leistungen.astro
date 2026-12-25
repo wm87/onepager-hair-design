@@ -112,7 +112,8 @@ const Zeile = onlineTermine ? "a" : "div";
 
   .zeile p {
     grid-column: 1;
-    max-width: 48ch;
+    /* Nicht in ch: Mit der Ersatzschrift wäre das schmaler, und die Liste schrumpfte beim Laden. */
+    max-width: 35rem;
     color: var(--text-hell-gedaempft);
   }
 

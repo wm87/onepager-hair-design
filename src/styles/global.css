@@ -152,7 +152,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    /* Gesetzt von sanftesScrollen.ts: Beim Laden springt ein Direktlink sofort ans Ziel. */
+    html[data-geladen] {
       scroll-behavior: smooth;
     }
   }

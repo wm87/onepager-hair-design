@@ -173,6 +173,44 @@ test("Fußzeile sitzt auch auf kurzen Seiten am unteren Rand", async ({ page, vi
   expect(Math.round((fusszeile?.y ?? 0) + (fusszeile?.height ?? 0))).toBe(hoehe);
 });
 
+test("ein Direktlink landet am Ziel, auch wenn sich die Seite beim Laden noch verschiebt", async ({
+  page,
+}) => {
+  // Die Schrift kommt spät, und erst mit ihr findet die Seite ihre endgültige Höhe.
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((weiter) => setTimeout(weiter, 700));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const block = document.createElement("div");
+      block.style.height = "300px";
+      document.querySelector("main")?.prepend(block);
+      void document.fonts.ready.then(() => {
+        block.remove();
+      });
+    });
+  });
+  await page.goto("./#galerie");
+  const stand = () => page.evaluate(() => window.scrollY);
+  await expect
+    .poll(async () => {
+      const vorher = await stand();
+      await page.waitForTimeout(300);
+      return vorher > 0 && (await stand()) === vorher;
+    })
+    .toBe(true);
+  const spalt = await page.evaluate(() => {
+    const unterkante = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    return (document.getElementById("galerie")?.getBoundingClientRect().top ?? 0) - unterkante;
+  });
+  expect(spalt).toBeLessThanOrEqual(0);
+  expect(spalt).toBeGreaterThan(-3);
+
+  // Danach führt das Menü wieder weich durch die Seite.
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+});
+
 test("Startseite bleibt im Größenbudget", async ({ page, viewport }) => {
   const groessen = { script: 0, gesamt: 0 };
   page.on("response", async (antwort) => {
