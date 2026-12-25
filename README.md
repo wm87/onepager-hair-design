@@ -289,7 +289,7 @@ flowchart LR
 - **Kein UI-Framework.** Die Interaktionen brauchen keins. Jede Funktion ist ein kleines Modul.
 - **Auswahlfelder bleiben Auswahlfelder.** Karten, Tage und Uhrzeiten der Buchung sind echte Radiobuttons. Pfeiltasten, Screenreader und Formulardaten funktionieren damit von selbst.
 - **Rechnen getrennt von Anzeigen.** Freie Zeiten, Feiertage und Kalenderdatei sind reine Funktionen und ohne Browser testbar.
-- **Bewegung ist Zugabe.** Inhalte werden nie aus- und eingeblendet, sondern nur verschoben. Bei „Bewegung reduzieren“ steht alles still, ohne WebGL erscheint ein Bild der Strähne. Ohne Grafikkarte steht das Haar still und wird erst gezeichnet, wenn das Scrollen ruht. Ihre Shader übersetzt der Browser erst beim Hinscrollen, der Seitenaufruf bleibt davon unberührt.
+- **Bewegung ist Zugabe.** Inhalte werden nie aus- und eingeblendet, sondern nur verschoben. Bei „Bewegung reduzieren“ steht alles still, ohne WebGL erscheint ein Bild der Strähne. Ihre Shader übersetzt der Browser erst beim Hinscrollen, der Seitenaufruf bleibt davon unberührt. Ohne Grafikkarte steht das Haar still und wird erst gezeichnet, wenn das Scrollen ruht.
 - **Fehler gehören in den Build.** Unbekannte Felder, fehlende Preise oder Bilder fallen vor der Veröffentlichung auf, nicht erst bei Besuchern.
 - **Einwilligung vor Verbindung.** Externe Inhalte gibt es nur über einen einzigen Baustein, der das iframe erst nach dem Klick erzeugt.
 - **Getestet wird, was live geht.** Die Browser-Tests laufen unter demselben Unterordner wie die Demo, und veröffentlicht wird genau dieser Build.
