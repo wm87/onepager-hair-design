@@ -80,6 +80,19 @@ export async function scrollruhe(): Promise<void> {
   } while (window.scrollY !== stand);
 }
 
+/**
+ * Rechnet statt einer Grafikkarte der Prozessor? Manche Browser geben das nicht von selbst zu.
+ * Chrome und Safari nennen den Namen nur auf Nachfrage, Firefox gleich.
+ */
+function rechnetProzessor(gl: WebGL2RenderingContext): boolean {
+  let name = String(gl.getParameter(gl.RENDERER));
+  if (name === "WebKit WebGL") {
+    const auskunft = gl.getExtension("WEBGL_debug_renderer_info");
+    if (auskunft) name = String(gl.getParameter(auskunft.UNMASKED_RENDERER_WEBGL));
+  }
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(name);
+}
+
 /** Fallendes Haar ist schnell und klein, dafür genügen weniger Abschnitte. */
 const ABSCHNITTE_REST = 30;
 
@@ -118,7 +131,7 @@ export async function erstelleHaarzeichner(
     powerPreference: "low-power",
   };
   const schnell = canvas.getContext("webgl2", { ...wunsch, failIfMajorPerformanceCaveat: true });
-  const still = !schnell;
+  const still = !schnell || rechnetProzessor(schnell);
   // Ohne Grafikkarte hält das Übersetzen und Zeichnen die Seite an. Wer nur vorbeiscrollt, zum
   // Beispiel mit einem Klick im Menü, soll davon nichts merken.
   if (still) await scrollruhe();
