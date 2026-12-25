@@ -39,7 +39,11 @@ const bilder = await Promise.all(
               alt={alt}
               formats={["avif", "webp"]}
               widths={[240, 360, 424, 640, 800]}
-              sizes={index % 5 === 0 ? "(width < 56rem) 94vw, 34vw" : "(width < 56rem) 46vw, 17vw"}
+              sizes={
+                index % 5 === 0
+                  ? "(width < 40rem) 94vw, (width < 56rem) 31vw, 34vw"
+                  : "(width < 40rem) 46vw, (width < 56rem) 31vw, 17vw"
+              }
               class="kachel__bild"
             />
             <span class="kachel__text">{beschriftung}</span>
@@ -327,7 +331,23 @@ const bilder = await Promise.all(
     }
   }
 
+  /* Hochkant auf dem Tablet: alle Bilder gleich groß, damit sie auf einen Bildschirm passen. */
   @media (width < 56rem) {
+    .raster {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .raster li:first-child,
+    .raster li:last-child {
+      grid-area: auto;
+    }
+
+    .kachel__text {
+      padding-inline: 0.875rem;
+    }
+  }
+
+  @media (width < 40rem) {
     .raster {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -335,10 +355,6 @@ const bilder = await Promise.all(
     .raster li:first-child,
     .raster li:last-child {
       grid-area: auto / 1 / auto / -1;
-    }
-
-    .kachel__text {
-      padding-inline: 0.875rem;
     }
   }
 </style>

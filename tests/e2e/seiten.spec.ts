@@ -103,6 +103,100 @@ test("Öffnungszeiten stehen in der Karte dicht beieinander und bündig", async 
   expect(abstand).toBeLessThan(32);
 });
 
+/** Wie weit der Text der Kontaktangaben höchstens über seine eigene Spalte hinausragt. */
+function messeUeberstand(page: Page) {
+  return page.locator("#kontakt .angabe").evaluateAll((spalten) =>
+    Math.max(
+      ...spalten.flatMap((spalte) => {
+        const texte = document.createTreeWalker(spalte, NodeFilter.SHOW_TEXT);
+        const rechts: number[] = [];
+        while (texte.nextNode()) {
+          if (texte.currentNode.parentElement?.closest(".nur-vorlesen")) continue;
+          const bereich = document.createRange();
+          bereich.selectNodeContents(texte.currentNode);
+          rechts.push(...[...bereich.getClientRects()].map(({ right }) => right));
+        }
+        return rechts.map((kante) => kante - spalte.getBoundingClientRect().right);
+      }),
+    ),
+  );
+}
+
+test("E-Mail-Adresse und Öffnungszeiten im Kontakt stehen je in einer Zeile", async ({ page }) => {
+  await page.goto("./");
+  await page.evaluate(() => document.fonts.ready);
+  // Dreispaltig wird es ab 768 px, dort ist der Platz am knappsten.
+  for (const breite of [360, 480, 767, 768, 800, 820, 834, 895, 1024, 1440]) {
+    await page.setViewportSize({ width: breite, height: 900 });
+    const zeilen = await page
+      .locator("#kontakt .angabe")
+      .locator("a[href^='mailto:'], dt, dd")
+      .evaluateAll((elemente) =>
+        elemente.map((element) => {
+          const bereich = document.createRange();
+          bereich.selectNodeContents(element);
+          const kanten = [...bereich.getClientRects()].map(({ top }) => Math.round(top));
+          return `${element.textContent.trim()}: ${new Set(kanten).size}`;
+        }),
+      );
+    expect(zeilen.length).toBeGreaterThan(6);
+    expect(
+      zeilen.filter((zeile) => !zeile.endsWith(": 1")),
+      `${breite}px`,
+    ).toEqual([]);
+    expect(await messeUeberstand(page), `${breite}px`).toBeLessThan(1);
+  }
+});
+
+test("Kontaktangaben überlappen auch mit langer E-Mail-Adresse und weitem Text nicht", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.evaluate(() => {
+    const mail = document.querySelector("#kontakt .angabe a[href^='mailto:']");
+    if (mail) mail.textContent = "kontakt@friseursalon-mustermann-dresden.de";
+    // Diese Abstände müssen Seiten nach WCAG 1.4.12 aushalten.
+    const abstaende = new CSSStyleSheet();
+    abstaende.replaceSync(
+      "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important }",
+    );
+    document.adoptedStyleSheets.push(abstaende);
+  });
+  for (const breite of [360, 768, 834, 896, 1280]) {
+    await page.setViewportSize({ width: breite, height: 900 });
+    expect(await messeUeberstand(page), `${breite}px`).toBeLessThan(1);
+  }
+});
+
+test("Galerie zeigt auf dem Tablet hochkant alle Bilder auf einem Bildschirm", async ({ page }) => {
+  await page.goto("./");
+  for (const [breite, spalten] of [
+    [639, 2],
+    [640, 3],
+    [768, 3],
+    [820, 3],
+    [895, 3],
+    [896, 4],
+  ] as const) {
+    await page.setViewportSize({ width: breite, height: 1024 });
+    const kacheln = await page.locator("#galerie .kachel").evaluateAll((elemente) =>
+      elemente.map((element) => {
+        const { left, top, bottom, width } = element.getBoundingClientRect();
+        return { left: Math.round(left), top, bottom, width: Math.round(width) };
+      }),
+    );
+    expect(kacheln.length).toBe(salon.galerie.bilder.length);
+    expect(new Set(kacheln.map(({ left }) => left)).size, `${breite}px`).toBe(spalten);
+    if (spalten !== 3) continue;
+
+    const breiten = kacheln.map(({ width }) => width);
+    expect(Math.max(...breiten) - Math.min(...breiten), `${breite}px`).toBeLessThanOrEqual(1);
+    const hoehe =
+      Math.max(...kacheln.map(({ bottom }) => bottom)) - Math.min(...kacheln.map(({ top }) => top));
+    expect(hoehe, `${breite}px`).toBeLessThan(1024 - 68);
+  }
+});
+
 test("Zierlinien beginnen genau unter dem ersten Buchstaben", async ({ page }) => {
   // Ohne Animation, sonst wäre die Linie noch nicht fertig gezeichnet.
   await page.emulateMedia({ reducedMotion: "reduce" });

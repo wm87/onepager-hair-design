@@ -331,6 +331,11 @@ routeUrl.searchParams.set(
   }
 
   @media (width < 56rem) {
+    /* Drei gleiche Spalten wären zu schmal: Die Adresse gibt Platz ab, damit E-Mail und Zeiten in eine Zeile passen. */
+    .angaben {
+      grid-template-columns: repeat(3, auto);
+    }
+
     .spalten {
       grid-template-columns: minmax(0, 1fr);
     }
