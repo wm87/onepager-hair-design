@@ -41,6 +41,8 @@ const STUFEN = [
 /** Länger darf ein Bild gewöhnlich nicht dauern, in Millisekunden. */
 const ZU_LANGSAM = 24;
 const VIEL_ZU_LANGSAM = 90;
+/** Dauern zwei Bilder hintereinander so lange, steht die ganze Seite spürbar. */
+const STOCKT = 250;
 /** So viele Bilder genügen für ein Urteil über das Tempo. */
 const MESSUNG = 24;
 
@@ -82,8 +84,10 @@ export async function starteHaarstraehne(
   if (!zeichner) return null;
 
   const wenigerBewegung = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /** Kommt ein Gerät auch mit den wenigsten Haaren nicht mit, bleibt das Haar ab da stehen. */
+  let { still } = zeichner;
   /** Dann steht jede Änderung sofort da, statt sich zu bewegen. */
-  const istStill = () => zeichner.still || wenigerBewegung.matches;
+  const istStill = () => still || wenigerBewegung.matches;
   const ruhe = new Float32Array(PUNKTE * 2);
   const versatz = new Float32Array(PUNKTE * 2);
   const tempo = new Float32Array(PUNKTE * 2);
@@ -206,7 +210,8 @@ export async function starteHaarstraehne(
     wuchs = 1;
     welle = 1;
     auftritt = 0;
-    einladung = 0;
+    nimmEinladungAn();
+    for (const rest of reste) rest.seit = FALLZEIT;
     laenge.ist = laenge.ziel;
     kamm.kraft = 0;
     kamm.ziel = 0;
@@ -214,9 +219,10 @@ export async function starteHaarstraehne(
     setzeFormen(form);
   };
 
-  const passeAn = () => {
+  /** Richtet Zeichenfläche und Kurve neu aus; `false`, solange die Fläche keine Größe hat. */
+  const messeAus = (): boolean => {
     const { clientWidth, clientHeight } = canvas;
-    if (!clientWidth || !clientHeight) return;
+    if (!clientWidth || !clientHeight) return false;
     pixel = feinheit(stufe).pixel;
     // In einem anders breiten Fenster hängt das Haar woanders; was am Boden lag, passt nicht mehr.
     if (clientWidth !== flaechenbreite) reste = [];
@@ -233,14 +239,18 @@ export async function starteHaarstraehne(
     );
     ruhe.set(lage.punkte.flat());
     breite = lage.breite;
+    return true;
+  };
+  const passeAn = () => {
     // Außerhalb des Bildschirms genügt es, wenn beim Hineinscrollen gezeichnet wird.
-    if (sichtbar) zeichne();
+    if (messeAus() && sichtbar) zeichne();
   };
 
   /* ---------- Tempo ---------- */
 
   let stufe = 0;
   let bilder = 0;
+  let gestockt = 0;
   /** Dauer der letzten Bilder und das Urteil je Stufe, beides in Millisekunden. */
   let dauern: number[] = [];
   const gemessen = new Map<number, number>();
@@ -249,6 +259,7 @@ export async function starteHaarstraehne(
   const beginneMessung = () => {
     // Die ersten Bilder nach dem Aufwachen sagen noch nichts über das Tempo.
     bilder = -5;
+    gestockt = 0;
     dauern = [];
   };
   const feinheit = (nummer: number) => {
@@ -267,18 +278,30 @@ export async function starteHaarstraehne(
     if (neu === stufe) return;
     stufe = neu;
     zeichner.lichte(feinheit(stufe).jedes);
-    passeAn();
+    // Gezeichnet wird gleich darauf in der Schleife.
+    messeAus();
     beginneMessung();
+  };
+  /** Hier hilft nur noch die gröbste Stufe. Reicht auch die nicht, wird nichts mehr bewegt. */
+  const bremse = () => {
+    if (stufe === STUFEN.length - 1) still = true;
+    else setzeStufe(STUFEN.length - 1);
   };
   /** Wird das Haar zu langsam gezeichnet, genügen weniger Bildpunkte und weniger Haare. */
   const pruefeTempo = (dauer: number) => {
-    if (tempoSteht || ++bilder <= 0) return;
+    if (tempoSteht) return;
+    bilder++;
+    // Das erste Bild misst noch, was die Seite vorher getan hat.
+    gestockt = dauer > STOCKT && bilder > -4 ? gestockt + 1 : 0;
+    if (gestockt === 2) {
+      bremse();
+      return;
+    }
+    if (bilder <= 0) return;
     dauern = [...dauern.slice(1 - MESSUNG), dauer];
     const bildzeit = mittlere(dauern);
-    // Ruckelt es schon bei den ersten Bildern deutlich, hilft nur die gröbste Stufe.
-    if (bilder === 4 && bildzeit > VIEL_ZU_LANGSAM && stufe === 0) {
-      tempoSteht = true;
-      setzeStufe(STUFEN.length - 1);
+    if (bilder === 4 && bildzeit > VIEL_ZU_LANGSAM) {
+      bremse();
       return;
     }
     if (bilder < MESSUNG) return;
@@ -303,7 +326,14 @@ export async function starteHaarstraehne(
   const schleife = (zeit: number) => {
     const dauer = zeit - zuletzt;
     zuletzt = zeit;
-    pruefeTempo(dauer);
+    // Im Hintergrund lassen Browser sich Zeit. Das sagt nichts über das Gerät.
+    if (document.hidden) beginneMessung();
+    else pruefeTempo(dauer);
+    if (istStill()) {
+      bild = 0;
+      wecke();
+      return;
+    }
     const weiter = bewege(Math.min(0.032, dauer / 1000));
     zeichne();
     bild = weiter && sichtbar ? requestAnimationFrame(schleife) : 0;
@@ -369,6 +399,8 @@ export async function starteHaarstraehne(
     });
   }
 
+  document.addEventListener("visibilitychange", beginneMessung);
+
   let scrollstand = window.scrollY;
   window.addEventListener(
     "scroll",
@@ -404,7 +436,7 @@ export async function starteHaarstraehne(
       sichtbar = eintraege.at(-1)?.isIntersecting ?? false;
       // Bis zum nächsten Besuch ist gekehrt.
       if (!sichtbar) reste = [];
-      else if (!zeichner.still) wecke();
+      else if (!still) wecke();
       else if (!wartetAufRuhe) {
         // Ohne Grafikkarte hielte das Zeichnen alle auf, die gerade nur vorbeiscrollen.
         wartetAufRuhe = true;

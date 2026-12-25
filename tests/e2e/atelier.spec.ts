@@ -18,6 +18,83 @@ const waehle = (page: Page, name: string) =>
 const hatWebgl = (page: Page) =>
   page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));
 
+/**
+ * Stellt eine Grafikkarte nach, die für jedes Bild `kosten` Millisekunden braucht, je weniger Haare,
+ * desto weniger; `mindestens` kostet es immer. Gezeichnet wird nichts, damit der Rechner, auf dem
+ * die Tests laufen, keine Rolle spielt. `window.haare` zählt die Haare jedes Bildes.
+ */
+const stelleGrafikkarteNach = (page: Page, tempo: { kosten: number; mindestens: number }) =>
+  page.addInitScript(({ kosten, mindestens }) => {
+    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: object,
+    ) => RenderingContext | null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      typ: string,
+      wunsch?: object,
+    ) {
+      return original.call(this, typ, { ...wunsch, failIfMajorPerformanceCaveat: false });
+    } as typeof HTMLCanvasElement.prototype.getContext;
+    const haare: number[] = [];
+    Object.assign(window, { haare });
+    const { prototype } = WebGL2RenderingContext;
+    prototype.getExtension = () => null;
+    prototype.drawArraysInstanced = (...[, , , anzahl]) => {
+      haare.push(anzahl);
+      const dauer = Math.max(mindestens, kosten * (anzahl / Math.max(...haare)));
+      const ende = performance.now() + dauer;
+      while (performance.now() < ende);
+    };
+  }, tempo);
+const gezeichneteHaare = (page: Page) =>
+  page.evaluate(() => (window as unknown as { haare: number[] }).haare);
+
+/** Unter diesem Namen stellt sich die Grafikkarte der Seite vor. */
+const nenneGrafikkarte = (page: Page, name: string) =>
+  page.addInitScript((name) => {
+    const { prototype } = WebGL2RenderingContext;
+    const frage = Reflect.get(prototype, "getParameter") as (was: number) => unknown;
+    const UNMASKED_RENDERER_WEBGL = 0x9246;
+    prototype.getParameter = function (this: WebGL2RenderingContext, was: number): unknown {
+      return was === UNMASKED_RENDERER_WEBGL ? name : frage.call(this, was);
+    };
+  }, name);
+
+const zaehleBilder = (page: Page) =>
+  page.addInitScript(() => {
+    const zaehler = window as unknown as { gezeichnet: number };
+    zaehler.gezeichnet = 0;
+    const { prototype } = WebGL2RenderingContext;
+    const zeichne = Reflect.get(prototype, "drawArraysInstanced") as (...werte: number[]) => void;
+    prototype.drawArraysInstanced = function (this: WebGL2RenderingContext, ...werte) {
+      zaehler.gezeichnet++;
+      zeichne.apply(this, werte);
+    };
+  });
+const gezeichneteBilder = (page: Page) =>
+  page.evaluate(() => (window as unknown as { gezeichnet: number }).gezeichnet);
+
+/** Blendet alles aus, was über dem Haar liegt, oder zeigt es wieder. */
+const zeigeNurHaar = (page: Page, nurHaar: boolean) =>
+  page.locator("#atelier .atelier__inhalt").evaluate((inhalt, nurHaar) => {
+    for (const teil of [inhalt, ...inhalt.querySelectorAll("*")]) {
+      const { style } = teil as HTMLElement;
+      if (nurHaar) style.visibility = "hidden";
+      else style.removeProperty("visibility");
+    }
+  }, nurHaar);
+
+/**
+ * Die Kopfzeile läge bei Bereichen, die höher als das Fenster sind, mit im Bild. Der Sprunglink
+ * wartet außerhalb des Fensters und käme ebenfalls hinein.
+ */
+const blendeKopfAus = (page: Page) =>
+  page.locator("header.kopf, .sprunglink").evaluateAll((elemente) => {
+    for (const element of elemente) (element as HTMLElement).style.visibility = "hidden";
+  });
+
 const nimmWebgl = (page: Page) =>
   page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
@@ -295,13 +372,23 @@ test("ein Tipp ins Haar schneidet genau dort, und es wächst nach", async ({ pag
 });
 
 test("Farbe und Form verändern das Bild", async ({ page }) => {
+  await zaehleBilder(page);
   await oeffne(page);
   await wartAufHaar(page);
   const haar = atelier(page).locator("canvas");
-  const bilder = [await haar.screenshot()];
+  await expect.poll(() => gezeichneteBilder(page), { timeout: 20_000 }).toBeGreaterThan(0);
+  await blendeKopfAus(page);
+  // Text und Schaltflächen ändern sich mit jeder Wahl; verglichen wird nur das Haar.
+  const fotografiere = async () => {
+    await zeigeNurHaar(page, true);
+    const foto = await haar.screenshot();
+    await zeigeNurHaar(page, false);
+    return foto;
+  };
+  const bilder = [await fotografiere()];
   for (const name of ["Nachtblau", "gewellt", "gelockt", "geflochten"]) {
     await waehle(page, name);
-    const neu = await haar.screenshot();
+    const neu = await fotografiere();
     expect(
       bilder.some((bild) => bild.equals(neu)),
       name,
@@ -346,99 +433,175 @@ test("fällt die Strähne aus, steht ein Bild an ihrer Stelle", async ({ page })
 });
 
 test("auf langsamen Geräten werden es weniger Haare", async ({ page }) => {
-  test.slow();
-  await page.addInitScript(() => {
-    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: object,
-    ) => RenderingContext | null;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: object,
-    ) {
-      return original.call(this, typ, { ...wunsch, failIfMajorPerformanceCaveat: false });
-    } as typeof HTMLCanvasElement.prototype.getContext;
-    const zaehler = window as unknown as { haare: number[] };
-    zaehler.haare = [];
-    const { prototype } = WebGL2RenderingContext;
-    const zeichne = Reflect.get(prototype, "drawArraysInstanced") as (...werte: number[]) => void;
-    // Jedes Haar kostet Zeit, wie auf einem schwachen Grafikchip.
-    prototype.drawArraysInstanced = function (this: WebGL2RenderingContext, ...werte) {
-      zaehler.haare.push(werte[3]);
-      const ende = performance.now() + 45 * (werte[3] / Math.max(...zaehler.haare));
-      while (performance.now() < ende);
-      zeichne.apply(this, werte);
-    };
-  });
+  await stelleGrafikkarteNach(page, { kosten: 45, mindestens: 0 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./#atelier");
   await wartAufHaar(page);
   await expect
     .poll(
-      () =>
-        page.evaluate(() => {
-          const { haare } = window as unknown as { haare: number[] };
-          return (haare.at(-1) ?? 0) / Math.max(...haare);
-        }),
-      { timeout: 60_000 },
+      async () => {
+        const haare = await gezeichneteHaare(page);
+        return (haare.at(-1) ?? 1) / Math.max(...haare, 1);
+      },
+      { timeout: 30_000 },
     )
     .toBeLessThan(0.6);
 });
 
-test("wer ohne Grafikkarte nur vorbeiscrollt, wird nicht aufgehalten", async ({ page }) => {
+test("kommt ein Gerät gar nicht mit, bleibt die Strähne stehen", async ({ page }) => {
+  await stelleGrafikkarteNach(page, { kosten: 400, mindestens: 400 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./#atelier");
+  await wartAufHaar(page);
+  const haltAn = async () => {
+    let vorher: number;
+    do {
+      vorher = (await gezeichneteHaare(page)).length;
+      await page.waitForTimeout(900);
+    } while ((await gezeichneteHaare(page)).length !== vorher);
+    return vorher;
+  };
+  // Zwei Versuche mit allen Haaren, zwei mit den wenigsten, dann das Standbild.
+  const bisZurRuhe = await haltAn();
+  expect(bisZurRuhe).toBeGreaterThan(1);
+  expect(bisZurRuhe).toBeLessThan(11);
+
+  // Bedienen lässt sich alles weiterhin, jede Änderung kostet genau ein Bild.
+  await waehle(page, "gelockt");
+  await expect(look(page)).toHaveText("Lang, gelockt");
+  expect(await haltAn()).toBe(bisZurRuhe + 1);
+});
+
+test("im Hintergrund wird das Tempo nicht gemessen", async ({ page }) => {
+  await stelleGrafikkarteNach(page, { kosten: 0, mindestens: 0 });
   await page.addInitScript(() => {
-    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: WebGLContextAttributes,
-    ) => RenderingContext | null;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: WebGLContextAttributes,
-    ) {
-      return wunsch?.failIfMajorPerformanceCaveat ? null : original.call(this, typ, wunsch);
-    } as typeof HTMLCanvasElement.prototype.getContext;
-    const zaehler = window as unknown as { bilder: number };
-    zaehler.bilder = 0;
+    // Firefox zeichnet in verdeckten Tabs weiter, aber nur noch etwa jede Sekunde.
+    const anfordern = window.requestAnimationFrame.bind(window);
+    const verdeckt = () => "verdeckt" in window;
+    Object.defineProperty(document, "hidden", { get: verdeckt });
+    window.requestAnimationFrame = (rueckruf) =>
+      verdeckt()
+        ? window.setTimeout(() => {
+            rueckruf(performance.now());
+          }, 300)
+        : anfordern(rueckruf);
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./#atelier");
+  await wartAufHaar(page);
+  const anzahl = async () => (await gezeichneteHaare(page)).length;
+  await expect.poll(anzahl).toBeGreaterThan(2);
+  await page.evaluate(() => {
+    Object.assign(window, { verdeckt: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const vorher = await anzahl();
+  await expect.poll(anzahl, { timeout: 15_000 }).toBeGreaterThan(vorher + 7);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(window, "verdeckt");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  // Danach geht es mit allen Haaren und voller Geschwindigkeit weiter.
+  const danach = await anzahl();
+  await expect.poll(anzahl).toBeGreaterThan(danach + 10);
+  const haare = await gezeichneteHaare(page);
+  expect(haare.at(-1)).toBe(Math.max(...haare));
+});
+
+test("hält das Haar mitten in der Bewegung an, bleibt nichts in der Luft hängen", async ({
+  page,
+}) => {
+  await stelleGrafikkarteNach(page, { kosten: 0, mindestens: 0 });
+  await page.addInitScript(() => {
+    // Merkt sich, was die Shader über die Lichtlinie und das fallende Haar erfahren.
     const { prototype } = WebGL2RenderingContext;
-    const zeichne = Reflect.get(prototype, "drawArraysInstanced") as (...werte: number[]) => void;
-    prototype.drawArraysInstanced = function (this: WebGL2RenderingContext, ...werte) {
-      zaehler.bilder++;
-      zeichne.apply(this, werte);
+    const orte = new Map<unknown, string>();
+    const suche = Reflect.get(prototype, "getUniformLocation");
+    prototype.getUniformLocation = function (this: WebGL2RenderingContext, programm, name) {
+      const ort = suche.call(this, programm, name);
+      orte.set(ort, name);
+      return ort;
+    };
+    const werte = { schnitt: -1, fall: 0 };
+    Object.assign(window, { werte });
+    prototype.uniform1f = (ort, wert) => {
+      if (orte.get(ort) === "schnitt") werte.schnitt = wert;
+    };
+    prototype.uniform4f = (ort, _von, _bis, seit) => {
+      if (orte.get(ort) === "fall") werte.fall = seit;
     };
   });
-  const bilder = () => page.evaluate(() => (window as unknown as { bilder: number }).bilder);
-  await page.goto("./");
-  test.skip(!(await hatWebgl(page)), "Diese Umgebung hat kein WebGL 2.");
+  const werte = () =>
+    page.evaluate(() => (window as unknown as { werte: { schnitt: number; fall: number } }).werte);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./#atelier");
+  await wartAufHaar(page);
 
-  const springeZu = (id: string) =>
-    page.evaluate((ziel) => {
-      location.hash = ziel;
-    }, id);
-  await springeZu("preise");
-  await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
-  await page.waitForTimeout(800);
-  expect(await bilder()).toBe(0);
+  await expect.poll(async () => (await werte()).schnitt, { timeout: 15_000 }).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(async () => (await werte()).schnitt).toBe(-1);
 
-  await springeZu("atelier");
-  await expect.poll(bilder, { timeout: 20_000 }).toBeGreaterThan(0);
-  await expect(atelier(page).locator("canvas")).toHaveAttribute("data-bereit");
-
-  // Auch später, wenn die Strähne schon einmal da war.
-  await springeZu("preise");
-  await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
-  await page.waitForTimeout(400);
-  const vorher = await bilder();
-  await page.evaluate(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await page.waitForTimeout(800);
-  expect(await bilder()).toBe(vorher);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await atelier(page).getByRole("button", { name: "Schneiden" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(async () => (await werte()).fall).toBe(1.6);
 });
+
+for (const [browser, gibtEsZu] of [
+  ["der es selbst meldet", true],
+  ["der es verschweigt", false],
+] as const) {
+  test(`wer ohne Grafikkarte nur vorbeiscrollt, wird nicht aufgehalten: Browser, ${browser}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((gibtEsZu) => {
+      const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
+        this: HTMLCanvasElement,
+        typ: string,
+        wunsch?: WebGLContextAttributes,
+      ) => RenderingContext | null;
+      HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
+        typ: string,
+        wunsch?: WebGLContextAttributes,
+      ) {
+        if (gibtEsZu && wunsch?.failIfMajorPerformanceCaveat) return null;
+        return original.call(this, typ, { ...wunsch, failIfMajorPerformanceCaveat: false });
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    }, gibtEsZu);
+    // So nennt sich Chrome, wenn es auf dem Prozessor zeichnet.
+    await nenneGrafikkarte(page, "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))");
+    await zaehleBilder(page);
+    const bilder = () => gezeichneteBilder(page);
+    await page.goto("./");
+    test.skip(!(await hatWebgl(page)), "Diese Umgebung hat kein WebGL 2.");
+
+    const springeZu = (id: string) =>
+      page.evaluate((ziel) => {
+        location.hash = ziel;
+      }, id);
+    await springeZu("preise");
+    await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
+    await page.waitForTimeout(800);
+    expect(await bilder()).toBe(0);
+
+    await springeZu("atelier");
+    await expect.poll(bilder, { timeout: 20_000 }).toBeGreaterThan(0);
+    await expect(atelier(page).locator("canvas")).toHaveAttribute("data-bereit");
+
+    // Auch später, wenn die Strähne schon einmal da war.
+    await springeZu("preise");
+    await expect(page.getByRole("heading", { name: "Preise", exact: true })).toBeInViewport();
+    await page.waitForTimeout(400);
+    const vorher = await bilder();
+    await page.evaluate(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await page.waitForTimeout(800);
+    expect(await bilder()).toBe(vorher);
+  });
+}
 
 test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meldet", async ({
   page,
@@ -462,22 +625,9 @@ test("die Strähne erscheint auch, wenn der Browser Sichtbarkeit gebündelt meld
 });
 
 test("die Strähne kommt zur Ruhe und verbraucht dann keine Rechenzeit", async ({ page }) => {
-  test.slow();
   await page.setViewportSize({ width: 375, height: 667 });
+  await stelleGrafikkarteNach(page, { kosten: 0, mindestens: 0 });
   await page.addInitScript(() => {
-    // Ohne Grafikkarte stünde die Strähne still. Für diesen Test soll sie sich trotzdem bewegen.
-    const original = Reflect.get(HTMLCanvasElement.prototype, "getContext") as (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: WebGLContextAttributes,
-    ) => RenderingContext | null;
-    HTMLCanvasElement.prototype.getContext = function (
-      this: HTMLCanvasElement,
-      typ: string,
-      wunsch?: object,
-    ) {
-      return original.call(this, typ, { ...wunsch, failIfMajorPerformanceCaveat: false });
-    } as typeof HTMLCanvasElement.prototype.getContext;
     const anfordern = window.requestAnimationFrame.bind(window);
     const zaehler = window as unknown as { bilder: number };
     zaehler.bilder = 0;
@@ -575,13 +725,11 @@ test("die eigene Strähne begleitet die Buchung bis zur Terminkarte", async ({ p
 test("kein Text liegt auf der Strähne", async ({ page }) => {
   // Viele Größen, und ohne Grafikkarte dauert jedes Bild.
   test.setTimeout(240_000);
+  // Vermessen wird immer das volle Haar, nicht das gelichtete ohne Grafikkarte.
+  await nenneGrafikkarte(page, "Grafikkarte");
   await oeffne(page);
   await wartAufHaar(page);
-  // Die Kopfzeile läge bei Bereichen, die höher als das Fenster sind, mit im Bild.
-  // Der Sprunglink wartet außerhalb des Fensters und käme ebenfalls ins Bild.
-  await page.locator("header.kopf, .sprunglink").evaluateAll((elemente) => {
-    for (const element of elemente) (element as HTMLElement).style.visibility = "hidden";
-  });
+  await blendeKopfAus(page);
 
   const pruefe = async (width: number, height: number, form: string) => {
     await page.setViewportSize({ width, height });
@@ -609,17 +757,9 @@ test("kein Text liegt auf der Strähne", async ({ page }) => {
           }));
       });
     });
-    await page.locator("#atelier .atelier__inhalt").evaluate((inhalt) => {
-      for (const teil of [inhalt, ...inhalt.querySelectorAll<HTMLElement>("*")]) {
-        (teil as HTMLElement).style.visibility = "hidden";
-      }
-    });
+    await zeigeNurHaar(page, true);
     const foto = (await page.locator("#atelier").screenshot({ scale: "css" })).toString("base64");
-    await page.locator("#atelier .atelier__inhalt").evaluate((inhalt) => {
-      for (const teil of [inhalt, ...inhalt.querySelectorAll<HTMLElement>("*")]) {
-        (teil as HTMLElement).style.removeProperty("visibility");
-      }
-    });
+    await zeigeNurHaar(page, false);
 
     const anteile = await page.evaluate(
       async ({ foto, zeilen }) => {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 – 25. Dezember 2026
+
+### Behoben
+
+- Manche Browser verschweigen, dass sie ohne Grafikkarte zeichnen. Dort stand die Seite sekundenlang, wenn man am Atelier vorbeifuhr. Die Strähne erkennt das jetzt und bleibt stehen.
+- Kommt ein Gerät auch mit den wenigsten Haaren nicht mit, bleibt die Strähne nach wenigen Bildern stehen, statt die Seite aufzuhalten.
+
 ## 2.0.0 – 24. Dezember 2026
 
 Aus der Haarsträhne ist ein Haaratelier geworden: Was man mit dem Haar macht, wird zum Look, zum Preis und zum Termin.
