@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 – 25. Dezember 2026
+
+### Behoben
+
+- Wer mit langsamer Verbindung einen Direktlink wie `#galerie` öffnete, landete manchmal zu tief. Die Seite springt jetzt sofort ans Ziel, statt beim Laden dorthin zu fahren.
+- Die Leistungen werden beim Laden der Schrift nicht mehr niedriger.
+
 ## 2.0.1 – 25. Dezember 2026
 
 ### Behoben

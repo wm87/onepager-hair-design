@@ -158,17 +158,30 @@ test("führt per Tastatur durch alle Schritte und nennt, was fehlt", async ({ pa
 
 test("„Zurück“ und „Termin buchen“ stehen auf jedem Handy in einer Zeile", async ({ page }) => {
   await bisZurBuchung(page);
+  await expect(page.getByRole("button", { name: "Zurück" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Termin buchen" })).toBeVisible();
   for (const breite of [320, 360, 367, 368, 375, 390, 412, 479, 480]) {
     await page.setViewportSize({ width: breite, height: 800 });
-    const [zurueck, buchen, formular] = await Promise.all([
-      page.getByRole("button", { name: "Zurück" }).boundingBox(),
-      page.getByRole("button", { name: "Termin buchen" }).boundingBox(),
-      buchung(page).locator("[data-formular]").boundingBox(),
-    ]);
-    if (!zurueck || !buchen || !formular) throw new Error("Schaltflächen fehlen.");
-    expect(buchen.y, `${breite}px`).toBe(zurueck.y);
-    expect(buchen.x, `${breite}px`).toBeGreaterThanOrEqual(zurueck.x + zurueck.width);
-    expect(buchen.x + buchen.width, `${breite}px`).toBeLessThan(formular.x + formular.width);
+    // In einem Zug gemessen: Gleich nach dem Größenwechsel stammte sonst ein Kasten noch aus dem
+    // vorigen Bild.
+    const { zurueck, buchen, formular } = await buchung(page)
+      .locator("[data-formular]")
+      .evaluate((element) => {
+        const kasten = (auswahl: string) => {
+          const treffer = element.querySelector(auswahl);
+          if (!treffer) throw new Error(`${auswahl} fehlt.`);
+          const { left, right, top } = treffer.getBoundingClientRect();
+          return { left, right, top };
+        };
+        return {
+          zurueck: kasten("[data-zurueck]"),
+          buchen: kasten("[data-weiter]"),
+          formular: { right: element.getBoundingClientRect().right },
+        };
+      });
+    expect(buchen.top, `${breite}px`).toBe(zurueck.top);
+    expect(buchen.left, `${breite}px`).toBeGreaterThanOrEqual(zurueck.right);
+    expect(buchen.right, `${breite}px`).toBeLessThan(formular.right);
   }
 });
 
